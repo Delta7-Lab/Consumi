@@ -51,6 +51,10 @@ with sync_playwright() as pw:
         ok(f'the page fits a screen of {w} px', v <= w, v)
         v = p.evaluate("[...document.querySelectorAll('#tabs button, #met button')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText)")
         ok(f'the button text fits a screen of {w} px', not v, v)
+        # some phones have a wide system font: add 8% to the size of the text
+        v = p.evaluate("""() => { const t = document.querySelector('#tabs'); t.style.fontSize = '18.4px';
+          const r = [...t.children].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText); t.style.fontSize = ''; return r }""")
+        ok(f'the tab text fits a screen of {w} px with a wide font', not v, v)
     p.set_viewport_size({'width': 375, 'height': 760})
 
     # numbers
