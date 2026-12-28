@@ -1,4 +1,4 @@
-/* The text is always neutral: dark on light, or light on dark at night. The utility color is only in the top band and in the chart marks. The fonts are system fonts, so there are no external requests. */
+/* The text is always neutral: dark on light, or light on dark at night. The utility color is only in the top band and in the chart marks. --f is the band, --on is its text, --sel is the selected month and --c is the chart marks. The fonts are system fonts, so there are no external requests. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #151515);
@@ -16,15 +16,21 @@
   color-scheme: dark;
 }
 body[data-u='luce'] {
-  --f: light-dark(#fff2a0, #33290f);
+  --f: light-dark(#ffd23f, #f8ca35);
+  --on: #1a1a19;
+  --sel: light-dark(#fff0a8, #3a3936);
   --c: light-dark(#e89b00, #ffd23f);
 }
 body[data-u='gas'] {
   --f: light-dark(#ffdccf, #3a1e15);
+  --on: var(--ink);
+  --sel: var(--f);
   --c: light-dark(#c9472a, #ff8f6d);
 }
 body[data-u='acqua'] {
   --f: light-dark(#d3eaf7, #122c3b);
+  --on: var(--ink);
+  --sel: var(--f);
   --c: light-dark(#1a73b0, #62b7ee);
 }
 * {
@@ -107,6 +113,7 @@ button {
 
 #top {
   background: var(--f);
+  color: var(--on);
   padding-bottom: 28px;
 }
 #bar {
@@ -145,6 +152,15 @@ button {
   padding: 0;
   font-weight: 600;
   flex: none;
+}
+#bHome:focus-visible,
+#bData:focus-visible {
+  outline-color: currentColor;
+}
+#tabs,
+#upd,
+#demo {
+  color: var(--ink);
 }
 #tabs {
   display: grid;
@@ -353,7 +369,7 @@ main section {
   gap: 2px;
 }
 #plot button[aria-pressed='true'] {
-  background: var(--f);
+  background: var(--sel);
 }
 #plot b {
   width: min(38%, 18px);
