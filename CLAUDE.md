@@ -46,7 +46,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 3. **The data stays on the device** (and later in the account of each user). Do not use statistics, fonts or scripts from other sites. The user must be able to delete all data from the app.
 4. **Use one branch for each change**, then open a pull request. Do not write to `main`. **Only the owner of the repository does the merge**, after the owner examines the change.
 5. **"Done" means tested.** `python3 tests/test_app.py` must pass. For each correction, add the test that finds the error. For an error, first find and confirm the cause. Then correct only that cause.
-6. When the site is available, put its link at the end of each summary before the merge.
+6. Put the link of the site at the end of each summary before the merge: https://track-my-energy-bills.web.app
 
 ## Work of two persons
 - Before you start, write in an Issue what you will do and which files you will change. Make sure that the other person does not work on the same files.
@@ -73,6 +73,13 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - `python3 tests/test_app.py` does all the tests of the app. It needs Playwright with Chrome or Chromium. The images go to `/tmp/consumi-tests`.
 - `python3 tests/test_check_pr.py` does the tests of the pull request check.
 - GitHub does the same tests for each pull request. Do the merge only if they are green.
+
+## Publication
+- After each merge, `.github/workflows/publish.yml` does the tests again. If they pass, it publishes `public/` on Firebase Hosting.
+- **There is no secret key.** Google accepts only the workflows of this repository on the branch `main`. Do not add a key to GitHub.
+- The project number and the account name in the workflow are not secret.
+- If the publication fails, the previous version of the site stays online. Read the error in the tab "Actions" on GitHub.
+- The workflow publishes only the site. It does not publish the rules of the database.
 
 ## Structure (`public/`)
 | File | Contents |

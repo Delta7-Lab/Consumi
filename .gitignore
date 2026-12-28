@@ -3,6 +3,7 @@
 *firebase-adminsdk*.json
 .env
 .firebase/
+gha-creds-*.json
 # consumi-copia is the name of the backups from the Italian version
 consumi-backup-*.json
 consumi-copia-*.json

@@ -11,7 +11,7 @@ Done when: the tests on GitHub are green.
 
 ## Phase 2: site
 - [x] App in English and Italian
-- [ ] Firebase project and automatic publication after the merge
+- [x] Firebase project and automatic publication after the merge
 - [ ] Icon for the Home screen and "Update" button
 - [ ] Move the bills from the draft with the backup
 
@@ -35,6 +35,7 @@ Done when: an invited person sees only that home, and a person who left cannot r
 - [ ] Backup with password protection
 
 ## Decisions
+- The publication uses no secret key. Google accepts only the branch `main` of this repository.
 - The device encrypts the bills, with a recovery code (refer to `CLAUDE.md`)
 - The project language is English, in ASD-STE100 Simplified Technical English (refer to `CLAUDE.md`)
 - The app is in English and Italian. The project stays in English.
