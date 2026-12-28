@@ -142,7 +142,6 @@ Decision: with the accounts, the database receives **only bills that the device 
 - If the app cannot read the saved data, it copies that data to `consumi.v1.guasto`. Thus, the next save does not delete it.
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
 - `firebase.json` blocks scripts and connections to other sites. For the accounts, permit only the necessary Firebase addresses.
-
 - On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
 - The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 
