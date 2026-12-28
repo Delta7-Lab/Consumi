@@ -243,6 +243,15 @@ with sync_playwright() as pw:
     ok('a change of language does not change the bills and the name of the home', q.locator('#list button').count() == 2 and q.inner_text('#hn') == 'Casa')
     q.reload(); ok('the app keeps the selected language', 'Electricity' in q.inner_text('#tabs')); it.close()
 
+    # the button at the bottom stays above the chart
+    q = b.new_context(viewport={'width': 375, 'height': 700}, reduced_motion='reduce').new_page(); q.goto(PAGE); q.evaluate('real = demo.map((b) => ({ ...b, h: S.h })); draw()')
+    q.evaluate('''() => { const n = document.querySelector('#plot .g span').getBoundingClientRect(), f = document.querySelector('#fab button').getBoundingClientRect();
+      scrollBy(0, n.top + n.height / 2 - f.top - f.height / 2) }''')
+    q.wait_for_timeout(100); clip = q.locator('#fab button').bounding_box(); v = q.locator('#plot .g span').first.bounding_box()
+    shot = lambda: q.screenshot(clip=clip)
+    one = shot(); q.add_style_tag(content='#plot .g span { visibility: hidden }')
+    ok('the chart numbers do not go above the button', clip['y'] < v['y'] < clip['y'] + clip['height'] and one == shot(), [clip, v]); q.context.close()
+
     # version and "Update"
     q = b.new_context(viewport={'width': 320, 'height': 760}, locale='it-IT', service_workers='block').new_page()
     q.on('pageerror', lambda e: errors.append(str(e))); q.goto(PAGE); q.wait_for_timeout(200)

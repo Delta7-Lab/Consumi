@@ -378,6 +378,8 @@ section:has(> .ctl > #met[hidden]) > :is(h2, .ctl) {
 }
 #plot {
   position: relative;
+  /* The z-index of the numbers applies only in the chart. */
+  isolation: isolate;
   height: 220px;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
