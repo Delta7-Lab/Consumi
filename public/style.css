@@ -16,22 +16,22 @@
   color-scheme: dark;
 }
 body[data-u='luce'] {
-  --f: light-dark(#ffd23f, #f8ca35);
+  --f: light-dark(#fff2a0, #f0b400);
   --on: #1a1a19;
-  --sel: light-dark(#fff0a8, #3a3936);
+  --sel: light-dark(#fff2a0, #3a3936);
   --c: light-dark(#e89b00, #ffd23f);
 }
 body[data-u='gas'] {
-  --f: light-dark(#ffdccf, #3a1e15);
-  --on: var(--ink);
-  --sel: var(--f);
-  --c: light-dark(#c9472a, #ff8f6d);
+  --f: light-dark(#ff8f6d, #c9472a);
+  --on: light-dark(#1a1a19, #fff);
+  --sel: light-dark(#ffdccf, #4a2418);
+  --c: light-dark(#a8341a, #ffb39b);
 }
 body[data-u='acqua'] {
-  --f: light-dark(#d3eaf7, #122c3b);
-  --on: var(--ink);
-  --sel: var(--f);
-  --c: light-dark(#1a73b0, #62b7ee);
+  --f: light-dark(#62b7ee, #1a73b0);
+  --on: light-dark(#1a1a19, #fff);
+  --sel: light-dark(#d3eaf7, #16384c);
+  --c: light-dark(#0f5688, #a3d8f8);
 }
 * {
   box-sizing: border-box;
