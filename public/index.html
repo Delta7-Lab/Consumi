@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Consumi di casa</title>
+    <title>Home Consumption</title>
     <meta
       name="claude:search"
-      content="App in italiano per registrare a mano le bollette di luce, gas e acqua, anche per più case. Confronta gli stessi mesi di anni diversi, mostra l'andamento sugli ultimi 12 mesi, la spesa e il costo medio. I dati restano nel browser del telefono e si possono esportare o cancellare. Tracker di bollette, energia e utenze."
+      content="App to record electricity, gas and water bills by hand, for one or more homes. It compares the same months of different years. It shows the trend for the last 12 months, the cost and the average cost. The data stays in the browser of the phone. You can export it or delete it. Tracker for bills, energy and utilities."
     />
-    <link rel="stylesheet" href="stile.css" />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body data-u="luce">
     <header id="top">
@@ -19,13 +19,13 @@
               <span id="hn"></span><svg viewBox="0 0 16 10" aria-hidden="true"><path d="M2 2l6 6 6-6" /></svg>
             </button>
           </h1>
-          <button id="bData">I tuoi dati</button>
+          <button id="bData">Your data</button>
         </div>
-        <nav id="tabs" aria-label="Utenza">
+        <nav id="tabs" aria-label="Utility">
           <button data-u="luce">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M13.5 2 4 13.6h6.3L9 22l10-12.4h-6.6z" /></svg
-            >Luce</button
+            >Electricity</button
           ><button data-u="gas">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -35,12 +35,12 @@
           ><button data-u="acqua">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z" /></svg
-            >Acqua
+            >Water
           </button>
         </nav>
         <div id="demo" hidden>
-          <span>Questi sono dati di esempio. Spariscono quando inserisci la tua prima bolletta.</span
-          ><button class="add pri">Inserisci una bolletta</button>
+          <span>This is example data. The app removes it when you add your first bill.</span
+          ><button class="add pri">Add a bill</button>
         </div>
         <div id="hero">
           <p id="per"></p>
@@ -50,7 +50,7 @@
         <div id="empty" hidden>
           <h2 id="eh"></h2>
           <p style="margin: 8px 0 0">
-            Aggiungi la prima bolletta e il grafico compare da solo. Dal secondo anno partono i confronti.
+            Add the first bill to see the chart. The comparisons start in the second year.
           </p>
         </div>
       </div>
@@ -58,16 +58,16 @@
     <main class="w">
       <div id="body">
         <section>
-          <h2>Mese per mese</h2>
+          <h2>Month by month</h2>
           <div class="ctl">
-            <div id="met" role="group" aria-label="Cosa mostrare">
-              <button data-m="q">Consumo</button><button data-m="c">Spesa</button>
+            <div id="met" role="group" aria-label="Data to show">
+              <button data-m="q">Consumption</button><button data-m="c">Cost</button>
             </div>
-            <div id="yr" role="group" aria-label="Anno">
-              <button id="y0" aria-label="Anno precedente">
+            <div id="yr" role="group" aria-label="Year">
+              <button id="y0" aria-label="Previous year">
                 <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" /></svg></button
               ><span id="yv" class="num" aria-live="polite"></span
-              ><button id="y1" aria-label="Anno successivo">
+              ><button id="y1" aria-label="Next year">
                 <svg viewBox="0 0 10 16" aria-hidden="true"><path d="M2 2l6 6-6 6" /></svg>
               </button>
             </div>
@@ -83,121 +83,122 @@
             <div id="same" class="num" style="margin-top: 8px"></div>
           </section>
           <section>
-            <h2>Quanto costa</h2>
+            <h2>Cost details</h2>
             <div id="kv" class="num"></div>
           </section>
         </div>
         <section id="trs">
-          <h2>Andamento</h2>
+          <h2>Trend</h2>
           <p id="trv" class="num"></p>
-          <svg id="tr" role="img" aria-label="Totale dei 12 mesi precedenti, mese per mese"></svg>
+          <svg id="tr" role="img" aria-label="Total of 12 months, month by month"></svg>
           <p class="note">
-            Ogni punto è la somma dei 12 mesi precedenti: così l'inverno e l'estate non falsano il confronto.
+            Each point is the total of 12 months. Thus, winter and summer do not change the comparison.
           </p>
         </section>
         <section id="fs">
-          <h2>Fasce orarie</h2>
-          <div id="fas" class="num"></div>
-          <p class="note">Dalle bollette degli ultimi 12 mesi.</p>
+          <h2>Time bands</h2>
+          <div id="bands" class="num"></div>
+          <p class="note">From the bills of the last 12 months.</p>
         </section>
         <section>
-          <h2>Tutti i valori</h2>
+          <h2>All values</h2>
           <details>
-            <summary>Mostra la tabella</summary>
+            <summary>Show the table</summary>
             <div class="scroll"><table id="tab" class="num"></table></div>
           </details>
         </section>
       </div>
       <section id="ls">
-        <h2>Bollette</h2>
-        <p class="mut" style="margin: 6px 0">Tocca una bolletta per modificarla.</p>
-        <div id="avv" hidden>
+        <h2>Bills</h2>
+        <p class="mut" style="margin: 6px 0">Tap a bill to change it.</p>
+        <div id="warn" hidden>
           <span
-            >Le ultime modifiche non sono nella copia di sicurezza. Se il browser cancella i suoi dati, le
-            perdi.</span
+            >The last changes are not in the backup. If the browser deletes its data, you lose these
+            changes.</span
           >
-          <button id="avB" class="sec">Scarica copia</button>
+          <button id="warnB" class="sec">Download backup</button>
         </div>
         <div id="list" class="num"></div>
-        <button id="more" class="sec" style="margin-top: 16px">Mostra tutte</button>
+        <button id="more" class="sec" style="margin-top: 16px">Show all</button>
       </section>
     </main>
-    <div id="fab"><button class="pri add">Aggiungi bolletta</button></div>
+    <div id="fab"><button class="pri add">Add bill</button></div>
     <div id="toast" role="status" hidden></div>
     <dialog id="dF" aria-labelledby="fT">
       <form id="fm" novalidate>
         <div class="hd">
           <h2 id="fT"></h2>
-          <button type="button" id="fX">Chiudi</button>
+          <button type="button" id="fX">Close</button>
         </div>
-        <label id="hl">Casa<select id="ih"></select></label>
+        <label id="hl">Home<select id="ih"></select></label>
         <label
-          >Utenza<select id="iu">
-            <option value="luce">Luce</option>
+          >Utility<select id="iu">
+            <option value="luce">Electricity</option>
             <option value="gas">Gas</option>
-            <option value="acqua">Acqua</option>
+            <option value="acqua">Water</option>
           </select></label
         >
         <div class="g2">
-          <label>Consumi dal<input type="date" id="ia" /></label
-          ><label>al<input type="date" id="ib" /></label>
+          <label>First day<input type="date" id="ia" /></label
+          ><label>Last day<input type="date" id="ib" /></label>
         </div>
         <label
           ><span id="ql"></span><input id="iq" inputmode="decimal" autocomplete="off" /><small id="qh"></small
         ></label>
         <details id="fd">
-          <summary>Fasce F1, F2, F3 (facoltative)</summary>
+          <summary>Time bands F1, F2, F3 (optional)</summary>
           <div class="g3">
             <label>F1<input id="f1" inputmode="decimal" autocomplete="off" /></label
             ><label>F2<input id="f2" inputmode="decimal" autocomplete="off" /></label
             ><label>F3<input id="f3" inputmode="decimal" autocomplete="off" /></label>
           </div>
         </details>
-        <label>Totale da pagare, in euro<input id="ic" inputmode="decimal" autocomplete="off" /></label>
+        <label>Total to pay, in euros<input id="ic" inputmode="decimal" autocomplete="off" /></label>
         <label id="xl"
-          >di cui canone RAI o altre voci estranee <small>Facoltativo. Viene tolto dalla spesa.</small
+          >RAI TV license fee or other unrelated items
+          <small>Optional. The app subtracts this amount from the cost.</small
           ><input id="ix" inputmode="decimal" autocomplete="off"
         /></label>
-        <label class="ck"><input type="checkbox" id="ie" />Lettura stimata dal fornitore</label>
+        <label class="ck"><input type="checkbox" id="ie" />Reading estimated by the supplier</label>
         <p id="pv" class="num" hidden></p>
         <p id="er" role="alert" hidden></p>
         <button class="pri" id="fS" style="min-height: 52px"></button
-        ><button type="button" class="dng" id="fD">Elimina bolletta</button>
+        ><button type="button" class="dng" id="fD">Delete bill</button>
       </form>
     </dialog>
     <dialog id="dD" aria-labelledby="dT">
       <div class="dd">
         <div class="hd">
-          <h2 id="dT">I tuoi dati</h2>
-          <button id="dX">Chiudi</button>
+          <h2 id="dT">Your data</h2>
+          <button id="dX">Close</button>
         </div>
         <section>
           <p id="where"></p>
           <p class="mut">
-            L'app non chiede e non salva indirizzo, POD, PDR, codice cliente o numero della bolletta. Conserva
-            solo periodo, consumo, importo e tipo di lettura, più il nome che dai alla casa.
+            The app does not ask for your address, POD, PDR, customer code or bill number. It keeps only the
+            period, the consumption, the amount, the type of reading and the name of the home.
           </p>
         </section>
         <section>
-          <h3>Copia di sicurezza</h3>
+          <h3>Backup</h3>
           <p class="mut">
-            Se cancelli i dati del browser o cambi telefono, le bollette si perdono. Scarica ogni tanto una
-            copia.
+            If you delete the browser data or change your phone, you lose the bills. Download a backup
+            regularly.
           </p>
           <div class="bt">
-            <button class="sec" id="xJ">Scarica copia</button
-            ><button class="sec" id="xC">Scarica per Excel</button
-            ><button class="sec" id="iJ">Ripristina copia</button>
+            <button class="sec" id="xJ">Download backup</button
+            ><button class="sec" id="xC">Download for Excel</button
+            ><button class="sec" id="iJ">Restore backup</button>
           </div>
           <input type="file" id="ff" accept=".json,application/json" hidden />
         </section>
         <section>
-          <h3>Cancella</h3>
+          <h3>Delete</h3>
           <div class="bt" id="dels"></div>
           <div id="cf" hidden>
             <p id="cq" style="font-weight: 600; margin-bottom: 10px"></p>
             <div class="bt">
-              <button class="dng" id="cy">Sì, cancella</button><button class="sec" id="cn">Annulla</button>
+              <button class="dng" id="cy">Yes, delete</button><button class="sec" id="cn">Cancel</button>
             </div>
           </div>
         </section>
@@ -206,33 +207,32 @@
     <dialog id="dH" aria-labelledby="hT">
       <div class="dd">
         <div class="hd">
-          <h2 id="hT">Le tue case</h2>
-          <button id="hX">Chiudi</button>
+          <h2 id="hT">Your homes</h2>
+          <button id="hX">Close</button>
         </div>
         <div id="hL"></div>
-        <button class="sec" id="hN">Aggiungi una casa</button>
+        <button class="sec" id="hN">Add a home</button>
         <form id="hF" hidden style="padding: 0">
           <label
             ><span id="hQ"></span><input id="hI" maxlength="30" autocomplete="off" /><small
-              >Un nome semplice, come "Casa" o "Mare". Non serve l'indirizzo.</small
+              >Use a simple name, for example "Home" or "Beach". Do not write the address.</small
             ></label
           >
           <p id="hE" role="alert" style="color: var(--err); font-weight: 600" hidden></p>
           <div class="bt">
-            <button class="pri" id="hS">Salva</button
-            ><button type="button" class="sec" id="hC">Annulla</button
-            ><button type="button" class="dng" id="hD">Elimina casa</button>
+            <button class="pri" id="hS">Save</button><button type="button" class="sec" id="hC">Cancel</button
+            ><button type="button" class="dng" id="hD">Delete home</button>
           </div>
         </form>
       </div>
     </dialog>
     <script src="base.js"></script>
-    <script src="dati.js"></script>
-    <script src="calcoli.js"></script>
-    <script src="vista.js"></script>
-    <script src="modulo.js"></script>
-    <script src="copia.js"></script>
-    <script src="case.js"></script>
-    <script src="avvio.js"></script>
+    <script src="data.js"></script>
+    <script src="calculations.js"></script>
+    <script src="view.js"></script>
+    <script src="bill-form.js"></script>
+    <script src="backup.js"></script>
+    <script src="homes.js"></script>
+    <script src="start.js"></script>
   </body>
 </html>

@@ -1,0 +1,169 @@
+"""Tests of the app with invented data. To start them: python3 tests/test_app.py"""
+import functools, http.server, json, pathlib, shutil, threading
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+HEADERS = json.load(open(ROOT / 'firebase.json'))['hosting']['headers'][0]['headers']
+
+class Site(http.server.SimpleHTTPRequestHandler):
+    """Supply public/ with the same protections as the real site."""
+    def end_headers(self):
+        for h in HEADERS: self.send_header(h['key'], h['value'])
+        super().end_headers()
+    def log_message(self, *a): pass
+
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Site, directory=str(ROOT / 'public')))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+PAGE = f'http://127.0.0.1:{server.server_port}/'
+OUTPUT = pathlib.Path('/tmp/consumi-tests'); OUTPUT.mkdir(exist_ok=True)
+results = []
+
+def ok(name, passed, seen=''):
+    results.append(bool(passed)); print('ok ' if passed else 'NO ', name, '' if passed else f'-> {seen!r}')
+
+def add_bill(p, first, last, consumption, total, **other):
+    p.click('.add:visible')
+    for i, v in dict(ia=first, ib=last, iq=consumption, ic=total, **other).items(): p.fill('#' + i, v)
+    p.click('#fS')
+
+def add_home(p, name):
+    p.click('#bHome'); p.click('#hN'); p.fill('#hI', name); p.click('#hS')
+
+with sync_playwright() as pw:
+    chrome = shutil.which('google-chrome') or shutil.which('chromium')
+    b = pw.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
+    c = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT', accept_downloads=True)
+    p = c.new_page(); errors, external = [], []
+    p.on('pageerror', lambda e: errors.append(str(e)))
+    p.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'favicon' not in m.text + str(m.location) else None)
+    p.on('request', lambda r: external.append(r.url) if not r.url.startswith((PAGE, 'data:', 'blob:')) else None)
+    p.goto(PAGE)
+
+    # example data
+    ok('the app shows the example data and does not save it', p.is_visible('#demo') and p.evaluate('localStorage.length') == 0)
+    for theme in ('light', 'dark'):
+        p.emulate_media(color_scheme=theme)
+        for u in ('luce', 'gas', 'acqua'):
+            p.click(f'#tabs [data-u={u}]'); p.screenshot(path=OUTPUT / f'{u}-{theme}.png', full_page=True)
+    p.emulate_media(color_scheme='light'); p.click('#tabs [data-u=luce]')
+    for w in (320, 360, 375, 1200):
+        p.set_viewport_size({'width': w, 'height': 760}); v = p.evaluate('document.documentElement.scrollWidth')
+        ok(f'the page fits a screen of {w} px', v <= w, v)
+        v = p.evaluate("[...document.querySelectorAll('#tabs button, #met button')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText)")
+        ok(f'the button text fits a screen of {w} px', not v, v)
+        # some phones have a wide system font: add 8% to the size of the text
+        v = p.evaluate("""() => { const t = document.querySelector('#tabs'); t.style.fontSize = '18.4px';
+          const r = [...t.children].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText); t.style.fontSize = ''; return r }""")
+        ok(f'the tab text fits a screen of {w} px with a wide font', not v, v)
+    p.set_viewport_size({'width': 375, 'height': 760})
+
+    # numbers
+    for t, expected in {'1.234,5': 1234.5, '1.234': 1234, '0.5': .5, '84,30': 84.3, '': None}.items():
+        v = p.evaluate('t => parse(t)', t); ok(f'number "{t}"', v == expected, v)
+
+    # bills and comparisons
+    add_bill(p, '2025-01-01', '2025-02-28', '590', '200')
+    ok('the first bill removes the example data', not p.is_visible('#demo'))
+    p.click('.add:visible'); v = [p.input_value('#ia'), p.input_value('#ib')]; p.click('#fX')
+    ok('the form shows the next period', v == ['2025-03-01', '2025-04-30'], v)
+    add_bill(p, '2026-01-01', '2026-02-28', '295', '118', ix='18')
+    m = p.evaluate("(() => { const o = months('luce'); return [o[2026*12].q, o[2026*12+1].q, o[2026*12].c + o[2026*12+1].c] })()")
+    ok('the app divides the bill by days', [round(x, 6) for x in m] == [155, 140, 100], m)
+    v = p.inner_text('#fig'); ok('comparison with the previous year, without the license fee', v.count('50% less than the previous year') == 2 and '100 €' in v, v)
+    add_bill(p, '2026-02-20', '2026-03-05', '50', '20')
+    ok('the app shows a warning if two periods overlap', p.is_visible('#er') and p.inner_text('#fS') == 'Save anyway'); p.click('#fX')
+    add_bill(p, '2026-03-01', '2026-02-01', '50', '20'); ok('the app rejects dates in the wrong sequence', p.is_visible('#er')); p.click('#fX')
+    p.reload(); ok('the bills stay after a reload', p.locator('#list button').count() == 2)
+
+    # homes
+    add_home(p, '<b>Beach</b>')
+    ok('the name of the home stays text', p.inner_text('#hn') == '<b>Beach</b>' and p.locator('#hn b').count() == 0)
+    ok('the new home is empty', p.is_visible('#empty'))
+    add_bill(p, '2026-01-01', '2026-01-31', '100', '30'); ok('the bill goes into the selected home', p.locator('#list button').count() == 1)
+
+    # backup
+    copy = OUTPUT / 'backup.json'
+    ok('the app shows the backup reminder', p.is_visible('#warn'))
+    p.click('#bData')
+    with p.expect_download() as d: p.click('#xJ')
+    ok('the name of the backup file is in .gitignore', d.value.suggested_filename.startswith('consumi-backup-') and 'consumi-backup-*.json' in (ROOT / '.gitignore').read_text().split(), d.value.suggested_filename)
+    d.value.save_as(copy); j = json.load(open(copy))
+    ok('the backup contains all homes', len(j['homes']) == 2 and len(j['bills']) == 3)
+    p.wait_for_timeout(200); ok('the backup removes the reminder', p.locator('#warn').is_hidden())
+    p.click('[data-d=all]'); p.click('#cy'); ok('the app deletes all data from the device', p.evaluate('localStorage.length') == 0)
+    for expected in ('3 bills restored', '0 bills restored, 3 already in the app'):
+        p.set_input_files('#ff', copy); p.wait_for_timeout(300)
+        v = p.inner_text('#toast'); ok('restore: ' + expected, v.startswith(expected), v)
+    p.click('#dX'); p.click('#bHome'); p.locator('.ed').nth(1).click(); p.click('#hD'); p.click('#hD')
+    v = json.loads(p.evaluate("localStorage['consumi.v1']")); ok('the deletion of a home deletes only its bills', len(v['bills']) == 2 and len(v['homes']) == 1, v)
+
+    # two tabs open at the same time
+    p2 = c.new_page(); p2.goto(PAGE); n = p.locator('#list button').count()
+    p.click('#hX'); add_bill(p2, '2026-04-01', '2026-04-30', '80', '25'); p.wait_for_timeout(300)
+    add_bill(p, '2026-05-01', '2026-05-31', '90', '28')
+    v = json.loads(p.evaluate("localStorage['consumi.v1']")); ok('two tabs do not delete the bills of each other', len(v['bills']) == n + 2, (n, len(v['bills']))); p2.close()
+
+    # damaged data: the app keeps a copy
+    p.evaluate("localStorage.setItem('consumi.v1', '{broken')"); p.reload()
+    ok('the app keeps a copy of damaged data', p.evaluate("localStorage['consumi.v1.guasto']") == '{broken' and p.is_visible('#demo'))
+
+    # old format, without homes
+    p.evaluate("localStorage.setItem('consumi.v1', JSON.stringify({v:1,bills:[{id:'x',u:'luce',a:'2025-01-01',b:'2025-01-31',q:1,c:1,x:0,f:null,e:false}]}))")
+    p.reload(); ok('the app opens the data of the first version', p.inner_text('#hn') == 'Home' and p.locator('#list button').count() == 1)
+
+    # data and backups from the Italian version of the app
+    italian = {'v': 2, 'homes': [{'id': 'casa', 'n': 'Casa'}], 'bills': [
+        dict(id=u, h='casa', u=u, a='2025-01-01', b='2025-01-31', q=10, c=20, x=0, f=None, e=False) for u in ('luce', 'gas', 'acqua')]}
+    p.evaluate("j => localStorage.setItem('consumi.v1', JSON.stringify(j))", {**italian, 'cur': 'casa', 'bk': None}); p.reload()
+    def italian_ok():
+        if p.inner_text('#hn') != 'Casa': return False
+        for u in ('luce', 'gas', 'acqua'):
+            p.click(f'#tabs [data-u={u}]')
+            if p.locator('#list button').count() != 1: return False
+        return True
+    ok('the app opens the saved data of the Italian version', italian_ok())
+    p.evaluate('localStorage.clear()'); p.reload(); p.click('#bData')
+    p.set_input_files('#ff', {'name': 'consumi-copia-2026-12-01.json', 'mimeType': 'application/json', 'buffer': json.dumps({'app': 'consumi', **italian}).encode()})
+    p.wait_for_timeout(300); v = p.inner_text('#toast'); p.click('#dX')
+    ok('the app restores a backup of the Italian version', v == '3 bills restored.' and italian_ok() and p.evaluate('homes.length') == 1, v)
+
+    # encryption: the page does not use it yet
+    p.add_script_tag(url=PAGE + 'encryption.js')
+    r = p.evaluate('''async () => {
+      const fails = async (f) => { try { await f(); return false } catch (e) { return true } };
+      const code = await Encryption.newCode(), me = await Encryption.keyFromCode(code), bytes = Encryption.newHome();
+      const home = await Encryption.homeKey(bytes), data = { q: 295, c: 118.5, n: 'Città €' };
+      const x = await Encryption.encrypt(home, data, 'A', '1'), y = await Encryption.encrypt(home, data, 'A', '1');
+      const locked = await Encryption.lockHome(me, bytes, 'A');
+      const later = await Encryption.homeKey(await Encryption.unlockHome(await Encryption.keyFromCode(' ' + code.toLowerCase().replace(/-/g, ' ')), locked, 'A'));
+      const inv = Encryption.newInvitation(), shared = await Encryption.lockHome(await Encryption.keyFromInvitation(inv), bytes, 'A');
+      const friend = await Encryption.homeKey(await Encryption.unlockHome(await Encryption.keyFromInvitation(inv), shared, 'A'));
+      const other = await Encryption.keyFromCode(await Encryption.newCode()), otherHome = await Encryption.homeKey(Encryption.newHome());
+      const same = async (k) => JSON.stringify(await Encryption.decrypt(k, x, 'A', '1')) === JSON.stringify(data);
+      const changed = { ...x, d: (x.d[0] === 'A' ? 'B' : 'A') + x.d.slice(1) };
+      const wrong = (code[0] === '2' ? '3' : '2') + code.slice(1);
+      return {
+        'the code opens the bills again': await same(later),
+        'the invitation opens the home': await same(friend),
+        'the encrypted data is not readable': !JSON.stringify(x).includes('295') && !atob(x.d).includes('118.5'),
+        'the same data has a different result each time': x.d !== y.d && x.iv !== y.iv,
+        'a different code does not open the home': await fails(() => Encryption.unlockHome(other, locked, 'A')),
+        'the key of a different home does not open the data': await fails(() => Encryption.decrypt(otherHome, x, 'A', '1')),
+        'changed data is rejected': await fails(() => Encryption.decrypt(home, changed, 'A', '1')),
+        'moved data is rejected': await fails(() => Encryption.decrypt(home, x, 'A', '2')),
+        'an incorrect code is rejected': !(await Encryption.isCodeValid(wrong)),
+        'format of the code': /^([0-9A-HJKMNP-TV-Z]{4}-){6}[0-9A-HJKMNP-TV-Z]{4}$/.test(code),
+        'the personal key is not exportable': await fails(() => crypto.subtle.exportKey('raw', me)),
+      } }''')
+    for k, v in r.items(): ok('encryption: ' + k, v)
+    # This sample was made with the first version of the file. It shows that the encrypted format did not change.
+    r = p.evaluate('''async (f) => {
+      const open = async (key, locked) => Encryption.homeKey(await Encryption.unlockHome(key, locked, 'A'));
+      const read = async (k) => (await Encryption.decrypt(k, f.bill, 'A', '1')).q;
+      return [await read(await open(await Encryption.keyFromCode(f.code), f.byCode)), await read(await open(await Encryption.keyFromInvitation(f.invitation), f.byInvitation))];
+    }''', json.load(open(ROOT / 'tests' / 'encryption-sample.json')))
+    ok('encryption: data of the first version opens', r == [295, 295], r)
+
+    ok('no requests to other sites', not external, external); ok('no errors', not errors, errors)
+    b.close()
+print(f'{sum(results)} of {len(results)}'); raise SystemExit(0 if all(results) else 1)

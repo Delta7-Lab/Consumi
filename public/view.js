@@ -1,4 +1,4 @@
-/* Disegno della pagina: riepilogo, grafici, tabella, elenco. */
+/* Page display: summary, charts, table and list. */
 'use strict';
 
 function toast(t) {
@@ -26,10 +26,9 @@ function draw() {
   $('empty').hidden = has;
   $('ls').hidden = !has;
   $('fab').hidden = real === null;
-  $('avv').hidden = !real?.length || copiato === impronta();
+  $('warn').hidden = !real?.length || backedUp === fingerprint();
   $('hn').textContent = home().n;
-  $('eh').textContent =
-    `Nessuna bolletta ${{ luce: 'della luce', gas: 'del gas', acqua: 'dell’acqua' }[u]} per ${home().n}`;
+  $('eh').textContent = `No ${X.n.toLowerCase()} bills for ${home().n}`;
   if (!has) return;
   const okk = ks.filter((k) => o[k].ok),
     last = okk.at(-1) ?? ks.at(-1),
@@ -42,19 +41,19 @@ function draw() {
     pc = sum(o, pr, 'c'),
     vq = sum(o, pv, 'q'),
     vc = sum(o, pv, 'c'),
-    cf = (p) => (p === 'uguale' ? 'Come l’anno prima' : p ? p + ' dell’anno prima' : '');
+    cf = (p) => (p === 'same' ? 'Same as the previous year' : p ? p + ' than the previous year' : '');
   $('per').textContent =
     win.length === 12
-      ? 'Ultimi 12 mesi, fino a ' + kn(last)
+      ? 'Last 12 months, to ' + kn(last)
       : win.length === 1
-        ? kn(last)[0].toUpperCase() + kn(last).slice(1)
-        : win.length + ' mesi registrati, fino a ' + kn(last);
+        ? kn(last)
+        : win.length + ' months with data, to ' + kn(last);
   $('fig').innerHTML =
     `<div><b>${nf(q, X.d)} <small>${X.un}</small></b><span>${cf(pct(pq, vq))}</span></div><div><b>${nf(c)} <small>€</small></b><span>${cf(pct(pc, vc))}</span></div>`;
   $('cov').textContent = !pr.length
-    ? 'Il confronto parte quando ci sono gli stessi mesi di due anni.'
+    ? 'The comparison starts when there is data for the same months of two years.'
     : pr.length < win.length
-      ? `Confronto su ${pr.length === 1 ? '1 mese presente' : pr.length + ' mesi presenti'} in entrambi gli anni.`
+      ? `Comparison of ${pr.length === 1 ? '1 month' : pr.length + ' months'} with data in the two years.`
       : '';
   $('cov').hidden = !$('cov').textContent;
   const ys = [...new Set(ks.map((k) => Math.floor(k / 12)))];
@@ -82,33 +81,32 @@ function draw() {
         z
           ? `<b class="${c}${z.ok ? '' : ' part'}" style="height:${(Math.max(0, z[S.m]) / H) * 100}%"></b>`
           : '';
-    h += `<button data-k="${m}" aria-pressed="${m === S.k}" aria-label="${M[m]}: ${a ? val(a[S.m]) : 'nessun dato'}${b ? ', anno prima ' + val(b[S.m]) : ''}">${q(b, 'p')}${q(a, '')}</button>`;
+    h += `<button data-k="${m}" aria-pressed="${m === S.k}" aria-label="${M[m]}: ${a ? val(a[S.m]) : 'no data'}${b ? ', previous year ' + val(b[S.m]) : ''}">${q(b, 'p')}${q(a, '')}</button>`;
   }
   $('plot').innerHTML = h;
   $('mm').innerHTML = M.map(
     (m, i) => `<span class="${i === S.k ? 'on' : ''}">${m[0].toUpperCase()}</span>`,
   ).join('');
-  /* mese scelto */
+  /* selected month */
   const m = S.k,
     rows = [...ys].reverse().filter((y) => at(y, m)),
-    Mm = M[m][0].toUpperCase() + M[m].slice(1),
     a = at(Y, m),
     b = at(Y - 1, m),
     dp = a?.ok && b?.ok ? pct(a[S.m], b[S.m]) : '';
-  $('mh').textContent = Mm + ' negli anni';
+  $('mh').textContent = M[m] + ' in each year';
   $('rd').innerHTML =
-    `<h3>${Mm}</h3><i></i><span>${Y}</span><b>${a ? val(a[S.m]) : 'nessun dato'}</b><i class="p"></i><span>${Y - 1}</span><b>${b ? val(b[S.m]) : 'nessun dato'}</b>` +
+    `<h3>${M[m]}</h3><i></i><span>${Y}</span><b>${a ? val(a[S.m]) : 'no data'}</b><i class="p"></i><span>${Y - 1}</span><b>${b ? val(b[S.m]) : 'no data'}</b>` +
     (dp
-      ? `<p>${dp === 'uguale' ? 'Come l’anno prima' : dp + ' dell’anno prima'}</p>`
+      ? `<p>${cf(dp)}</p>`
       : a && !a.ok
-        ? '<p>Mese non ancora coperto per intero dalle bollette</p>'
+        ? '<p>The bills do not include all the days of this month</p>'
         : '');
   $('pn').textContent =
-    'Tocca un mese per vedere i valori.' +
+    'Tap a month to see the values.' +
     (ks.some((k) => !o[k].ok && [Y, Y - 1].includes(Math.floor(k / 12)))
-      ? ' Le barre a righe sono mesi non completi.'
+      ? ' The bars with stripes are incomplete months.'
       : '') +
-    ' Le bollette su più mesi sono divise in base ai giorni.';
+    ' The app divides a bill for more than one month by the number of days.';
   const rm = Math.max(1e-9, ...rows.map((y) => at(y, m)[S.m]));
   $('same').innerHTML =
     rows
@@ -118,18 +116,18 @@ function draw() {
       )
       .join('') +
       (rows.some((y) => !at(y, m).ok)
-        ? '<p class="mut" style="font-size:14px">* mese non completo</p>'
-        : '') || '<p class="mut">Nessun dato per questo mese.</p>';
-  /* numeri chiave */
+        ? '<p class="mut" style="font-size:14px">* incomplete month</p>'
+        : '') || '<p class="mut">No data for this month.</p>';
+  /* key numbers */
   const days = win.reduce((s, k) => s + o[k].d.size, 0),
     kv = [
       [
-        'Costo medio per ' + X.un,
+        'Average cost per ' + X.un,
         q > 0 ? eu(c / q, u === 'luce' ? 3 : 2) : '–',
         pq > 0 && vq > 0 ? cf(pct(pc / pq, vc / vq)) : '',
       ],
-      ['Spesa media al mese', eu(((c / days) * 365) / 12), ''],
-      ['Consumo medio al giorno', nf(q / days, u === 'acqua' ? 2 : 1) + ' ' + X.un, ''],
+      ['Average cost per month', eu(((c / days) * 365) / 12), ''],
+      ['Average consumption per day', nf(q / days, u === 'acqua' ? 2 : 1) + ' ' + X.un, ''],
     ];
   $('kv').innerHTML = kv
     .map(
@@ -137,7 +135,7 @@ function draw() {
         `<div class="kv"><span>${r[0]}</span><b>${r[1]}</b>${r[2] ? `<small>${r[2]}</small>` : ''}</div>`,
     )
     .join('');
-  /* andamento */
+  /* trend */
   tr = [];
   for (const k of ks) {
     let s = 0,
@@ -153,19 +151,19 @@ function draw() {
   }
   $('trs').hidden = tr.length < 2;
   line();
-  /* fasce */
+  /* time bands */
   const F = [0, 0, 0];
   for (const b of bills())
     if (b.u === u && b.f && num(b.b) >= first(last - 11)) b.f.forEach((v, i) => (F[i] += v));
   const ft = F[0] + F[1] + F[2];
   $('fs').hidden = !(u === 'luce' && ft > 0);
   if (ft > 0) {
-    $('fas').innerHTML = F.map(
+    $('bands').innerHTML = F.map(
       (v, i) =>
         `<div class="fr"><span>F${i + 1}</span><u style="width:${(v / Math.max(...F)) * 100}%"></u><b>${nf((v / ft) * 100)}%</b></div>`,
     ).join('');
   }
-  /* tabella */
+  /* table */
   $('tab').innerHTML =
     '<tr><th>' +
     (S.m === 'c' ? '€' : X.un) +
@@ -183,7 +181,7 @@ function draw() {
           .join('') +
         '</tr>',
     ).join('') +
-    '<tr><th>Totale</th>' +
+    '<tr><th>Total</th>' +
     ys
       .map(
         (y) =>
@@ -200,7 +198,7 @@ function draw() {
   $('list').innerHTML = (all ? L : L.slice(0, 6))
     .map(
       (b) =>
-        `<button data-id="${b.id}"><b>${dt(b.a)} – ${dt(b.b)}</b><b>${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${X.un}</b><span>${b.e ? 'Lettura stimata' : 'Lettura reale'}</span><span>${eu(b.c)}</span></button>`,
+        `<button data-id="${b.id}"><b>${dt(b.a)} – ${dt(b.b)}</b><b>${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${X.un}</b><span>${b.e ? 'Estimated reading' : 'Actual reading'}</span><span>${eu(b.c)}</span></button>`,
     )
     .join('');
   $('more').hidden = all || L.length <= 6;
@@ -224,9 +222,9 @@ function line(at) {
     P = tr[i];
   s.innerHTML = `<line x1="0" x2="${w}" y1="${h - 26}" y2="${h - 26}" style="stroke:var(--line)"/><path d="${tr.map((d, j) => (j && d[0] === tr[j - 1][0] + 1 ? 'L' : 'M') + x(d[0]) + ' ' + y(d[1])).join('')}" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="${x(P[0])}" x2="${x(P[0])}" y1="${y(P[1])}" y2="${h - 26}" style="stroke:var(--mut)" stroke-dasharray="3 3"/><circle cx="${x(P[0])}" cy="${y(P[1])}" r="7" stroke-width="3" style="fill:var(--c);stroke:var(--bg)"/><text x="0" y="${h - 6}">${kn(tr[0][0])}</text><text x="${w}" y="${h - 6}" text-anchor="end">${kn(tr.at(-1)[0])}</text>`;
   $('trv').textContent =
-    `12 mesi fino a ${kn(P[0])}: ${val(P[1])}` +
+    `12 months to ${kn(P[0])}: ${val(P[1])}` +
     (i
-      ? `, ${pct(P[1], tr[0][1]) === 'uguale' ? 'come' : pct(P[1], tr[0][1]) + ' rispetto'} a ${kn(tr[0][0])}`
+      ? `, ${pct(P[1], tr[0][1]) === 'same' ? 'the same as' : pct(P[1], tr[0][1]) + ' than'} the 12 months to ${kn(tr[0][0])}`
       : '');
 }
 const mv = (e) => {
@@ -244,7 +242,7 @@ $('tr').addEventListener('pointerdown', mv);
 $('tr').addEventListener('pointerleave', () => line());
 const ro = new ResizeObserver(() => line());
 ro.observe($('tr'));
-/* tocchi sulla pagina */
+/* taps on the page */
 $('tabs').onclick = (e) => {
   const b = e.target.closest('button');
   if (b) {
@@ -284,6 +282,6 @@ $('more').onclick = () => {
 $('list').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (real === null) return toast('Questa è una bolletta di esempio. Aggiungi la tua per iniziare.');
+  if (real === null) return toast('This is an example bill. Add your bill to start.');
   openF(real.find((z) => z.id === b.dataset.id));
 };

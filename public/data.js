@@ -1,8 +1,8 @@
-/* Stato dell'app, salvataggio sul dispositivo e dati di esempio. */
+/* App state, saved data on the device and example data. */
 'use strict';
 
 let real = null,
-  homes = [{ id: 'casa', n: 'Casa' }],
+  homes = [{ id: 'casa', n: 'Home' }],
   canSave = true,
   S = { u: 'luce', m: 'q', y: null, k: null, h: 'casa' },
   editing = null,
@@ -34,9 +34,9 @@ const clean = (b) => {
     e: !!b.e,
   };
 };
-/* v1: solo bollette. v2: anche le case, e ogni bolletta ha h = id della casa. bk: impronta dell'ultima copia scaricata */
-let copiato = null;
-const carica = () => {
+/* v1: only bills. v2: bills and homes. Each bill has h = id of the home. bk: fingerprint of the last downloaded backup. */
+let backedUp = null;
+const load = () => {
   let r = null;
   try {
     r = localStorage.getItem(KEY);
@@ -46,42 +46,42 @@ const carica = () => {
   }
   try {
     const j = r ? JSON.parse(r) : { bills: null };
-    homes = j.homes?.length ? j.homes : [{ id: 'casa', n: 'Casa' }];
+    homes = j.homes?.length ? j.homes : [{ id: 'casa', n: 'Home' }];
     real = j.bills?.map((b) => ({ ...b, h: homes.some((h) => h.id === b.h) ? b.h : homes[0].id })) ?? null;
-    copiato = j.bk ?? null;
+    backedUp = j.bk ?? null;
     if (!homes.some((h) => h.id === S.h)) S.h = homes[0].id;
     return j;
   } catch (e) {
-    // dati illeggibili: si mettono da parte, così un salvataggio nuovo non li cancella
+    // The app cannot read this data. Keep a copy, because the next save replaces the data.
     try {
-      localStorage.setItem(KEY + '.guasto', r);
+      localStorage.setItem(KEY + '.guasto', r); // guasto = damaged
     } catch (x) {}
   }
 };
 {
-  const j = carica();
+  const j = load();
   if (j && homes.some((h) => h.id === j.cur)) S.h = j.cur;
 }
-/* impronta di case e bollette, senza gli id: dice se la copia scaricata è aggiornata */
-const impronta = () => {
-  const righe = (real || []).map((b) =>
+/* Fingerprint of homes and bills, without the ids. It shows if the downloaded backup is up to date. */
+const fingerprint = () => {
+  const rows = (real || []).map((b) =>
     [homes.find((h) => h.id === b.h)?.n, b.u, b.a, b.b, b.q, b.c, b.x, b.f, b.e].join('|'),
   );
   let h = 2166136261;
-  for (const c of righe.sort().join('\n')) h = Math.imul(h ^ c.codePointAt(), 16777619);
-  return righe.length + ':' + (h >>> 0).toString(36);
+  for (const c of rows.sort().join('\n')) h = Math.imul(h ^ c.codePointAt(), 16777619);
+  return rows.length + ':' + (h >>> 0).toString(36);
 };
 const store = () => {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: 2, homes, cur: S.h, bk: copiato, bills: real }));
+    localStorage.setItem(KEY, JSON.stringify({ v: 2, homes, cur: S.h, bk: backedUp, bills: real }));
     canSave = true;
-    navigator.storage?.persist?.().catch(() => {}); // chiede al browser di non cancellare i dati da solo
+    navigator.storage?.persist?.().catch(() => {}); // tell the browser not to delete the data automatically
   } catch (e) {
     canSave = false;
-    toast('Questo browser non permette di salvare: i dati restano solo finché la pagina è aperta.');
+    toast('This browser cannot save data. The data stays only while the page is open.');
   }
 };
-/* esempio: calcolato, mai salvato */
+/* Example data: the app calculates it and does not save it. */
 const demo = (() => {
   const p = {
       luce: [8.2, 7.6, 6.6, 5.8, 5.6, 7.4, 9.8, 9.4, 6.6, 6, 7, 8.4],

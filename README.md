@@ -1,11 +1,192 @@
-# Consumi di casa
+# Home Consumption
 
-Tiene traccia dei consumi di luce, gas e acqua a partire dalle bollette, inserite a mano.
+Home Consumption is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
 
-- Più case, ognuna con le sue bollette
-- Confronto tra gli stessi mesi di anni diversi, per consumo e per spesa
-- Andamento sugli ultimi 12 mesi, costo medio, fasce F1/F2/F3
-- Dati salvati solo sul dispositivo: si possono scaricare, ripristinare e cancellare
-- Nessun indirizzo, POD, PDR o codice cliente
+The app is for bills from Italy. It uses euros, Italian units, the time bands F1, F2 and F3, and the Italian number format (`1.234,5`).
 
-Per provarla basta aprire `public/index.html` nel browser. Per lavorarci, da soli o con Claude, leggi `CLAUDE.md`.
+## Contents
+- [Status](#status)
+- [Quick start](#quick-start)
+- [Functions](#functions)
+- [Tech stack](#tech-stack)
+- [Architecture](#architecture)
+- [Data specification](#data-specification)
+- [Calculation specification](#calculation-specification)
+- [Privacy and security](#privacy-and-security)
+- [Tests](#tests)
+- [How to contribute](#how-to-contribute)
+
+## Status
+Phase 1 of 4 (the base app) is almost complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
+
+1. Base app
+2. Public site on Firebase Hosting
+3. Optional accounts with encrypted synchronization
+4. Shared homes
+
+## Quick start
+1. Download the repository.
+2. Open `public/index.html` in a recent browser.
+
+A build, a server and an installation are not necessary. The app shows example data until you add your first bill.
+
+## Functions
+| Function | Specification |
+|---|---|
+| Utilities | Electricity (kWh), gas (Smc) and water (m³) |
+| Homes | One or more homes. Each home has its own bills. |
+| Bills | Add, change and delete. The form gives the next period automatically. |
+| Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
+| Summary | Consumption and cost of the last 12 months, compared with the previous year |
+| Monthly chart | Consumption or cost for each month, with the previous year adjacent |
+| Trend | The total of 12 months, for each month with sufficient data |
+| Cost details | Average cost for each unit, average cost per month, average consumption per day |
+| Time bands | Percentages of F1, F2 and F3 (only electricity) |
+| Backup | Download and restore a JSON file. A reminder shows when the backup is not up to date. |
+| Excel | Download a CSV file |
+| Deletion | Delete one utility, one home or all the data |
+
+## Tech stack
+| Area | Technology |
+|---|---|
+| Page | HTML and CSS, with native `<dialog>` elements and automatic light and dark themes |
+| Code | JavaScript without frameworks, libraries or a build |
+| Charts | HTML and CSS bars, and an SVG line |
+| Storage | `localStorage` in the browser |
+| Encryption | WebCrypto: AES-GCM (256 bits) and HKDF with SHA-256. The page does not use it yet. |
+| Hosting | Firebase Hosting. `firebase.json` contains the configuration, but the site is not published yet. |
+| Tests | Python 3.12 and Playwright 1.63.0, with Chrome or Chromium |
+| Format | Prettier 3.10.2 |
+| Automatic checks | GitHub Actions, for each pull request |
+
+The app has no runtime dependencies.
+
+## Architecture
+```text
+public/                  the app
+  index.html             page structure and dialogs
+  style.css              colors and appearance
+  base.js                constants, dates, numbers and text
+  data.js                state, saved data and example data
+  calculations.js        division of the bills into months
+  view.js                summary, charts, table and list
+  bill-form.js           bill dialog
+  backup.js              backup, restore, CSV and deletion
+  homes.js               homes dialog
+  start.js               app start
+  encryption.js          encryption for the future accounts
+tests/
+  test_app.py            all the tests
+  encryption-sample.json invented data for the encryption test
+.github/workflows/       automatic checks
+firebase.json            hosting configuration and security headers
+CLAUDE.md                rules for work on the project
+PLAN.md                  plan in phases
+```
+
+The scripts are not modules. They use the same global variables, and `index.html` loads them in a specified sequence. `start.js` must always be the last script.
+
+When the user changes data, the app does these steps:
+
+1. It updates the state in memory.
+2. It saves all the data in `localStorage`.
+3. It calculates the values again and draws the page.
+
+If a different tab saves data, the app loads that data immediately.
+
+## Data specification
+The app saves one JSON object in `localStorage`, with the key `consumi.v1`:
+
+```json
+{
+  "v": 2,
+  "homes": [{ "id": "casa", "n": "Home" }],
+  "cur": "casa",
+  "bk": null,
+  "bills": [
+    {
+      "id": "example1",
+      "h": "casa",
+      "u": "luce",
+      "a": "2026-01-01",
+      "b": "2026-02-28",
+      "q": 295,
+      "c": 118,
+      "x": 18,
+      "f": [100, 85, 110],
+      "e": false
+    }
+  ]
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `v` | Version of the format |
+| `homes` | List of homes, with the id and the name (`n`) |
+| `cur` | Id of the selected home |
+| `bk` | Fingerprint of the last downloaded backup, or `null` |
+| `h` | Id of the home of the bill |
+| `u` | Utility: `luce` (electricity), `gas` or `acqua` (water) |
+| `a`, `b` | First and last day of the period, included |
+| `q` | Consumption |
+| `c` | Total of the bill in euros |
+| `x` | TV license fee or other unrelated items in euros |
+| `f` | Consumption in F1, F2 and F3, or `null` |
+| `e` | `true` if the reading is estimated |
+
+Some codes are in Italian because the saved data and the old backups contain them. Do not translate these codes.
+
+The app also opens version 1 of the format, which has no homes. If the app cannot read the data, it keeps a copy with the key `consumi.v1.guasto`.
+
+## Calculation specification
+1. **Division into months.** The app divides each bill by the number of days in each month. Thus, the monthly values are estimates.
+2. **Cost.** The cost is the total of the bill without the unrelated items (`c - x`).
+3. **Complete month.** A month is complete if the bills include all its days. One missing day is permitted.
+4. **Comparison.** The app compares only complete months that have data in the two years.
+5. **Trend.** Each point is the total of 12 complete months. If a month is not complete, the app does not show the point.
+6. **Missing data.** The app shows missing data as missing, never as zero.
+7. **Numbers.** The app reads `1.234,5` as 1234.5 and `1.234` as 1234.
+
+A bill period can have a maximum of approximately 3 years (1101 days).
+
+## Privacy and security
+- The data stays in the browser, on the device. The app does not send it to a server.
+- The app does not ask for the address, POD, PDR, customer code or bill number.
+- The app does not use statistics, fonts or scripts from other sites. The security headers in `firebase.json` block them.
+- The downloaded backup is **not** encrypted. Keep it in a safe place.
+- If you delete the browser data, you delete the bills. Download a backup regularly.
+- With the future accounts, the device will encrypt the bills before synchronization. `CLAUDE.md` gives the full design.
+
+This repository is public. Do not add real bills, backups, names, addresses or keys.
+
+## Tests
+Install the test tool. If you do not have Chrome or Chromium, also run `playwright install chromium`.
+
+```bash
+pip install playwright==1.63.0
+```
+
+Do all the tests:
+
+```bash
+python3 tests/test_app.py
+```
+
+Examine the format of the files:
+
+```bash
+npx prettier@3.10.2 --check public firebase.json
+```
+
+The tests start a local server with the same security headers as the site. They use only invented data. The images go to `/tmp/consumi-tests`.
+
+## How to contribute
+1. Read `CLAUDE.md`. It contains the rules of the project.
+2. Write in an Issue what you will do and which files you will change.
+3. Make a branch from the latest version of `main`.
+4. Make the change and add a test for it.
+5. Format the files and do all the tests.
+6. Open a pull request. Only the owner of the repository does the merge.
+
+All the text in this project must obey ASD-STE100 Simplified Technical English. `CLAUDE.md` gives the language rules.

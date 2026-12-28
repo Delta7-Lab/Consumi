@@ -1,4 +1,4 @@
-/* Testo sempre neutro e scuro (chiaro di notte). La tinta dell'utenza sta solo nella fascia in alto e nei segni dei grafici. Font di sistema: nessuna richiesta esterna. */
+/* The text is always neutral: dark on light, or light on dark at night. The utility color is only in the top band and in the chart marks. The fonts are system fonts, so there are no external requests. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #151515);
@@ -148,7 +148,7 @@ button {
 }
 #tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
   gap: 4px;
   margin: 10px 0 24px;
   background: var(--bg);
@@ -159,7 +159,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 5px;
   font-weight: 650;
   padding: 0 4px;
 }
@@ -173,6 +173,14 @@ button {
   height: 19px;
   fill: currentColor;
   flex: none;
+}
+/* Some system fonts are wide. On a narrow screen, the icon goes above the text. */
+@media (max-width: 374px) {
+  #tabs button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+  }
 }
 #demo {
   background: var(--bg);
@@ -686,7 +694,7 @@ dialog select {
   flex-wrap: wrap;
   gap: 10px;
 }
-#avv {
+#warn {
   background: var(--soft);
   border-radius: 14px;
   padding: 14px 16px;

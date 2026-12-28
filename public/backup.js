@@ -1,15 +1,15 @@
-/* Finestra "I tuoi dati": copia, ripristino, Excel, cancellazione. */
+/* Dialog "Your data": backup, restore, Excel and deletion. */
 'use strict';
 
-/* dati */
+/* data */
 let pend = null;
 function dataV() {
   const r = real || [];
   $('where').textContent = !canSave
-    ? 'Questo browser non permette di salvare i dati.'
+    ? 'This browser cannot save data.'
     : r.length
-      ? `${r.length === 1 ? '1 bolletta salvata' : r.length + ' bollette salvate'} solo in questo browser, su questo dispositivo.`
-      : 'Non hai ancora salvato nulla. Le bollette resteranno solo in questo browser, su questo dispositivo.';
+      ? `${r.length === 1 ? '1 bill is' : r.length + ' bills are'} saved only in this browser, on this device.`
+      : 'There are no saved bills. The app will keep your bills only in this browser, on this device.';
   $('xJ').disabled = $('xC').disabled = !r.length;
   $('xJ').style.opacity = $('xC').style.opacity = r.length ? 1 : 0.45;
   $('cf').hidden = true;
@@ -17,9 +17,9 @@ function dataV() {
   $('dels').innerHTML = r.length
     ? Object.keys(U)
         .filter((u) => mine().some((b) => b.u === u))
-        .map((u) => `<button class="sec" data-d="${u}">${U[u].n} di ${esc(home().n)}</button>`)
-        .join('') + '<button class="dng" data-d="all">Tutti i dati</button>'
-    : '<p class="mut">Non c’è nulla da cancellare.</p>';
+        .map((u) => `<button class="sec" data-d="${u}">${U[u].n}, ${esc(home().n)}</button>`)
+        .join('') + '<button class="dng" data-d="all">All data</button>'
+    : '<p class="mut">There is no data to delete.</p>';
 }
 $('bData').onclick = () => {
   dataV();
@@ -32,15 +32,15 @@ $('dels').onclick = (e) => {
   pend = d;
   const n = d === 'all' ? real.length : mine().filter((b) => b.u === d).length;
   $('cq').textContent =
-    `Cancellare ${n === 1 ? '1 bolletta' : n + ' bollette'}${d === 'all' ? ' e tutte le case' : ' (' + U[d].n.toLowerCase() + ', ' + home().n + ')'}? Non si può annullare.`;
+    `Delete ${n === 1 ? '1 bill' : n + ' bills'}${d === 'all' ? ' and all homes' : ' (' + U[d].n.toLowerCase() + ', ' + home().n + ')'}? You cannot undo this step.`;
   $('cf').hidden = false;
   $('dels').hidden = true;
 };
 $('cn').onclick = dataV;
 $('cy').onclick = () => {
   if (pend === 'all') {
-    real = copiato = null;
-    homes = [{ id: 'casa', n: 'Casa' }];
+    real = backedUp = null;
+    homes = [{ id: 'casa', n: 'Home' }];
     S.h = 'casa';
     try {
       localStorage.removeItem(KEY);
@@ -53,14 +53,14 @@ $('cy').onclick = () => {
   S.y = S.k = null;
   dataV();
   draw();
-  toast('Dati cancellati da questo dispositivo.');
+  toast('The data is deleted from this device.');
 };
 async function save(name, data, type) {
   try {
     const c = window.claude?.use ? await window.claude.use('downloads') : null;
     if (c) await c.save({ filename: name, data });
     else if (window.claude) {
-      toast('Il download non è disponibile in questa vista.');
+      toast('You cannot download files in this view.');
       return false;
     } else {
       const a = document.createElement('a');
@@ -70,27 +70,27 @@ async function save(name, data, type) {
       setTimeout(() => URL.revokeObjectURL(a.href), 9e3);
     }
   } catch (e) {
-    toast('Download annullato.');
+    toast('The download is canceled.');
     return false;
   }
   return true;
 }
-const scaricaCopia = async () => {
-  const nome = 'consumi-copia-' + iso(now()) + '.json';
-  const quale = impronta();
+const downloadBackup = async () => {
+  const name = 'consumi-backup-' + iso(now()) + '.json';
+  const mark = fingerprint();
   if (
     !(await save(
-      nome,
+      name,
       JSON.stringify({ app: 'consumi', v: 2, homes, bills: real }, null, 1),
       'application/json',
     ))
   )
     return;
-  copiato = quale;
+  backedUp = mark;
   store();
   draw();
 };
-$('xJ').onclick = $('avB').onclick = scaricaCopia;
+$('xJ').onclick = $('warnB').onclick = downloadBackup;
 $('xC').onclick = () => {
   const n = (v) => (v == null ? '' : String(v).replace('.', ',')),
     cs = (t) =>
@@ -103,7 +103,7 @@ $('xC').onclick = () => {
     'consumi-' + iso(now()) + '.csv',
     '\ufeff' +
       [
-        'Casa;Utenza;Dal;Al;Consumo;Unità;F1;F2;F3;Totale €;Canone e altro €;Lettura',
+        'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading',
         ...[...real]
           .sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.a < b.a ? -1 : 1))
           .map((b) =>
@@ -117,7 +117,7 @@ $('xC').onclick = () => {
               ...(b.f || ['', '', '']).map(n),
               n(b.c),
               n(b.x),
-              b.e ? 'stimata' : 'reale',
+              b.e ? 'estimated' : 'actual',
             ].join(';'),
           ),
       ].join('\r\n'),
@@ -150,22 +150,22 @@ $('ff').onchange = async () => {
       h = new Set((real || []).map(key));
     const add = good.filter((b) => !h.has(key(b)) && h.add(key(b)));
     if (!good.length) throw 0;
-    const vuota = real === null;
+    const wasEmpty = real === null;
     homes = real === null ? H2.filter((z) => z.id !== 'casa' || good.some((b) => b.h === 'casa')) : H2;
     if (!home()) S.h = homes[0].id;
     real = [...(real || []), ...add];
-    if (vuota) copiato = impronta();
+    if (wasEmpty) backedUp = fingerprint();
     store();
     S.y = S.k = null;
     dataV();
     draw();
     toast(
-      `${add.length === 1 ? '1 bolletta ripristinata' : add.length + ' bollette ripristinate'}` +
-        (good.length - add.length ? `, ${good.length - add.length} già presenti` : '') +
-        (L.length - good.length ? `, ${L.length - good.length} scartate perché non valide` : '') +
+      `${add.length === 1 ? '1 bill restored' : add.length + ' bills restored'}` +
+        (good.length - add.length ? `, ${good.length - add.length} already in the app` : '') +
+        (L.length - good.length ? `, ${L.length - good.length} not valid` : '') +
         '.',
     );
   } catch (e) {
-    toast('Il file non è una copia di Consumi di casa.');
+    toast('This file is not a backup of Home Consumption.');
   }
 };
