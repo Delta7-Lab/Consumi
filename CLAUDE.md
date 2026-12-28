@@ -79,6 +79,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - **There is no secret key.** Google accepts only the workflows of this repository on the branch `main`. Do not add a key to GitHub.
 - The project number and the account name in the workflow are not secret.
 - If the publication fails, the previous version of the site stays online. Read the error in the tab "Actions" on GitHub.
+- The workflow writes the date and the commit in `version.js`. In the repository, the value stays `local`.
 - The workflow publishes only the site. It does not publish the rules of the database.
 
 ## Structure (`public/`)
@@ -94,6 +95,8 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `bill-form.js` | bill dialog |
 | `backup.js` | dialog "Your data" |
 | `homes.js` | dialog "Your homes" |
+| `version.js` | version of the app, which the publication writes |
+| `update.js` | message and button "Update" |
 | `start.js` | app start, always last |
 | `encryption.js` | encryption for the accounts, not connected to the page yet |
 
@@ -139,6 +142,9 @@ Decision: with the accounts, the database receives **only bills that the device 
 - If the app cannot read the saved data, it copies that data to `consumi.v1.guasto`. Thus, the next save does not delete it.
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
 - `firebase.json` blocks scripts and connections to other sites. For the accounts, permit only the necessary Firebase addresses.
+
+- On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
+- The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 
 ## Calculation rules
 - The app divides a bill for more than one month **by the number of days**. Thus, the monthly values are estimates.

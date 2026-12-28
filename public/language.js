@@ -170,6 +170,15 @@ const LANG_KEY = 'consumi.lang',
     '{0} not valid': '{0} non valide',
     'This file is not a backup of Track my Bills.': 'Questo file non è una copia di Track my Bills.',
 
+    'A new version of the app is available.': 'C’è una nuova versione dell’app.',
+    Update: 'Aggiorna',
+    'App version': 'Versione dell’app',
+    'You have the latest version.': 'Hai già l’ultima versione.',
+    'The app cannot find the site. Make sure that you are online.':
+      'Il sito non risponde. Controlla di essere online.',
+    'This browser cannot save data. Download a backup, then open the app again.':
+      'Questo browser non salva i dati. Scarica una copia, poi riapri l’app.',
+
     // your homes
     'Your homes': 'Le tue case',
     'Add a home': 'Aggiungi una casa',

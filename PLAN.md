@@ -12,7 +12,7 @@ Done when: the tests on GitHub are green.
 ## Phase 2: site
 - [x] App in English and Italian
 - [x] Firebase project and automatic publication after the merge
-- [ ] Icon for the Home screen and "Update" button
+- [x] Icon for the Home screen and "Update" button
 - [ ] Move the bills from the draft with the backup
 
 Done when: the site opens on the phone and the app restores a backup of the draft.

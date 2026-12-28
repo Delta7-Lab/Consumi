@@ -45,6 +45,8 @@ A build, a server and an installation are not necessary. The app shows example d
 | Time bands | Percentages of F1, F2 and F3 (only electricity) |
 | Backup | Download and restore a JSON file. A reminder shows when the backup is not up to date. |
 | Excel | Download a CSV file |
+| Home screen | The app has an icon and opens without the browser bars. |
+| Update | The app shows a message when a new version is available. The button "Update" loads it. |
 | Deletion | Delete one utility, one home or all the data |
 
 ## Tech stack
@@ -76,6 +78,8 @@ public/                  the app
   bill-form.js           bill dialog
   backup.js              backup, restore, CSV and deletion
   homes.js               homes dialog
+  version.js             version of the app
+  update.js              message and button "Update"
   start.js               app start
   encryption.js          encryption for the future accounts
 tests/

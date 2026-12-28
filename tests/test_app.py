@@ -154,6 +154,36 @@ with sync_playwright() as pw:
     ok('a change of language does not change the bills and the name of the home', q.locator('#list button').count() == 2 and q.inner_text('#hn') == 'Casa')
     q.reload(); ok('the app keeps the selected language', 'Electricity' in q.inner_text('#tabs')); it.close()
 
+    # version and "Update"
+    q = b.new_context(viewport={'width': 320, 'height': 760}, locale='it-IT', service_workers='block').new_page()
+    q.on('pageerror', lambda e: errors.append(str(e))); q.goto(PAGE); q.wait_for_timeout(200)
+    add_bill(q, '2026-01-01', '2026-01-31', '100', '30')
+    ok('no update message for the same version', not q.is_visible('#upd'))
+    q.click('#bData'); q.click('#vB'); q.wait_for_timeout(200); v = q.inner_text('#vM')
+    ok('"Update" tells that the version is the latest', v == 'Hai già l’ultima versione.', v)
+    q.route('**/version.js', lambda r: r.abort()); q.click('#vB'); q.wait_for_timeout(200); v = q.inner_text('#vM')
+    ok('"Update" tells that the site does not reply', v.startswith('Il sito non risponde'), v)
+    new = "'use strict';\nconst VERSION = '2027-01-01 10:00, abc1234';"
+    q.unroute('**/version.js'); q.route('**/version.js', lambda r: r.fulfill(body=new, content_type='text/javascript'))
+    q.click('#dX'); q.evaluate('lastCheck = 0; lookForNew()'); q.wait_for_timeout(200)
+    ok('the app shows a message for a new version', q.is_visible('#upd'))
+    ok('the message fits a screen of 320 px', q.evaluate('document.documentElement.scrollWidth') <= 320)
+    q.screenshot(path=OUTPUT / 'update-320.png')
+    q.evaluate('canSave = false'); q.click('#uB'); v = q.inner_text('#vM')
+    ok('"Update" does not delete bills that are not saved', q.evaluate('VERSION') == 'local' and v.startswith('Questo browser non salva'), v)
+    q.evaluate('canSave = true')
+    with q.expect_navigation(): q.click('#vB')
+    q.wait_for_timeout(200)
+    ok('"Update" loads the new version and keeps the bills', q.evaluate('VERSION').endswith('abc1234') and q.locator('#list button').count() == 1 and not q.is_visible('#upd'))
+    q.set_viewport_size({'width': 375, 'height': 760}); q.click('#bData'); q.locator('#vB').scroll_into_view_if_needed(); q.screenshot(path=OUTPUT / 'version-375.png')
+
+    # icon for the Home screen
+    j = json.load(open(ROOT / 'public' / 'manifest.webmanifest'))
+    sizes = {i['src']: i['sizes'] for i in j['icons']} | {'icon-180.png': '180x180'}
+    v = {n: 'x'.join(str(int.from_bytes((ROOT / 'public' / n).read_bytes()[i:i + 4], 'big')) for i in (16, 20)) for n in sizes}
+    ok('the icons have the correct size', v == sizes, v)
+    ok('the publication can write the version', "VERSION = 'local'" in (ROOT / 'public' / 'version.js').read_text())
+
     # encryption: the page does not use it yet
     p.add_script_tag(url=PAGE + 'encryption.js')
     r = p.evaluate('''async () => {
