@@ -35,10 +35,12 @@ Done when: a home without gas and water shows only the other sections, and an ol
 Done when: the user adds 24 bills in one operation, and the app does not save a bill two times.
 
 ## Phase 5: encrypted accounts
-- [ ] Optional access with Google: without access, the data stays on the device
-- [ ] Recovery code made and confirmed before synchronization
-- [ ] Synchronization of encrypted bills, protection rules with their tests
-- [ ] Export and deletion of the account, privacy page
+This phase comes before phase 4. It has three pull requests (Issue #26).
+- [x] Optional access with Google: without access, the data stays on the device
+- [x] Recovery code made and confirmed before the save
+- [x] Save of the encrypted bills, protection rules with their tests
+- [ ] A second phone opens the data with the code. The user can make a new code.
+- [ ] Deletion of the account, privacy page. Then show the section "Account" to all users.
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
@@ -78,7 +80,10 @@ Limits:
 - For other costs, the comparison between years includes only the categories that are in the two years.
 - For other costs, the app shows the overlap warning only if the category is the same.
 - Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
-- Phases 3 and 4 come before the accounts, because they change the data format.
+- Phase 5 comes before phase 4. Phase 4 adds a method to enter the bills and does not change the data format.
+- The section "Account" stays hidden until the privacy page and the deletion of the account are ready.
+- The app asks Google only for the email. It does not use the Firebase library.
+- The app never saves the PDF file of a bill. It keeps only the numbers.
 - The app does not record rent, mortgage or television subscriptions. It is not an app for the full family budget.
 - The publication uses no secret key. Google accepts only the branch `main` of this repository.
 - The device encrypts the bills, with a recovery code (refer to `CLAUDE.md`)

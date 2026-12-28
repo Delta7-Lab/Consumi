@@ -1,6 +1,7 @@
 """Tests of the app with invented data. To start them: python3 tests/test_app.py"""
 import functools, http.server, json, pathlib, re, shutil, threading
 from playwright.sync_api import sync_playwright
+from fake_google import GOOGLE_ID, Google, token as google_token
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = json.load(open(ROOT / 'firebase.json'))['hosting']['headers'][0]['headers']
@@ -28,6 +29,13 @@ def add_bill(p, first, last, consumption, total, **other):
 
 def add_home(p, name):
     p.click('#bHome'); p.click('#hN'); p.fill('#hI', name); p.click('#hS')
+
+def until(p, condition):
+    """Wait for a condition. The protections of the site do not permit wait_for_function."""
+    for _ in range(100):
+        if p.evaluate(condition): return
+        p.wait_for_timeout(50)
+    raise TimeoutError(condition)
 
 with sync_playwright() as pw:
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
@@ -296,8 +304,100 @@ with sync_playwright() as pw:
     ok('the icons have the correct size', v == sizes, v)
     ok('the publication can write the version', "VERSION = 'local'" in (ROOT / 'public' / 'version.js').read_text())
 
-    # encryption: the page does not use it yet
-    p.add_script_tag(url=PAGE + 'encryption.js')
+    # account: access with Google, recovery code and encrypted save
+    ac = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US', accept_downloads=True); a = ac.new_page(); g = Google(ac, a)
+    a.on('pageerror', lambda e: errors.append(str(e))); a.goto(PAGE)
+    def saved(page=None): until(page or a, '!sending && !pending()')
+    def sign_in(): a.click('#aG'); a.wait_for_selector('#dA[open], #aV:visible')
+    def confirm():
+        c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN')
+        for i in '12': a.fill('#aI' + i, c[int(a.inner_text('#aL' + i).split()[1]) - 1].lower())
+        a.click('#aY'); until(a, 'getAccount().link && code === null'); return '-'.join(c)
+    add_bill(a, '2025-01-01', '2025-01-31', '4321', '98,76'); a.click('#bData')
+    ok('the section "Account" is hidden before the privacy page is ready', not a.is_visible('#acc') and not g.sent)
+    a.goto('about:blank'); a.goto(PAGE + '#account'); a.click('#bData')
+    ok('a special address shows the section "Account"', a.is_visible('#aG') and a.evaluate('location.hash') == '')
+    g.reply = {'error': 'access_denied', 'id_token': None}; sign_in(); v = a.inner_text('#aV'); ok('the user can cancel the access', v == 'You canceled the access.' and a.is_visible('#aG'), v)
+    g.reply = {'state': 'wrong'}; sign_in(); v = a.inner_text('#aV'); ok('the app rejects a reply that it did not ask for', v.startswith('The access did not work') and not g.sent, v)
+    g.reply = {'id_token': google_token({'aud': GOOGLE_ID, 'nonce': 'wrong'})}; sign_in(); ok('the app rejects a token for a different request', a.is_visible('#aG') and not g.sent)
+    g.reply = {}; sign_in()
+    ok('the app asks Google only for the email', g.query['scope'] == 'openid email', g.query['scope'])
+    ok('the reply of Google does not stay in the address', a.evaluate('location.href') == PAGE)
+    ok('the app shows the recovery code before it saves data', a.locator('#aK li').count() == 7 and not g.commits)
+    with a.expect_download() as d: a.click('#aF')
+    d.value.save_as(OUTPUT / 'code.txt'); first_code = a.evaluate('code')
+    ok('the file contains the code and its name is in .gitignore', first_code in (OUTPUT / 'code.txt').read_text() and d.value.suggested_filename.startswith('track-my-bills-code') and 'track-my-bills-code*.txt' in (ROOT / '.gitignore').read_text().split())
+    a.click('#aN'); a.fill('#aI1', 'AAAA'); a.fill('#aI2', 'AAAA'); a.click('#aY')
+    ok('the save does not start with an incorrect code', a.is_visible('#aW') and not g.commits and a.evaluate('!getAccount().link')); a.click('#aC'); a.click('#aC')
+    a.click('#aM'); a.wait_for_selector('#dA[open]'); ok('the app makes a new code each time', a.evaluate('code') != first_code)
+    recovery = confirm(); saved()
+    kinds = lambda: sorted('/'.join(p.split('/')[::2]) + ('/gone' if 'gone' in d else '') for p, d in g.docs.items())
+    ok('the app saves the user, the key, the home and the bill', kinds() == ['homes', 'homes/bills', 'users', 'users/keys'], kinds())
+    v = ' '.join(g.sent); ok('the app sends no readable data', not any(x in v for x in ('4321', '98.76', '2025-01', 'luce', '"Home"', 'casa', recovery, recovery.replace('-', ''))))
+    v = a.evaluate('JSON.stringify(localStorage)'); ok('the app does not keep the code', recovery not in v and recovery.replace('-', '') not in v and a.evaluate('code') is None)
+    # Open the data of the database only with the code, as a second phone does.
+    read = '''async ([code, docs]) => { const plain = (d) => ({ v: 1, iv: d.iv.stringValue, d: d.d.stringValue }), me = await Encryption.keyFromCode(code), r = [];
+      for (const [p, d] of Object.entries(docs)) { const [, home, , bill] = p.split('/'); if (!p.startsWith('homes/') || d.gone) continue;
+        const k = await Encryption.homeKey(await Encryption.unlockHome(me, plain(Object.entries(docs).find(([x]) => x.endsWith('/keys/' + home))[1]), home));
+        r.push([bill ? 'bill' : 'home', await Encryption.decrypt(k, plain(d), home, bill ?? 'home')]) }
+      const u = docs['users/user1']; r.push(['link', (await Encryption.decrypt(me, plain(u), 'user1', 'account')).id === u.id.stringValue]); return r }'''
+    content = lambda: a.evaluate(read, [recovery, g.docs])
+    v = content(); ok('the code opens the data of the database', ['home', {'n': 'Home', 'off': []}] in v and ['link', True] in v and [x[1]['q'] for x in v if x[0] == 'bill'] == [4321], v)
+    v = a.inner_text('#aBox') + a.inner_text('#where'); ok('the section shows that all data is saved', g.email in v and 'All data is saved' in v and '1 bill. The app also saves it' in v, v)
+    ok('the backup reminder does not show with an account', a.locator('#warn').is_hidden())
+
+    n = len(g.commits); a.reload(); a.wait_for_timeout(300); ok('a reload does not send the same data again', len(g.commits) == n and a.evaluate('!!connected()'))
+    g.online = False; add_bill(a, '2025-02-01', '2025-02-28', '77', '20'); until(a, '!sending'); a.click('#bData'); v = a.inner_text('#aBox')
+    ok('without a connection, the app shows the changes to save', '1 change to save' in v and 'when the connection is back' in v, v)
+    a.screenshot(path=OUTPUT / 'account-offline.png'); a.click('#aX'); ok('the sign-out shows a warning for the changes', a.inner_text('#aQ') == '1 change is not in your account yet.'); a.click('#aB2')
+    g.online = True; a.evaluate("dispatchEvent(new Event('online'))"); saved(); ok('the app saves the changes when the connection is back', len([1 for x in content() if x[0] == 'bill']) == 2)
+    a.click('#dX'); a.locator('#list button').first.click(); a.fill('#iq', '78'); a.click('#fS'); saved(); ok('the app saves a changed bill', 78 in [x[1].get('q') for x in content() if x[0] == 'bill'])
+    a.locator('#list button').first.click(); a.click('#fD'); a.click('#fD'); saved(); ok('the app marks a deleted bill and removes its data', kinds().count('homes/bills/gone') == 1 and [set(d) for d in g.docs.values() if 'gone' in d] == [{'gone'}], kinds())
+    add_home(a, 'Beach'); add_bill(a, '2025-01-01', '2025-01-31', '5', '9'); saved(); v = kinds(); ok('a new home gets its own key', v.count('users/keys') == 2 and v.count('homes') == 2, v)
+    a.click('#bHome'); a.locator('.ed').nth(1).click(); a.click('#hD'); a.click('#hD'); a.click('#hX'); saved(); v = kinds()
+    ok('a deleted home loses its key and its data', v.count('users/keys') == 1 and v.count('homes/gone') == 1 and v.count('homes/bills/gone') == 2 and len(a.evaluate('Object.keys(getAccount().ids)')) == 1, v)
+    ok('the list of the persons does not change', all(d['members'] == {'arrayValue': {'values': [{'stringValue': 'user1'}]}} for p, d in g.docs.items() if p.count('/') == 1 and p.startswith('homes')))
+
+    # an old tab must not delete the bills of a different tab
+    a2 = ac.new_page(); a2.goto(PAGE); a2.evaluate("real = []; homes = [{ id: 'casa', n: 'Home' }]"); add_bill(a, '2025-03-01', '2025-03-31', '6', '9'); saved()
+    a2.evaluate('real = []; saveAccount()'); saved(a2); ok('an old tab does not delete the bills of the account', len([1 for x in content() if x[0] == 'bill']) == 2); a2.close()
+    # damaged data must not delete the bills of the account
+    n = len(g.commits); keep = a.evaluate("localStorage['consumi.v1']"); a.evaluate("localStorage.setItem('consumi.v1', '{broken')"); a.reload(); add_bill(a, '2025-05-01', '2025-05-31', '1', '1'); a.wait_for_timeout(300)
+    a.click('#bData'); v = a.inner_text('#aS'); ok('damaged data does not delete the bills of the account', len(g.commits) == n and v.startswith('This device is not connected'), v)
+    a.evaluate("k => localStorage.setItem('consumi.v1', k)", keep); a.reload()
+
+    # the access is not valid
+    g.expired = True; add_bill(a, '2025-04-01', '2025-04-30', '7', '9'); until(a, '!sending'); a.click('#bData'); ok('the app asks for a new access', a.is_visible('#aR') and '1 change to save' in a.inner_text('#aBox'), a.inner_text('#aBox'))
+    g.expired = False; g.uid = 'user2'; a.click('#aR'); a.wait_for_selector('#aV:visible'); v = a.inner_text('#aV'); ok('the app rejects a different account', v.startswith('This device uses a different account') and a.evaluate('getAccount().uid') == 'user1', v)
+    g.uid = 'user1'; a.click('#aR'); until(a, "document.querySelector('#dD').open && !sending && !pending()"); ok('after the new access, the app saves the changes', len([1 for x in content() if x[0] == 'bill']) == 3 and not a.is_visible('#aR'))
+
+    # sign out, then an account that has data
+    a.click('#aX'); a.check('#aD2'); a.click('#aO'); a.wait_for_timeout(200)
+    v = a.evaluate("[Object.keys(localStorage), real]"); ok('the sign-out can delete all data from the device', v == [['consumi.preview'], None], v)
+    v = a.evaluate("keyBox('readonly', (s) => s.count())"); ok('the sign-out deletes the personal key', v == 0, v)
+    ok('the sign-out does not delete the data of the account', len([1 for x in content() if x[0] == 'bill']) == 3)
+    n = len(g.commits); sign_in(); ok('the app does not replace the data of a different device', a.inner_text('#aT') == 'This account has data' and len(g.commits) == n); a.click('#aZ'); a.wait_for_timeout(200)
+    ok('the user can sign out from this message', a.is_visible('#aG') and a.evaluate('getAccount()') is None)
+
+    # the reply to the first save is lost, or a different device was first
+    g.docs.clear(); sign_in(); g.lost = True; confirm(); until(a, '!sending'); a.evaluate('saveAccount()'); saved(); ok('the first save continues after a lost reply', kinds() == ['homes', 'users', 'users/keys'], kinds())
+    a.click('#aX'); a.click('#aO'); a.wait_for_timeout(200); g.docs.clear(); sign_in(); g.docs['users/user1'] = {'id': {'stringValue': 'other'}}; confirm(); until(a, '!sending'); a.click('#bData', force=True) if not a.is_visible('#dD') else None
+    v = a.inner_text('#aS'); ok('the first save does not replace a different device', v.startswith('A different device started') and len(g.docs) == 1, v); ac.close()
+
+    # screens of the account
+    for lang in ('it-IT', 'en-US'):
+        ac = b.new_context(viewport={'width': 375, 'height': 760}, locale=lang); a = ac.new_page(); g = Google(ac, a); a.on('pageerror', lambda e: errors.append(str(e)))
+        a.goto(PAGE + '#account'); add_bill(a, '2025-01-01', '2025-01-31', '10', '9'); a.click('#bData')
+        def screens(name, box):
+            for w in (320, 375):
+                for theme in ('light', 'dark'):
+                    a.set_viewport_size({'width': w, 'height': 760}); a.emulate_media(color_scheme=theme); a.screenshot(path=OUTPUT / f'account-{name}-{lang[:2]}-{w}-{theme}.png')
+                v = a.evaluate("(i) => [document.querySelector(i), ...document.querySelectorAll(i + ' button')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.innerText)", box)
+                ok(f'the account screen "{name}" fits a screen of {w} px, {lang}', not v, v)
+        screens('start', '#dD'); sign_in(); screens('code', '#dA'); a.click('#aN'); a.fill('#aI1', 'x'); a.click('#aY'); screens('confirm', '#dA'); a.click('#aC'); confirm(); saved()
+        a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('data', '#dA'); ac.close()
+
+    # encryption
     r = p.evaluate('''async () => {
       const fails = async (f) => { try { await f(); return false } catch (e) { return true } };
       const code = await Encryption.newCode(), me = await Encryption.keyFromCode(code), bytes = Encryption.newHome();

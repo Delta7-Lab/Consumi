@@ -7,15 +7,23 @@ function dataV() {
   const r = real || [];
   $('where').textContent = !canSave
     ? T('This browser cannot save data.')
-    : r.some((b) => b.u === 'other')
-      ? T('This data is saved only in this browser, on this device: {0}.', nItems(r))
-      : r.length
-        ? r.length === 1
-          ? T('1 bill is saved only in this browser, on this device.')
-          : T('{0} bills are saved only in this browser, on this device.', r.length)
-        : T('There are no saved bills. The app will keep your bills only in this browser, on this device.');
+    : linkId
+      ? T('The data on this device: {0}. The app also saves it in your account, encrypted.', nItems(r))
+      : r.some((b) => b.u === 'other')
+        ? T('This data is saved only in this browser, on this device: {0}.', nItems(r))
+        : r.length
+          ? r.length === 1
+            ? T('The data of 1 bill is saved only in this browser, on this device.')
+            : T('The data of {0} bills is saved only in this browser, on this device.', r.length)
+          : T('There are no saved bills. The app will keep your bills only in this browser, on this device.');
   $('xJ').disabled = $('xC').disabled = !r.length;
   $('xJ').style.opacity = $('xC').style.opacity = r.length ? 1 : 0.45;
+  $('bkT').textContent = linkId
+    ? T('A backup is also useful with an account. The downloaded file is not encrypted.')
+    : T(
+        'If you delete the browser data or change your phone, you lose the bills. Download a backup regularly.',
+      );
+  showAccount();
   $('cf').hidden = true;
   $('dels').hidden = false;
   $('dels').innerHTML = r.length
@@ -37,7 +45,9 @@ $('dels').onclick = (e) => {
   const n = nItems(d === 'all' ? real : mine().filter((b) => b.u === d));
   $('cq').textContent =
     d === 'all'
-      ? T('Delete {0} and all homes? You cannot undo this step.', n)
+      ? linkId
+        ? T('Delete {0} and all homes from this device? The encrypted data stays in your account.', n)
+        : T('Delete {0} and all homes? You cannot undo this step.', n)
       : T('Delete {0} ({1}, {2})? You cannot undo this step.', n, T(U[d].n).toLowerCase(), home().n);
   $('cf').hidden = false;
   $('dels').hidden = true;
@@ -46,6 +56,7 @@ $('cn').onclick = dataV;
 $('cy').onclick = () => {
   if (pend === 'all') {
     real = backedUp = null;
+    disconnect();
     homes = [{ id: 'casa', n: T('Home') }];
     S.h = 'casa';
     try {
@@ -60,7 +71,7 @@ $('cy').onclick = () => {
   S.y = S.k = null;
   dataV();
   draw();
-  toast(T('The data is deleted from this device.'));
+  toast(linkId ? T('The data is deleted.') : T('The data is deleted from this device.'));
 };
 async function save(name, data, type) {
   try {

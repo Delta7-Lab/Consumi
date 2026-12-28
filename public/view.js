@@ -46,7 +46,7 @@ function draw() {
   $('empty').hidden = has;
   $('ls').hidden = !has;
   $('fab').hidden = real === null;
-  $('warn').hidden = !real?.length || backedUp === fingerprint();
+  $('warn').hidden = !real?.length || !!linkId || backedUp === fingerprint();
   $('hn').textContent = home().n;
   $('eh').textContent = {
     luce: T('No electricity bills for {0}', home().n),

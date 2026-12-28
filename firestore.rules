@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Protection rules of the database. The workflow does not publish them: the owner copies this file to Firebase.
+// Each person can read and change only personal data. The bills and the names of the homes are always encrypted.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function isMember(home) {
+      return signedIn() && request.auth.uid in home.data.members;
+    }
+    // Only these fields, and the time of the server.
+    function onlyFields(names) {
+      return request.resource.data.keys().hasOnly(names) && request.resource.data.t == request.time;
+    }
+    // Encrypted data: version, initial value (12 bytes in base64) and result.
+    function locked(max) {
+      let d = request.resource.data;
+      return d.v == 1 && d.iv is string && d.iv.size() == 16 && d.d is string && d.d.size() <= max;
+    }
+
+    match /users/{user} {
+      allow read, delete: if signedIn() && request.auth.uid == user;
+      allow create, update: if signedIn() && request.auth.uid == user && onlyFields(['id', 'v', 'iv', 'd', 't'])
+        && request.resource.data.id is string && request.resource.data.id.size() <= 40 && locked(400);
+
+      match /keys/{home} {
+        allow read, delete: if signedIn() && request.auth.uid == user;
+        allow create, update: if signedIn() && request.auth.uid == user && onlyFields(['v', 'iv', 'd', 't'])
+          && locked(200);
+      }
+    }
+
+    match /homes/{home} {
+      allow get, delete: if isMember(resource);
+      allow create: if signedIn() && request.resource.data.members == [request.auth.uid]
+        && onlyFields(['members', 'v', 'iv', 'd', 't']) && locked(1000);
+      allow update: if isMember(resource) && request.resource.data.members == resource.data.members
+        && ((onlyFields(['members', 'v', 'iv', 'd', 't']) && locked(1000))
+          || (onlyFields(['members', 'gone', 't']) && request.resource.data.gone == true));
+
+      match /bills/{bill} {
+        allow read, delete: if isMember(get(/databases/$(database)/documents/homes/$(home)));
+        allow create, update: if isMember(get(/databases/$(database)/documents/homes/$(home)))
+          && ((onlyFields(['v', 'iv', 'd', 't']) && locked(2000))
+            || (onlyFields(['gone', 't']) && request.resource.data.gone == true));
+      }
+    }
+  }
+}
