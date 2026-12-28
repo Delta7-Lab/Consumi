@@ -8,6 +8,10 @@
       name="claude:search"
       content="App to record electricity, gas and water bills by hand, for one or more homes. It compares the same months of different years. It shows the trend for the last 12 months, the cost and the average cost. The data stays in the browser of the phone. You can export it or delete it. Tracker for bills, energy and utilities."
     />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="My Bills" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body data-u="luce">
@@ -38,6 +42,9 @@
             >Water
           </button>
         </nav>
+        <div id="upd" role="status" hidden>
+          <span>A new version of the app is available.</span><button class="pri" id="uB">Update</button>
+        </div>
         <div id="demo" hidden>
           <span>This is example data. The app removes it when you add your first bill.</span
           ><button class="add pri">Add a bill</button>
@@ -200,6 +207,12 @@
           <input type="file" id="ff" accept=".json,application/json" hidden />
         </section>
         <section>
+          <h3>App version</h3>
+          <p class="mut num" id="vN"></p>
+          <div class="bt"><button class="sec" id="vB">Update</button></div>
+          <p id="vM" role="status"></p>
+        </section>
+        <section>
           <h3>Delete</h3>
           <div class="bt" id="dels"></div>
           <div id="cf" hidden>
@@ -241,6 +254,8 @@
     <script src="bill-form.js"></script>
     <script src="backup.js"></script>
     <script src="homes.js"></script>
+    <script src="version.js"></script>
+    <script src="update.js"></script>
     <script src="start.js"></script>
   </body>
 </html>
