@@ -16,8 +16,8 @@
   color-scheme: dark;
 }
 body[data-u='luce'] {
-  --f: light-dark(#ffedb3, #33290f);
-  --c: light-dark(#b87400, #f0b63a);
+  --f: light-dark(#fff2a0, #33290f);
+  --c: light-dark(#e89b00, #ffd23f);
 }
 body[data-u='gas'] {
   --f: light-dark(#ffdccf, #3a1e15);
