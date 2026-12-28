@@ -47,6 +47,10 @@ with sync_playwright() as pw:
         p.emulate_media(color_scheme=theme)
         for u in ('luce', 'gas', 'acqua'):
             p.click(f'#tabs [data-u={u}]'); p.screenshot(path=OUTPUT / f'{u}-{theme}.png', full_page=True)
+            v = p.evaluate('''() => { const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b };
+              const s = getComputedStyle(document.querySelector('#top')), t = getComputedStyle(document.querySelector('#tabs [aria-pressed=false]')), n = getComputedStyle(document.querySelector('#tabs'));
+              return [[s.color, s.backgroundColor], [t.color, n.backgroundColor]].map((x) => { const [a, b] = x.map(light).sort((a, b) => a - b); return (b + 0.05) / (a + 0.05) }) }''')
+            ok(f'the text of the top band is easy to read: {u}, {theme}', min(v) >= 4.5, v)
     p.emulate_media(color_scheme='light'); p.click('#tabs [data-u=luce]')
     for w in (320, 360, 375, 1200):
         p.set_viewport_size({'width': w, 'height': 760}); v = p.evaluate('document.documentElement.scrollWidth')

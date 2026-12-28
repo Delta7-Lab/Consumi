@@ -154,6 +154,8 @@ Decision: with the accounts, the database receives **only bills that the device 
 
 ## Appearance
 - The text is always neutral: dark on light, or light on dark at night. The utility color is only in the top band and in the chart marks. The previous year is gray.
+- The top band has a strong color in the two themes. Its text is `--on`: white on the dark red and the dark blue, dark on the other colors.
+- Do not use a dark yellow for the electricity band. It looks brown.
 - The text is 17 px and the notes are 15 px or more. The buttons are 44 px or more. All items must fit a screen that is 320 px wide.
 - Draw icons and arrows in SVG, never with characters such as ‹ ›.
 - Text from the user must always go through `esc()` before it goes into `innerHTML`.
