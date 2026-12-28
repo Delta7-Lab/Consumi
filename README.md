@@ -34,6 +34,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Function | Specification |
 |---|---|
 | Utilities | Electricity (kWh), gas (Smc) and water (m³) |
+| Languages | English and Italian. The app uses the language of the device, and the user can change it. |
 | Homes | One or more homes. Each home has its own bills. |
 | Bills | Add, change and delete. The form gives the next period automatically. |
 | Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
@@ -67,6 +68,7 @@ public/                  the app
   index.html             page structure and dialogs
   style.css              colors and appearance
   base.js                constants, dates, numbers and text
+  language.js            Italian translation and language selection
   data.js                state, saved data and example data
   calculations.js        division of the bills into months
   view.js                summary, charts, table and list

@@ -6,10 +6,12 @@ let pend = null;
 function dataV() {
   const r = real || [];
   $('where').textContent = !canSave
-    ? 'This browser cannot save data.'
+    ? T('This browser cannot save data.')
     : r.length
-      ? `${r.length === 1 ? '1 bill is' : r.length + ' bills are'} saved only in this browser, on this device.`
-      : 'There are no saved bills. The app will keep your bills only in this browser, on this device.';
+      ? r.length === 1
+        ? T('1 bill is saved only in this browser, on this device.')
+        : T('{0} bills are saved only in this browser, on this device.', r.length)
+      : T('There are no saved bills. The app will keep your bills only in this browser, on this device.');
   $('xJ').disabled = $('xC').disabled = !r.length;
   $('xJ').style.opacity = $('xC').style.opacity = r.length ? 1 : 0.45;
   $('cf').hidden = true;
@@ -17,9 +19,9 @@ function dataV() {
   $('dels').innerHTML = r.length
     ? Object.keys(U)
         .filter((u) => mine().some((b) => b.u === u))
-        .map((u) => `<button class="sec" data-d="${u}">${U[u].n}, ${esc(home().n)}</button>`)
-        .join('') + '<button class="dng" data-d="all">All data</button>'
-    : '<p class="mut">There is no data to delete.</p>';
+        .map((u) => `<button class="sec" data-d="${u}">${T(U[u].n)}, ${esc(home().n)}</button>`)
+        .join('') + `<button class="dng" data-d="all">${T('All data')}</button>`
+    : `<p class="mut">${T('There is no data to delete.')}</p>`;
 }
 $('bData').onclick = () => {
   dataV();
@@ -32,7 +34,9 @@ $('dels').onclick = (e) => {
   pend = d;
   const n = d === 'all' ? real.length : mine().filter((b) => b.u === d).length;
   $('cq').textContent =
-    `Delete ${n === 1 ? '1 bill' : n + ' bills'}${d === 'all' ? ' and all homes' : ' (' + U[d].n.toLowerCase() + ', ' + home().n + ')'}? You cannot undo this step.`;
+    d === 'all'
+      ? T('Delete {0} and all homes? You cannot undo this step.', nBills(n))
+      : T('Delete {0} ({1}, {2})? You cannot undo this step.', nBills(n), T(U[d].n).toLowerCase(), home().n);
   $('cf').hidden = false;
   $('dels').hidden = true;
 };
@@ -40,11 +44,12 @@ $('cn').onclick = dataV;
 $('cy').onclick = () => {
   if (pend === 'all') {
     real = backedUp = null;
-    homes = [{ id: 'casa', n: 'Home' }];
+    homes = [{ id: 'casa', n: T('Home') }];
     S.h = 'casa';
     try {
       localStorage.removeItem(KEY);
       localStorage.removeItem(KEY + '.guasto');
+      localStorage.removeItem(LANG_KEY);
     } catch (e) {}
   } else {
     real = real.filter((b) => b.u !== pend || b.h !== S.h);
@@ -53,14 +58,14 @@ $('cy').onclick = () => {
   S.y = S.k = null;
   dataV();
   draw();
-  toast('The data is deleted from this device.');
+  toast(T('The data is deleted from this device.'));
 };
 async function save(name, data, type) {
   try {
     const c = window.claude?.use ? await window.claude.use('downloads') : null;
     if (c) await c.save({ filename: name, data });
     else if (window.claude) {
-      toast('You cannot download files in this view.');
+      toast(T('You cannot download files in this view.'));
       return false;
     } else {
       const a = document.createElement('a');
@@ -70,7 +75,7 @@ async function save(name, data, type) {
       setTimeout(() => URL.revokeObjectURL(a.href), 9e3);
     }
   } catch (e) {
-    toast('The download is canceled.');
+    toast(T('The download is canceled.'));
     return false;
   }
   return true;
@@ -103,13 +108,15 @@ $('xC').onclick = () => {
     'consumi-' + iso(now()) + '.csv',
     '\ufeff' +
       [
-        'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading',
+        T(
+          'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading',
+        ),
         ...[...real]
           .sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.a < b.a ? -1 : 1))
           .map((b) =>
             [
               cs(homes.find((h) => h.id === b.h)?.n),
-              U[b.u].n,
+              T(U[b.u].n),
               b.a,
               b.b,
               n(b.q),
@@ -117,7 +124,7 @@ $('xC').onclick = () => {
               ...(b.f || ['', '', '']).map(n),
               n(b.c),
               n(b.x),
-              b.e ? 'estimated' : 'actual',
+              b.e ? T('estimated') : T('actual'),
             ].join(';'),
           ),
       ].join('\r\n'),
@@ -160,12 +167,25 @@ $('ff').onchange = async () => {
     dataV();
     draw();
     toast(
-      `${add.length === 1 ? '1 bill restored' : add.length + ' bills restored'}` +
-        (good.length - add.length ? `, ${good.length - add.length} already in the app` : '') +
-        (L.length - good.length ? `, ${L.length - good.length} not valid` : '') +
+      (add.length === 1 ? T('1 bill restored') : T('{0} bills restored', add.length)) +
+        (good.length - add.length ? ', ' + T('{0} already in the app', good.length - add.length) : '') +
+        (L.length - good.length ? ', ' + T('{0} not valid', L.length - good.length) : '') +
         '.',
     );
   } catch (e) {
-    toast('This file is not a backup of Track my Bills.');
+    toast(T('This file is not a backup of Track my Bills.'));
   }
+};
+
+/* language */
+$('lang').onclick = (e) => {
+  const l = e.target.dataset.l;
+  if (!l) return;
+  useLanguage(l);
+  try {
+    localStorage.setItem(LANG_KEY, l);
+  } catch (e) {}
+  if (real === null) homes = [{ id: 'casa', n: T('Home') }];
+  dataV();
+  draw();
 };

@@ -21,10 +21,7 @@ const months = (u) => {
   for (const k in o) o[k].ok = o[k].d.size >= dim(+k) - 1;
   return o;
 };
-const pct = (a, b) => {
-  if (!(b > 0)) return '';
-  const p = Math.round((a / b - 1) * 100);
-  return p === 0 ? 'same' : Math.abs(p) + '% ' + (p < 0 ? 'less' : 'more');
-};
+/* Difference in percent. Without a previous value, the result is null. */
+const pct = (a, b) => (b > 0 ? Math.round((a / b - 1) * 100) : null);
 const val = (v, m = S.m) => (m === 'c' ? eu(v, 0) : nf(v, U[S.u].d) + ' ' + U[S.u].un);
 const sum = (o, ks, m) => ks.reduce((t, k) => t + o[k][m], 0);

@@ -10,6 +10,7 @@ Updated on December 28, 2026. Do not add personal data. Do one phase at a time, 
 Done when: the tests on GitHub are green.
 
 ## Phase 2: site
+- [x] App in English and Italian
 - [ ] Firebase project and automatic publication after the merge
 - [ ] Icon for the Home screen and "Update" button
 - [ ] Move the bills from the draft with the backup
@@ -36,4 +37,5 @@ Done when: an invited person sees only that home, and a person who left cannot r
 ## Decisions
 - The device encrypts the bills, with a recovery code (refer to `CLAUDE.md`)
 - The project language is English, in ASD-STE100 Simplified Technical English (refer to `CLAUDE.md`)
+- The app is in English and Italian. The project stays in English.
 - The name of the app and of the repository is "Track my Bills"

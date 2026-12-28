@@ -2,7 +2,7 @@
 'use strict';
 
 let real = null,
-  homes = [{ id: 'casa', n: 'Home' }],
+  homes = [{ id: 'casa', n: T('Home') }],
   canSave = true,
   S = { u: 'luce', m: 'q', y: null, k: null, h: 'casa' },
   editing = null,
@@ -46,7 +46,7 @@ const load = () => {
   }
   try {
     const j = r ? JSON.parse(r) : { bills: null };
-    homes = j.homes?.length ? j.homes : [{ id: 'casa', n: 'Home' }];
+    homes = j.homes?.length ? j.homes : [{ id: 'casa', n: T('Home') }];
     real = j.bills?.map((b) => ({ ...b, h: homes.some((h) => h.id === b.h) ? b.h : homes[0].id })) ?? null;
     backedUp = j.bk ?? null;
     if (!homes.some((h) => h.id === S.h)) S.h = homes[0].id;
@@ -78,7 +78,7 @@ const store = () => {
     navigator.storage?.persist?.().catch(() => {}); // tell the browser not to delete the data automatically
   } catch (e) {
     canSave = false;
-    toast('This browser cannot save data. The data stays only while the page is open.');
+    toast(T('This browser cannot save data. The data stays only while the page is open.'));
   }
 };
 /* Example data: the app calculates it and does not save it. */

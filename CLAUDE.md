@@ -34,6 +34,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 **Before each commit**, read all the new text again and compare it with these rules. Correct the text that does not obey them. If a pull request contains text in a different language, do not say that it is ready.
 
 **Exceptions.** These items stay in Italian:
+- The translations in `public/language.js`. The users can select English or Italian. Do not write Italian text in other files of the app.
 - The stored codes `luce`, `gas`, `acqua` and `casa`, and the key `consumi.v1.guasto`. They are in the saved data.
 - The labels in `encryption.js`. They are part of the encrypted format.
 - The file pattern `consumi-copia-*.json`. Backups from the Italian version have this name.
@@ -79,6 +80,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `index.html` | page structure and dialogs |
 | `style.css` | colors and appearance |
 | `base.js` | utility definitions, dates, functions to read and write numbers |
+| `language.js` | Italian translation, months, language selection |
 | `data.js` | state, saved data, example data |
 | `calculations.js` | division of the bills into months, percentages |
 | `view.js` | summary, charts, table, list |
@@ -107,6 +109,12 @@ The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk,
 In `S`, `u` is the utility and `m` is the measure (`q` consumption, `c` cost). `y` is the year, `k` is the month from 0 to 11, and `h` is the home.
 
 If you change the format, the app must continue to open the saved bills and the old backups.
+
+## Languages
+- The code contains the English text in `T('...')`. The English text is also the key of the translation.
+- If you add or change a text, change its translation in `language.js`. A test finds missing translations.
+- For the values in a text, use `{0}`, `{1}` and `{2}`. Do not join parts of a sentence.
+- The app uses the language of the device. The user can change it in "Your data". The key is `consumi.lang`.
 
 ## Encryption
 Decision: with the accounts, the database receives **only bills that the device encrypted before**. The persons who manage Firebase must not be able to read them.

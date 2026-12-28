@@ -28,7 +28,11 @@ function draw() {
   $('fab').hidden = real === null;
   $('warn').hidden = !real?.length || backedUp === fingerprint();
   $('hn').textContent = home().n;
-  $('eh').textContent = `No ${X.n.toLowerCase()} bills for ${home().n}`;
+  $('eh').textContent = {
+    luce: T('No electricity bills for {0}', home().n),
+    gas: T('No gas bills for {0}', home().n),
+    acqua: T('No water bills for {0}', home().n),
+  }[u];
   if (!has) return;
   const okk = ks.filter((k) => o[k].ok),
     last = okk.at(-1) ?? ks.at(-1),
@@ -41,19 +45,29 @@ function draw() {
     pc = sum(o, pr, 'c'),
     vq = sum(o, pv, 'q'),
     vc = sum(o, pv, 'c'),
-    cf = (p) => (p === 'same' ? 'Same as the previous year' : p ? p + ' than the previous year' : '');
+    cf = (p) =>
+      p === null
+        ? ''
+        : p === 0
+          ? T('Same as the previous year')
+          : p < 0
+            ? T('{0}% less than the previous year', -p)
+            : T('{0}% more than the previous year', p),
+    cap = (t) => t[0].toUpperCase() + t.slice(1);
   $('per').textContent =
     win.length === 12
-      ? 'Last 12 months, to ' + kn(last)
+      ? T('Last 12 months, to {0}', kn(last))
       : win.length === 1
-        ? kn(last)
-        : win.length + ' months with data, to ' + kn(last);
+        ? cap(kn(last))
+        : T('{0} months with data, to {1}', win.length, kn(last));
   $('fig').innerHTML =
     `<div><b>${nf(q, X.d)} <small>${X.un}</small></b><span>${cf(pct(pq, vq))}</span></div><div><b>${nf(c)} <small>€</small></b><span>${cf(pct(pc, vc))}</span></div>`;
   $('cov').textContent = !pr.length
-    ? 'The comparison starts when there is data for the same months of two years.'
+    ? T('The comparison starts when there is data for the same months of two years.')
     : pr.length < win.length
-      ? `Comparison of ${pr.length === 1 ? '1 month' : pr.length + ' months'} with data in the two years.`
+      ? pr.length === 1
+        ? T('Comparison of 1 month with data in the two years.')
+        : T('Comparison of {0} months with data in the two years.', pr.length)
       : '';
   $('cov').hidden = !$('cov').textContent;
   const ys = [...new Set(ks.map((k) => Math.floor(k / 12)))];
@@ -81,7 +95,7 @@ function draw() {
         z
           ? `<b class="${c}${z.ok ? '' : ' part'}" style="height:${(Math.max(0, z[S.m]) / H) * 100}%"></b>`
           : '';
-    h += `<button data-k="${m}" aria-pressed="${m === S.k}" aria-label="${M[m]}: ${a ? val(a[S.m]) : 'no data'}${b ? ', previous year ' + val(b[S.m]) : ''}">${q(b, 'p')}${q(a, '')}</button>`;
+    h += `<button data-k="${m}" aria-pressed="${m === S.k}" aria-label="${M[m]}: ${a ? val(a[S.m]) : T('no data')}${b ? ', ' + T('previous year {0}', val(b[S.m])) : ''}">${q(b, 'p')}${q(a, '')}</button>`;
   }
   $('plot').innerHTML = h;
   $('mm').innerHTML = M.map(
@@ -92,21 +106,22 @@ function draw() {
     rows = [...ys].reverse().filter((y) => at(y, m)),
     a = at(Y, m),
     b = at(Y - 1, m),
-    dp = a?.ok && b?.ok ? pct(a[S.m], b[S.m]) : '';
-  $('mh').textContent = M[m] + ' in each year';
+    dp = a?.ok && b?.ok ? pct(a[S.m], b[S.m]) : null;
+  $('mh').textContent = T('{0} in each year', cap(M[m]));
   $('rd').innerHTML =
-    `<h3>${M[m]}</h3><i></i><span>${Y}</span><b>${a ? val(a[S.m]) : 'no data'}</b><i class="p"></i><span>${Y - 1}</span><b>${b ? val(b[S.m]) : 'no data'}</b>` +
-    (dp
+    `<h3>${cap(M[m])}</h3><i></i><span>${Y}</span><b>${a ? val(a[S.m]) : T('no data')}</b><i class="p"></i><span>${Y - 1}</span><b>${b ? val(b[S.m]) : T('no data')}</b>` +
+    (dp !== null
       ? `<p>${cf(dp)}</p>`
       : a && !a.ok
-        ? '<p>The bills do not include all the days of this month</p>'
+        ? `<p>${T('The bills do not include all the days of this month')}</p>`
         : '');
   $('pn').textContent =
-    'Tap a month to see the values.' +
+    T('Tap a month to see the values.') +
     (ks.some((k) => !o[k].ok && [Y, Y - 1].includes(Math.floor(k / 12)))
-      ? ' The bars with stripes are incomplete months.'
+      ? ' ' + T('The bars with stripes are incomplete months.')
       : '') +
-    ' The app divides a bill for more than one month by the number of days.';
+    ' ' +
+    T('The app divides a bill for more than one month by the number of days.');
   const rm = Math.max(1e-9, ...rows.map((y) => at(y, m)[S.m]));
   $('same').innerHTML =
     rows
@@ -116,18 +131,18 @@ function draw() {
       )
       .join('') +
       (rows.some((y) => !at(y, m).ok)
-        ? '<p class="mut" style="font-size:14px">* incomplete month</p>'
-        : '') || '<p class="mut">No data for this month.</p>';
+        ? `<p class="mut" style="font-size:14px">* ${T('incomplete month')}</p>`
+        : '') || `<p class="mut">${T('No data for this month.')}</p>`;
   /* key numbers */
   const days = win.reduce((s, k) => s + o[k].d.size, 0),
     kv = [
       [
-        'Average cost per ' + X.un,
+        T('Average cost per {0}', X.un),
         q > 0 ? eu(c / q, u === 'luce' ? 3 : 2) : '–',
-        pq > 0 && vq > 0 ? cf(pct(pc / pq, vc / vq)) : '',
+        cf(pq > 0 && vq > 0 ? pct(pc / pq, vc / vq) : null),
       ],
-      ['Average cost per month', eu(((c / days) * 365) / 12), ''],
-      ['Average consumption per day', nf(q / days, u === 'acqua' ? 2 : 1) + ' ' + X.un, ''],
+      [T('Average cost per month'), eu(((c / days) * 365) / 12), ''],
+      [T('Average consumption per day'), nf(q / days, u === 'acqua' ? 2 : 1) + ' ' + X.un, ''],
     ];
   $('kv').innerHTML = kv
     .map(
@@ -181,7 +196,7 @@ function draw() {
           .join('') +
         '</tr>',
     ).join('') +
-    '<tr><th>Total</th>' +
+    `<tr><th>${T('Total')}</th>` +
     ys
       .map(
         (y) =>
@@ -198,7 +213,7 @@ function draw() {
   $('list').innerHTML = (all ? L : L.slice(0, 6))
     .map(
       (b) =>
-        `<button data-id="${b.id}"><b>${dt(b.a)} – ${dt(b.b)}</b><b>${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${X.un}</b><span>${b.e ? 'Estimated reading' : 'Actual reading'}</span><span>${eu(b.c)}</span></button>`,
+        `<button data-id="${b.id}"><b>${dt(b.a)} – ${dt(b.b)}</b><b>${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${X.un}</b><span>${b.e ? T('Estimated reading') : T('Actual reading')}</span><span>${eu(b.c)}</span></button>`,
     )
     .join('');
   $('more').hidden = all || L.length <= 6;
@@ -221,11 +236,18 @@ function line(at) {
     i = at ?? tr.length - 1,
     P = tr[i];
   s.innerHTML = `<line x1="0" x2="${w}" y1="${h - 26}" y2="${h - 26}" style="stroke:var(--line)"/><path d="${tr.map((d, j) => (j && d[0] === tr[j - 1][0] + 1 ? 'L' : 'M') + x(d[0]) + ' ' + y(d[1])).join('')}" fill="none" style="stroke:var(--c)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><line x1="${x(P[0])}" x2="${x(P[0])}" y1="${y(P[1])}" y2="${h - 26}" style="stroke:var(--mut)" stroke-dasharray="3 3"/><circle cx="${x(P[0])}" cy="${y(P[1])}" r="7" stroke-width="3" style="fill:var(--c);stroke:var(--bg)"/><text x="0" y="${h - 6}">${kn(tr[0][0])}</text><text x="${w}" y="${h - 6}" text-anchor="end">${kn(tr.at(-1)[0])}</text>`;
+  const start = kn(tr[0][0]),
+    p = pct(P[1], tr[0][1]);
   $('trv').textContent =
-    `12 months to ${kn(P[0])}: ${val(P[1])}` +
-    (i
-      ? `, ${pct(P[1], tr[0][1]) === 'same' ? 'the same as' : pct(P[1], tr[0][1]) + ' than'} the 12 months to ${kn(tr[0][0])}`
-      : '');
+    T('12 months to {0}: {1}', kn(P[0]), val(P[1])) +
+    (!i || p === null
+      ? ''
+      : ', ' +
+        (p === 0
+          ? T('the same as the 12 months to {0}', start)
+          : p < 0
+            ? T('{0}% less than the 12 months to {1}', -p, start)
+            : T('{0}% more than the 12 months to {1}', p, start)));
 }
 const mv = (e) => {
   if (!tr || tr.length < 2) return;
@@ -282,6 +304,6 @@ $('more').onclick = () => {
 $('list').onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (real === null) return toast('This is an example bill. Add your bill to start.');
+  if (real === null) return toast(T('This is an example bill. Add your bill to start.'));
   openF(real.find((z) => z.id === b.dataset.id));
 };

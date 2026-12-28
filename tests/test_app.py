@@ -1,5 +1,5 @@
 """Tests of the app with invented data. To start them: python3 tests/test_app.py"""
-import functools, http.server, json, pathlib, shutil, threading
+import functools, http.server, json, pathlib, re, shutil, threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ def add_home(p, name):
 with sync_playwright() as pw:
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
     b = pw.chromium.launch(executable_path=chrome, args=['--no-sandbox'])
-    c = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT', accept_downloads=True)
+    c = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US', accept_downloads=True)
     p = c.new_page(); errors, external = [], []
     p.on('pageerror', lambda e: errors.append(str(e)))
     p.on('console', lambda m: errors.append(m.text) if m.type == 'error' and 'favicon' not in m.text + str(m.location) else None)
@@ -128,6 +128,31 @@ with sync_playwright() as pw:
     p.set_input_files('#ff', {'name': 'consumi-copia-2026-12-01.json', 'mimeType': 'application/json', 'buffer': json.dumps({'app': 'consumi', **italian}).encode()})
     p.wait_for_timeout(300); v = p.inner_text('#toast'); p.click('#dX')
     ok('the app restores a backup of the Italian version', v == '3 bills restored.' and italian_ok() and p.evaluate('homes.length') == 1, v)
+
+    # languages
+    keys = p.evaluate('[Object.keys(IT), FIXED.map((f) => f[0]).concat(Object.values(U).flatMap((u) => [u.n, u.h]))]')
+    source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills')"
+    used = set(re.findall(r"\bT\(\s*'((?:[^'\\\\]|\\\\.)*)'", source)) | set(keys[1])
+    ok('each text has a translation', not used - {'F1', 'F2', 'F3'} - set(keys[0]), used - set(keys[0]))
+    ok('each translation is in use', not set(keys[0]) - used, set(keys[0]) - used)
+    v = p.evaluate("Object.entries(IT).filter(([a, b]) => String(a.match(/{\\d}/g)?.sort()) !== String(b.match(/{\\d}/g)?.sort())).map((x) => x[0])")
+    ok('each translation has the same values', not v, v)
+    it = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT'); q = it.new_page()
+    q.on('pageerror', lambda e: errors.append(str(e))); q.goto(PAGE)
+    ok('a device in Italian shows the app in Italian', q.inner_text('#hn') == 'Casa' and 'Luce' in q.inner_text('#tabs') and q.evaluate('document.documentElement.lang') == 'it')
+    for u in ('luce', 'gas', 'acqua'):
+        q.click(f'#tabs [data-u={u}]'); q.screenshot(path=OUTPUT / f'{u}-italian.png', full_page=True)
+    q.click('#tabs [data-u=luce]')
+    for w in (320, 375):
+        q.set_viewport_size({'width': w, 'height': 760})
+        v = q.evaluate("[document.documentElement, ...document.querySelectorAll('#tabs button, #met button')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText.slice(0, 40))")
+        ok(f'the Italian text fits a screen of {w} px', not v, v)
+    add_bill(q, '2025-01-01', '2025-01-31', '100', '30'); add_bill(q, '2026-01-01', '2026-01-31', '50', '15')
+    v = q.inner_text('#fig'); ok('the comparison is in Italian', v.count('50% in meno dell’anno prima') == 2, v)
+    q.click('#bData'); q.screenshot(path=OUTPUT / 'language.png'); q.click('[data-l=en]'); q.click('#dX')
+    ok('the user can change the language', 'Electricity' in q.inner_text('#tabs') and '50% less' in q.inner_text('#fig'))
+    ok('a change of language does not change the bills and the name of the home', q.locator('#list button').count() == 2 and q.inner_text('#hn') == 'Casa')
+    q.reload(); ok('the app keeps the selected language', 'Electricity' in q.inner_text('#tabs')); it.close()
 
     # encryption: the page does not use it yet
     p.add_script_tag(url=PAGE + 'encryption.js')
