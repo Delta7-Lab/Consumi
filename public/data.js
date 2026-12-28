@@ -117,4 +117,9 @@ const demo = (() => {
 })();
 const mine = () => (real || []).filter((b) => b.h === S.h),
   bills = () => (real === null ? demo : mine()),
-  home = () => homes.find((h) => h.id === S.h);
+  home = () => homes.find((h) => h.id === S.h),
+  /* Visible sections of a home. off = the sections that the user hides. The app keeps their bills. */
+  shown = (h = home()) => {
+    const v = Object.keys(U).filter((u) => !h.off?.includes(u));
+    return v.length ? v : Object.keys(U);
+  };

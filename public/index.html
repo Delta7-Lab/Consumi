@@ -138,13 +138,7 @@
           <button type="button" id="fX">Close</button>
         </div>
         <label id="hl">Home<select id="ih"></select></label>
-        <label
-          >Utility<select id="iu">
-            <option value="luce">Electricity</option>
-            <option value="gas">Gas</option>
-            <option value="acqua">Water</option>
-          </select></label
-        >
+        <label>Utility<select id="iu"></select></label>
         <div class="g2">
           <label>First day<input type="date" id="ia" /></label
           ><label>Last day<input type="date" id="ib" /></label>
@@ -238,6 +232,13 @@
               >Use a simple name, for example "Home" or "Beach". Do not write the address.</small
             ></label
           >
+          <fieldset>
+            <legend>Sections to show</legend>
+            <div id="hU"></div>
+            <p class="note">
+              If you hide a section, the app keeps its data. To see it again, select the section.
+            </p>
+          </fieldset>
           <p id="hE" role="alert" style="color: var(--err); font-weight: 600" hidden></p>
           <div class="bt">
             <button class="pri" id="hS">Save</button><button type="button" class="sec" id="hC">Cancel</button

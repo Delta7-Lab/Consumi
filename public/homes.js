@@ -13,8 +13,31 @@ const hV = () => {
     })
     .join('');
 };
+/* Sections: the text of each row changes when the user selects it. */
+const hSel = () => [...$('hU').querySelectorAll('input:checked')].map((i) => i.value),
+  hText = () => {
+    for (const s of $('hU').querySelectorAll('small')) {
+      const n = (real || []).filter((b) => b.h === hEd?.id && b.u === s.dataset.n).length;
+      s.textContent = !n
+        ? T('No bills')
+        : hSel().includes(s.dataset.n)
+          ? nBills(n)
+          : T('Hidden, {0} saved', nBills(n));
+    }
+  };
+$('hU').onchange = () => {
+  $('hE').hidden = true;
+  hText();
+};
 const hO = (h) => {
   hEd = h;
+  $('hU').innerHTML = Object.keys(U)
+    .map(
+      (u) =>
+        `<label class="se">${$('tabs').querySelector(`[data-u=${u}] svg`).outerHTML}<span>${T(U[u].n)}<small data-n="${u}"></small></span><input type="checkbox" value="${u}"${!h || shown(h).includes(u) ? ' checked' : ''} /></label>`,
+    )
+    .join('');
+  hText();
   $('hQ').textContent = h ? T('Name of the home') : T('Name of the new home');
   $('hI').value = h ? h.n : '';
   $('hE').hidden = true;
@@ -49,16 +72,21 @@ $('hF').onsubmit = (e) => {
       ? T('Enter a name.')
       : homes.some((h) => h !== hEd && h.n.toLowerCase() === n.toLowerCase())
         ? T('There is a home with this name. Enter a different name.')
-        : '';
+        : !hSel().length
+          ? T('Select one or more sections.')
+          : '';
   if (er) {
     $('hE').textContent = er;
     $('hE').hidden = false;
     return;
   }
   real ??= [];
-  if (hEd) hEd.n = n;
-  else {
-    const h = { id: nid(), n };
+  const off = Object.keys(U).filter((u) => !hSel().includes(u));
+  if (hEd) {
+    hEd.n = n;
+    hEd.off = off;
+  } else {
+    const h = { id: nid(), n, off };
     homes.push(h);
     S.h = h.id;
     S.y = S.k = null;

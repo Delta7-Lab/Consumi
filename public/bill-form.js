@@ -10,6 +10,15 @@ const label = () => {
   $('qh').textContent = T(U[u].h);
   $('fd').hidden = $('xl').hidden = u !== 'luce';
 };
+/* Show only the visible sections of the selected home. Keep the utility of a bill that the user changes. */
+const utilities = (u = $('iu').value) => {
+  const v = shown(homes.find((h) => h.id === $('ih').value));
+  $('iu').innerHTML = Object.keys(U)
+    .filter((k) => v.includes(k) || (editing && k === u))
+    .map((k) => `<option value="${k}">${T(U[k].n)}</option>`)
+    .join('');
+  $('iu').value = v.includes(u) || editing ? u : v[0];
+};
 const sug = () => {
   const u = $('iu').value,
     l = (real || [])
@@ -37,7 +46,7 @@ function openF(b, d) {
   $('ih').innerHTML = homes.map((h) => `<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('');
   $('ih').value = b ? b.h : S.h;
   $('hl').hidden = homes.length < 2;
-  $('iu').value = b ? b.u : S.u;
+  utilities(b ? b.u : S.u);
   const s = (v) => (v == null ? '' : String(v).replace('.', ','));
   if (b) {
     $('ia').value = b.a;
@@ -54,7 +63,8 @@ function openF(b, d) {
   if (d) {
     FI.forEach((i, j) => {
       const e = $(i);
-      e.type === 'checkbox' ? (e.checked = d[j]) : (e.value = d[j]);
+      if (i === 'iu') utilities(d[j]);
+      else e.type === 'checkbox' ? (e.checked = d[j]) : (e.value = d[j]);
     });
     $('fd').open = !!(d[5] || d[6] || d[7]);
   }
@@ -124,6 +134,7 @@ $('fm').addEventListener('input', () => {
 });
 for (const i of ['iu', 'ih'])
   $(i).addEventListener('change', () => {
+    if (i === 'ih') utilities();
     label();
     if (!editing) sug();
     prev();
@@ -151,6 +162,8 @@ $('fm').addEventListener('submit', (e) => {
   else real.push({ ...b, id: nid() });
   S.u = b.u;
   S.h = b.h;
+  // If the user moves a bill to a hidden section, show that section.
+  if (!shown().includes(b.u)) home().off = home().off.filter((u) => u !== b.u);
   S.y = Math.floor(ym(num(b.b)) / 12);
   S.k = ym(num(b.b)) % 12;
   $('dF').close();
