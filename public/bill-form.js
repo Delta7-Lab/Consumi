@@ -12,26 +12,29 @@ const label = () => {
 };
 /* Show only the visible sections of the selected home. Keep the utility of a bill that the user changes. */
 const utilities = (u = $('iu').value) => {
-  const v = shown(homes.find((h) => h.id === $('ih').value));
-  $('iu').innerHTML = Object.keys(U)
+  const bill = Object.keys(U).filter((k) => k !== 'other'),
+    w = shown(homes.find((h) => h.id === $('ih').value)).filter((k) => k !== 'other'),
+    v = w.length ? w : bill;
+  $('iu').innerHTML = bill
     .filter((k) => v.includes(k) || (editing && k === u))
     .map((k) => `<option value="${k}">${T(U[k].n)}</option>`)
     .join('');
   $('iu').value = v.includes(u) || editing ? u : v[0];
 };
+/* First and last day of the period after the latest item in a list. */
+const nextPeriod = (list) => {
+  const l = [...list].sort((a, b) => (a.b < b.b ? 1 : -1))[0];
+  if (!l) return ['', ''];
+  const A = num(l.b) + 1,
+    len = num(l.b) - num(l.a) + 1,
+    k = ym(A),
+    n = Math.max(1, Math.round(len / 30.4));
+  return [iso(A), iso(A === first(k) ? first(k + n) - 1 : A + len - 1)];
+};
 const sug = () => {
-  const u = $('iu').value,
-    l = (real || [])
-      .filter((b) => b.u === u && b.h === $('ih').value)
-      .sort((a, b) => (a.b < b.b ? 1 : -1))[0];
-  if (l) {
-    const A = num(l.b) + 1,
-      len = num(l.b) - num(l.a) + 1,
-      k = ym(A);
-    $('ia').value = iso(A);
-    const n = Math.max(1, Math.round(len / 30.4));
-    $('ib').value = iso(A === first(k) ? first(k + n) - 1 : A + len - 1);
-  } else $('ia').value = $('ib').value = '';
+  [$('ia').value, $('ib').value] = nextPeriod(
+    (real || []).filter((b) => b.u === $('iu').value && b.h === $('ih').value),
+  );
 };
 function openF(b, d) {
   editing = b ? b.id : null;
@@ -162,8 +165,7 @@ $('fm').addEventListener('submit', (e) => {
   else real.push({ ...b, id: nid() });
   S.u = b.u;
   S.h = b.h;
-  // If the user moves a bill to a hidden section, show that section.
-  if (!shown().includes(b.u)) home().off = home().off.filter((u) => u !== b.u);
+  reveal(b.u);
   S.y = Math.floor(ym(num(b.b)) / 12);
   S.k = ym(num(b.b)) % 12;
   $('dF').close();
@@ -184,4 +186,4 @@ $('fD').onclick = () => {
   toast(T('The bill is deleted.'));
 };
 $('fX').onclick = () => $('dF').close();
-document.querySelectorAll('.add').forEach((b) => (b.onclick = () => openF()));
+document.querySelectorAll('.add').forEach((b) => (b.onclick = () => (S.u === 'other' ? openC() : openF())));

@@ -1,6 +1,6 @@
 # Track my Bills
 
-Track my Bills is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
+Track my Bills is a web app that records electricity, gas and water consumption, and other costs of the home. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
 
 The app is for bills from Italy. It uses euros, Italian units, the time bands F1, F2 and F3, and the Italian number format (`1.234,5`).
 
@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phase 1 of 7 (the base app) is complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
+Phases 1 and 3 of 7 are complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -39,6 +39,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Function | Specification |
 |---|---|
 | Utilities | Electricity (kWh), gas (Smc) and water (m³) |
+| Other costs | Condominium, waste tax, internet and telephone, other heating, home insurance and boiler maintenance. Each cost has a period and an amount. |
 | Languages | English and Italian. The app uses the language of the device, and the user can change it. |
 | Homes | One or more homes. Each home has its own bills. |
 | Visible sections | For each home, the user selects the sections that the app shows. The app keeps the data of a hidden section. |
@@ -82,6 +83,7 @@ public/                  the app
   calculations.js        division of the bills into months
   view.js                summary, charts, table and list
   bill-form.js           bill dialog
+  cost-form.js           dialog for an other cost
   backup.js              backup, restore, CSV and deletion
   homes.js               homes dialog
   version.js             version of the app
@@ -144,9 +146,10 @@ The app saves one JSON object in `localStorage`, with the key `consumi.v1`:
 | `cur` | Id of the selected home |
 | `bk` | Fingerprint of the last downloaded backup, or `null` |
 | `h` | Id of the home of the bill |
-| `u` | Utility: `luce` (electricity), `gas` or `acqua` (water) |
+| `u` | Utility: `luce` (electricity), `gas` or `acqua` (water). For other costs: `other` |
+| `t` | Only for other costs: `condominium`, `waste`, `internet`, `heating`, `insurance` or `boiler` |
 | `a`, `b` | First and last day of the period, included |
-| `q` | Consumption |
+| `q` | Consumption. For other costs, it is 0. |
 | `c` | Total of the bill in euros |
 | `x` | TV license fee or other unrelated items in euros |
 | `f` | Consumption in F1, F2 and F3, or `null` |
@@ -163,7 +166,8 @@ The app also opens version 1 of the format, which has no homes. If the app canno
 4. **Comparison.** The app compares only complete months that have data in the two years.
 5. **Trend.** Each point is the total of 12 complete months. If a month is not complete, the app does not show the point.
 6. **Missing data.** The app shows missing data as missing, never as zero.
-7. **Numbers.** The app reads `1.234,5` as 1234.5 and `1.234` as 1234.
+7. **Other costs.** The comparison uses a category only if its month is complete in the two years. The last day can be in the future, but the summary stops at the current month.
+8. **Numbers.** The app reads `1.234,5` as 1234.5 and `1.234` as 1234.
 
 A bill period can have a maximum of approximately 3 years (1101 days).
 

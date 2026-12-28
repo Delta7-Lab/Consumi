@@ -10,25 +10,24 @@ let real = null,
   force = false;
 const clean = (b) => {
   const f = (v) => typeof v === 'number' && isFinite(v);
+  const other = b?.u === 'other';
   if (
     !b ||
     !Object.hasOwn(U, b.u) ||
+    (other && !Object.hasOwn(CAT, b.t)) ||
     !okDate(String(b.a)) ||
     !okDate(String(b.b)) ||
     b.a > b.b ||
     num(b.b) - num(b.a) > 1100 ||
-    !f(b.q) ||
-    b.q < 0 ||
+    (!other && !(f(b.q) && b.q >= 0)) ||
     !f(b.c)
   )
     return null;
+  const r = { id: nid(), u: b.u, a: String(b.a), b: String(b.b), c: b.c };
+  if (other) return { ...r, t: b.t, q: 0, x: 0, f: null, e: false };
   return {
-    id: nid(),
-    u: b.u,
-    a: String(b.a),
-    b: String(b.b),
+    ...r,
     q: b.q,
-    c: b.c,
     x: f(b.x) ? b.x : 0,
     f: Array.isArray(b.f) && b.f.length === 3 && b.f.every(f) ? b.f : null,
     e: !!b.e,
@@ -65,7 +64,9 @@ const load = () => {
 /* Fingerprint of homes and bills, without the ids. It shows if the downloaded backup is up to date. */
 const fingerprint = () => {
   const rows = (real || []).map((b) =>
-    [homes.find((h) => h.id === b.h)?.n, b.u, b.a, b.b, b.q, b.c, b.x, b.f, b.e].join('|'),
+    [homes.find((h) => h.id === b.h)?.n, b.u, b.a, b.b, b.q, b.c, b.x, b.f, b.e, ...(b.t ? [b.t] : [])].join(
+      '|',
+    ),
   );
   let h = 2166136261;
   for (const c of rows.sort().join('\n')) h = Math.imul(h ^ c.codePointAt(), 16777619);
@@ -113,6 +114,29 @@ const demo = (() => {
         e: i % 5 === 3,
       });
     }
+  /* Other costs of this year and of the two previous years. */
+  const Y = Math.floor(ym(now()) / 12),
+    cost = (t, k, n, c) =>
+      k <= ym(now()) &&
+      o.push({
+        id: t + k,
+        u: 'other',
+        t,
+        a: iso(first(k)),
+        b: iso(first(k + n) - 1),
+        c: Math.round(c),
+        q: 0,
+        x: 0,
+        f: null,
+        e: false,
+      });
+  for (let y = Y - 2; y <= Y; y++) {
+    const w = 1 + 0.04 * (y - Y);
+    [360, 240, 210, 330].forEach((c, i) => cost('condominium', y * 12 + i * 3, 3, c * w));
+    cost('waste', y * 12, 12, 248 * w);
+    cost('boiler', y * 12, 12, 95);
+    for (let m = 0; m < 12; m++) cost('internet', y * 12 + m, 1, 28);
+  }
   return o;
 })();
 const mine = () => (real || []).filter((b) => b.h === S.h),
@@ -122,4 +146,8 @@ const mine = () => (real || []).filter((b) => b.h === S.h),
   shown = (h = home()) => {
     const v = Object.keys(U).filter((u) => !h.off?.includes(u));
     return v.length ? v : Object.keys(U);
+  },
+  /* If the user saves an item in a hidden section, show that section. */
+  reveal = (u) => {
+    if (!shown().includes(u)) home().off = home().off.filter((z) => z !== u);
   };

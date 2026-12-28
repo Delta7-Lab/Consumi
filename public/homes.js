@@ -8,8 +8,8 @@ const hV = () => {
   $('hN').hidden = false;
   $('hL').innerHTML = homes
     .map((h) => {
-      const n = (real || []).filter((b) => b.h === h.id).length;
-      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? T('Example data') : nBills(n)}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="${T('Change {0}', esc(h.n))}">${T('Change')}</button></div>`;
+      const n = nItems((real || []).filter((b) => b.h === h.id));
+      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? T('Example data') : n}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="${T('Change {0}', esc(h.n))}">${T('Change')}</button></div>`;
     })
     .join('');
 };
@@ -17,12 +17,14 @@ const hV = () => {
 const hSel = () => [...$('hU').querySelectorAll('input:checked')].map((i) => i.value),
   hText = () => {
     for (const s of $('hU').querySelectorAll('small')) {
-      const n = (real || []).filter((b) => b.h === hEd?.id && b.u === s.dataset.n).length;
-      s.textContent = !n
-        ? T('No bills')
+      const l = (real || []).filter((b) => b.h === hEd?.id && b.u === s.dataset.n);
+      s.textContent = !l.length
+        ? s.dataset.n === 'other'
+          ? T('No costs')
+          : T('No bills')
         : hSel().includes(s.dataset.n)
-          ? nBills(n)
-          : T('Hidden, {0} saved', nBills(n));
+          ? nItems(l)
+          : T('Hidden, {0} saved', nItems(l));
     }
   };
 $('hU').onchange = () => {
@@ -96,8 +98,8 @@ $('hF').onsubmit = (e) => {
   hEd ? hV() : $('dH').close();
 };
 $('hD').onclick = () => {
-  const n = (real || []).filter((b) => b.h === hEd.id).length,
-    t = n ? T('Confirm: also delete {0}', nBills(n)) : T('Confirm deletion');
+  const l = (real || []).filter((b) => b.h === hEd.id),
+    t = l.length ? T('Confirm: also delete {0}', nItems(l)) : T('Confirm deletion');
   if ($('hD').textContent !== t) {
     $('hD').textContent = t;
     return;
