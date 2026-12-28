@@ -17,12 +17,17 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phase 1 of 4 (the base app) is complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
+Phase 1 of 7 (the base app) is complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
-3. Optional accounts with encrypted synchronization
-4. Shared homes
+3. Sections that the user can hide, and other costs of the home
+4. Many bills at one time
+5. Optional accounts with encrypted synchronization
+6. Bills from PDF files
+7. Shared homes
+
+Bills from Gmail are on hold.
 
 ## Quick start
 1. Download the repository.

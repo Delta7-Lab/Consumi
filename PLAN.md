@@ -17,24 +17,64 @@ Done when: the tests on GitHub are green.
 
 Done when: the site opens on the phone and the app restores a backup of the draft.
 
-## Phase 3: encrypted accounts
-- [ ] Optional access: without access, the data stays on the phone
+## Phase 3: sections and other costs
+- [ ] For each home, the user selects the visible sections: electricity, gas, water and other costs
+- [ ] If the user hides a section, the app keeps its data
+- [ ] Section "Other costs": category, amount and period, without a consumption
+- [ ] Categories: condominium, waste tax (TARI), internet and telephone, other heating, home insurance, boiler maintenance
+- [ ] The new data format opens the saved bills and the old backups
+
+Done when: a home without gas and water shows only the other sections, and an old backup opens without errors.
+
+## Phase 4: many bills at one time
+- [ ] The user pastes rows from a spreadsheet into a table
+- [ ] The app opens a CSV file from "Portale Consumi" (ARERA). First examine a real file, and keep it out of the repository.
+- [ ] Before the app saves, it shows all the rows, the errors and the bills that are already there
+
+Done when: the user adds 24 bills in one operation, and the app does not save a bill two times.
+
+## Phase 5: encrypted accounts
+- [ ] Optional access with Google: without access, the data stays on the device
 - [ ] Recovery code made and confirmed before synchronization
 - [ ] Synchronization of encrypted bills, protection rules with their tests
 - [ ] Export and deletion of the account, privacy page
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
-## Phase 4: shared homes
+## Phase 6: bills from PDF files
+- [ ] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
+- [ ] The app keeps only the dates, the consumption, the time bands and the amount
+- [ ] The user examines the values before the app saves them
+- [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
+- [ ] If the app does not know the supplier, the user writes the values by hand
+
+Done when: the app reads the bills of the first suppliers correctly, and does not keep an address or a POD.
+
+## Phase 7: shared homes
 - [ ] Invitation for only one home, valid one time and for 7 days
 - [ ] A person leaves or is removed, with a new key
 
 Done when: an invited person sees only that home, and a person who left cannot read the new bills.
 
+## On hold: bills from Gmail
+The second person of the project will do this work, after phase 6. Refer to Issue #16.
+- [ ] When the user opens the app, it finds new bills in Gmail and shows them for confirmation
+- [ ] The app reads the attached PDF with the code of phase 6
+
+Limits:
+- There is no server that reads the mail. Thus, the app finds new bills only while it is open.
+- Google gives "restricted" status to the permission to read the mail. An app without verification has a limit of 100 new users.
+- If the mail data goes through a server, Google also makes a security assessment necessary.
+
 ## To evaluate
 - [ ] Backup with password protection
+- [ ] Solar panels: energy produced and sold
 
 ## Decisions
+- The user selects how to add the bills: by hand, many at one time, from PDF files or from Gmail. The app shows only the selected methods.
+- Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
+- Phases 3 and 4 come before the accounts, because they change the data format.
+- The app does not record rent, mortgage or television subscriptions. It is not an app for the full family budget.
 - The publication uses no secret key. Google accepts only the branch `main` of this repository.
 - The device encrypts the bills, with a recovery code (refer to `CLAUDE.md`)
 - The project language is English, in ASD-STE100 Simplified Technical English (refer to `CLAUDE.md`)
