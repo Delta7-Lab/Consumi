@@ -3,7 +3,7 @@
 'use strict';
 
 /* Public id of the app for the access with Google. It is not secret. If it is empty, there is no access. */
-let GOOGLE_ID = '';
+let GOOGLE_ID = '64691027056-jts73fis9f3n4s2rfnsrjntsk8vhprmh.apps.googleusercontent.com';
 const ACC_KEY = 'consumi.account',
   SIGN_KEY = 'consumi.signin',
   PREVIEW_KEY = 'consumi.preview',
