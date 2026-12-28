@@ -173,6 +173,7 @@ const LANG_KEY = 'consumi.lang',
     'A new version of the app is available.': 'C’è una nuova versione dell’app.',
     Update: 'Aggiorna',
     'App version': 'Versione dell’app',
+    'Refresh the page': 'Aggiorna la pagina',
     'You have the latest version.': 'Hai già l’ultima versione.',
     'The app cannot find the site. Make sure that you are online.':
       'Il sito non risponde. Controlla di essere online.',

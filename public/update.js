@@ -38,5 +38,16 @@ $('vB').onclick = async () => {
   }
   $('vB').disabled = false;
 };
+/* Load the page again. If the site does not reply, keep the open page: without a connection, the reload shows an error. */
+$('bR').onclick = async () => {
+  $('bR').disabled = true;
+  try {
+    await siteVersion();
+    loadNew();
+  } catch (e) {
+    toast(T('The app cannot find the site. Make sure that you are online.'));
+  }
+  $('bR').disabled = false;
+};
 document.addEventListener('visibilitychange', lookForNew);
 lookForNew();

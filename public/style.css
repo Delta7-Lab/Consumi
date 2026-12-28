@@ -130,10 +130,12 @@ button {
   padding-top: 10px;
 }
 #bar h1 {
+  min-width: 0;
   font-size: inherit;
 }
 #bHome {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: 8px;
   padding: 0;
@@ -159,7 +161,27 @@ button {
   font-weight: 600;
   flex: none;
 }
+#bR {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-left: auto;
+  padding: 0;
+}
+#bR svg {
+  width: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#bR:disabled {
+  opacity: 0.5;
+}
 #bHome:focus-visible,
+#bR:focus-visible,
 #bData:focus-visible {
   outline-color: currentColor;
 }

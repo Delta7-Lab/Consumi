@@ -275,6 +275,20 @@ with sync_playwright() as pw:
     ok('"Update" loads the new version and keeps the bills', q.evaluate('VERSION').endswith('abc1234') and q.locator('#list button').count() == 1 and not q.is_visible('#upd'))
     q.set_viewport_size({'width': 375, 'height': 760}); q.click('#bData'); q.locator('#vB').scroll_into_view_if_needed(); q.screenshot(path=OUTPUT / 'version-375.png')
 
+    # button that loads the page again
+    q.click('#dX'); q.set_viewport_size({'width': 320, 'height': 760})
+    q.evaluate("homes[0].n = 'A home with a very long name'; draw()")
+    v = q.evaluate("[...document.querySelectorAll('#bar button')].map((e) => { const r = e.getBoundingClientRect(); return [r.left, r.right, r.height] })")
+    ok('the refresh button fits a screen of 320 px', all(a[1] <= z[0] for a, z in zip(v, v[1:])) and v[-1][1] <= 320 and v[1][2] >= 44, v)
+    ok('the refresh button has a name in Italian', q.get_attribute('#bR', 'aria-label') == 'Aggiorna la pagina')
+    q.evaluate('window.old = 1')
+    with q.expect_navigation(): q.click('#bR')
+    q.wait_for_timeout(200); ok('the refresh button loads the page again and keeps the bills', q.evaluate('window.old === undefined') and q.locator('#list button').count() == 1)
+    q.evaluate('window.old = 1; canSave = false'); q.click('#bR'); q.wait_for_timeout(300)
+    ok('the refresh button does not delete bills that are not saved', q.evaluate('window.old') == 1 and q.inner_text('#vM').startswith('Questo browser non salva')); q.click('#dX')
+    q.evaluate('canSave = true'); q.unroute('**/version.js'); q.route('**/version.js', lambda r: r.abort()); q.click('#bR'); q.wait_for_timeout(300)
+    ok('without a connection, the refresh button keeps the open page', q.evaluate('window.old') == 1 and q.inner_text('#toast').startswith('Il sito non risponde'), q.inner_text('#toast'))
+
     # icon for the Home screen
     j = json.load(open(ROOT / 'public' / 'manifest.webmanifest'))
     sizes = {i['src']: i['sizes'] for i in j['icons']} | {'icon-180.png': '180x180'}
