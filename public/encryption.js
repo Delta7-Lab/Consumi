@@ -1,4 +1,4 @@
-/* Encryption of the bills for the accounts. The page does not use this file yet.
+/* Encryption of the bills for the accounts. account.js uses it.
    This file uses only browser functions (WebCrypto) and no libraries. Refer to "Encryption" in CLAUDE.md.
    The labels 'consumi:', 'consumi/', 'recupero' (recovery), 'invito' (invitation) and 'casa/' (home) are part
    of the encrypted format. Do not translate them: if a label changes, the encrypted data does not open. */

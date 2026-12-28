@@ -44,7 +44,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 ## Rules that always apply
 1. **The repository is public: all persons can read all of it.** This includes old commits, Issues and pull requests. **Keep private data and keys out.** Do not put real bills, downloaded backups, names or addresses in the repository, commits, pull requests or tests. Use only invented data.
 2. **The app does not ask** for the address, POD, PDR, customer code or bill number. Do not add fields for them.
-3. **The data stays on the device** (and later in the account of each user). Do not use statistics, fonts or scripts from other sites. The user must be able to delete all data from the app.
+3. **The data stays on the device**, and in the account of the user if the user selects it. Do not use statistics, fonts or scripts from other sites. The user must be able to delete all data from the app.
 4. **Use one branch for each change**, then open a pull request. Do not write to `main`. **Only the owner of the repository does the merge**, after the owner examines the change.
 5. **"Done" means tested.** `python3 tests/test_app.py` must pass. For each correction, add the test that finds the error. For an error, first find and confirm the cause. Then correct only that cause.
 6. Put the link of the site at the end of each summary before the merge: https://track-my-energy-bills.web.app
@@ -73,6 +73,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - To see the app, open `public/index.html`. A build is not necessary.
 - `python3 tests/test_app.py` does all the tests of the app. It needs Playwright with Chrome or Chromium. The images go to `/tmp/consumi-tests`.
 - `python3 tests/test_check_pr.py` does the tests of the pull request check.
+- `tests/test_rules.py` does the tests of `firestore.rules`. It needs the Firestore emulator. The file shows the command.
 - GitHub does the same tests for each pull request. Do the merge only if they are green.
 
 ## Publication
@@ -81,7 +82,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - The project number and the account name in the workflow are not secret.
 - If the publication fails, the previous version of the site stays online. Read the error in the tab "Actions" on GitHub.
 - The workflow writes the date and the commit in `version.js`. In the repository, the value stays `local`.
-- The workflow publishes only the site. It does not publish the rules of the database.
+- The workflow publishes only the site. **The owner copies `firestore.rules` to Firebase by hand.** If a pull request changes the rules, write this in the description.
 
 ## Structure (`public/`)
 | File | Contents |
@@ -100,12 +101,14 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `version.js` | version of the app, which the publication writes |
 | `update.js` | message and button "Update" |
 | `start.js` | app start, always last |
-| `encryption.js` | encryption for the accounts, not connected to the page yet |
+| `encryption.js` | encryption for the accounts |
+| `account.js` | access with Google, personal key, save of the encrypted data |
+| `account-view.js` | section "Account", dialog for the recovery code and the sign-out |
 
 The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.
 
 ## Format of the saved data
-The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk, bills}`. `bk` is the fingerprint of the last downloaded backup. Do not change the name of the key. A home has `id`, `n` (name) and `off`. `off` is the optional list of the hidden sections. `real === null` means that the app shows the example data, which it never saves.
+The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk, ac, bills}`. `bk` is the fingerprint of the last downloaded backup. `ac` is the id of the connection to the account. Do not change the name of the key. A home has `id`, `n` (name) and `off`. `off` is the optional list of the hidden sections. `real === null` means that the app shows the example data, which it never saves.
 
 | Bill field | Meaning |
 |---|---|
@@ -138,15 +141,31 @@ Decision: with the accounts, the database receives **only bills that the device 
 3. An invitation contains a secret in the part of the link after `#`, which does not go to the servers. The database contains only the home key, locked with that secret. The invitation id and the secret must be two different values.
 4. When a person leaves or is removed, make a new key for the home and encrypt all the data again. You cannot remove the data that the person saw before.
 5. Before synchronization starts, the user must confirm that the code is in a safe place. If the user loses the code and all the devices, the data is lost.
-6. This data stays visible in the database: the account (name, email), the persons who share a home, and the number and date of the saves. The privacy page must say this.
+6. This data stays visible in the database: the account (email), the persons who share a home, and the number and date of the saves. The privacy page must say this.
 7. A person who can unlock the phone can read the data on it. The downloaded backup is not encrypted.
 8. Encryption does not protect against malicious code on the site. Examine each change before the merge. Do not change `encryption.js` without tests, and write the change at the top of the pull request.
+
+## Account
+- The section "Account" stays hidden until the privacy page is ready. To see it, open the site with `#account` at the end of the address.
+- `account.js` uses the web addresses of Google and Firebase directly. Thus, the app loads no script from other sites. Do not add the Firebase library.
+- `GOOGLE_ID` in `account.js` is public, not a key. The site supplies the other settings at `/__/firebase/init.json`.
+- `store()` starts the save. The app compares the saved data with `sent`, the list of the items that the database has. It sends only the differences.
+- **`ac` in the saved data must be the same as `link` in `consumi.account`.** If not, the app sends nothing. Thus, damaged or deleted data on the device does not delete the bills of the account. Do not remove this.
+- The first home is `casa` on all devices. Thus, each home has a different random id in the database (`ids`).
+- A deleted bill or home stays as `{gone, t}` without data, so that a second phone can delete it too.
+
+| Document | Contents |
+|---|---|
+| `users/{uid}` | `id` of the connection, and the same id locked with the personal key |
+| `users/{uid}/keys/{home}` | key of the home, locked with the personal key |
+| `homes/{home}` | `members`, and the encrypted name and hidden sections |
+| `homes/{home}/bills/{bill}` | encrypted bill |
 
 ## Known problems
 - Two open tabs replaced the data of each other. `start.js` listens to `storage` and loads the data again. Do not remove this.
 - If the app cannot read the saved data, it copies that data to `consumi.v1.guasto`. Thus, the next save does not delete it.
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
-- `firebase.json` blocks scripts and connections to other sites. For the accounts, permit only the necessary Firebase addresses.
+- `firebase.json` blocks scripts from other sites. It permits connections only to the three Google addresses of the account.
 - On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
 - The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 

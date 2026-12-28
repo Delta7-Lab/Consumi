@@ -17,6 +17,8 @@ addEventListener('storage', (e) => {
   if ($('dH').open) hV();
   if ($('dD').open) dataV();
 });
+addEventListener('storage', (e) => e.key === ACC_KEY && showAccount());
 window.claude?.hot?.snapshot?.(() => ({ S, id: editing, f: $('dF').open ? FI.map((i) => g($(i))) : null }));
 if (window.claude?.hot?.ready) window.claude.hot.ready(boot);
 else boot(window.claude?.hot?.data);
+startAccount();

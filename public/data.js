@@ -34,7 +34,9 @@ const clean = (b) => {
   };
 };
 /* v1: only bills. v2: bills and homes. Each bill has h = id of the home. bk: fingerprint of the last downloaded backup. */
-let backedUp = null;
+let backedUp = null,
+  /* Id of the connection to the account, or null. The save puts it in the data as ac. */
+  linkId = null;
 const load = () => {
   let r = null;
   try {
@@ -43,11 +45,13 @@ const load = () => {
     canSave = false;
     return;
   }
+  linkId = null;
   try {
     const j = r ? JSON.parse(r) : { bills: null };
     homes = j.homes?.length ? j.homes : [{ id: 'casa', n: T('Home') }];
     real = j.bills?.map((b) => ({ ...b, h: homes.some((h) => h.id === b.h) ? b.h : homes[0].id })) ?? null;
     backedUp = j.bk ?? null;
+    linkId = j.ac ?? null;
     if (!homes.some((h) => h.id === S.h)) S.h = homes[0].id;
     return j;
   } catch (e) {
@@ -74,8 +78,12 @@ const fingerprint = () => {
 };
 const store = () => {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ v: 2, homes, cur: S.h, bk: backedUp, bills: real }));
+    localStorage.setItem(
+      KEY,
+      JSON.stringify({ v: 2, homes, cur: S.h, bk: backedUp, ac: linkId ?? undefined, bills: real }),
+    );
     canSave = true;
+    if (linkId) saveAccount();
     navigator.storage?.persist?.().catch(() => {}); // tell the browser not to delete the data automatically
   } catch (e) {
     canSave = false;

@@ -146,10 +146,10 @@ const LANG_KEY = 'consumi.lang',
     'Yes, delete': 'Sì, cancella',
     Cancel: 'Annulla',
     'This browser cannot save data.': 'Questo browser non permette di salvare i dati.',
-    '1 bill is saved only in this browser, on this device.':
-      '1 bolletta salvata solo in questo browser, su questo dispositivo.',
-    '{0} bills are saved only in this browser, on this device.':
-      '{0} bollette salvate solo in questo browser, su questo dispositivo.',
+    'The data of 1 bill is saved only in this browser, on this device.':
+      'I dati di 1 bolletta sono salvati solo in questo browser, su questo dispositivo.',
+    'The data of {0} bills is saved only in this browser, on this device.':
+      'I dati di {0} bollette sono salvati solo in questo browser, su questo dispositivo.',
     'There are no saved bills. The app will keep your bills only in this browser, on this device.':
       'Non ci sono bollette salvate. Resteranno solo in questo browser, su questo dispositivo.',
     'All data': 'Tutti i dati',
@@ -252,6 +252,88 @@ const LANG_KEY = 'consumi.lang',
     'No bills': 'Nessuna bolletta',
     'Hidden, {0} saved': 'Nascosta, {0} in memoria',
     'Confirm: also delete {0}': 'Conferma: elimina anche {0}',
+
+    // account
+    Account: 'Account',
+    'Optional. With an account, you do not lose the bills if you change or lose the phone.':
+      'Facoltativo. Con un account non perdi le bollette se cambi o perdi il telefono.',
+    'The phone encrypts the bills before it sends them. Only you can read the consumption and the amounts. Google gives us your email.':
+      'Il telefono le cifra prima di inviarle: consumi e importi li leggi solo tu. Google ci comunica la tua email.',
+    'Sign in with Google': 'Accedi con Google',
+    'Make the recovery code': 'Crea il codice di recupero',
+    'Sign in again': 'Accedi di nuovo',
+    'Sign out': 'Esci',
+    'The access did not work. Sign in again.': 'L’accesso non è riuscito. Accedi di nuovo.',
+    'You canceled the access.': 'Hai annullato l’accesso.',
+    'This device uses a different account. Sign out first, then use the new account.':
+      'Questo dispositivo usa un altro account. Prima esci, poi accedi con quello nuovo.',
+    'This browser cannot keep the personal key. The app does not save data in the account.':
+      'Questo browser non riesce a conservare la chiave personale. L’app non salva dati nell’account.',
+    'The app cannot connect. Make sure that you are online, then try again.':
+      'L’app non riesce a collegarsi. Controlla la connessione e riprova.',
+    'The account does not reply. Try again later.': 'L’account non risponde. Riprova più tardi.',
+    '1 change to save': '1 modifica da salvare',
+    '{0} changes to save': '{0} modifiche da salvare',
+    'The save is not active. First, make the recovery code.':
+      'Il salvataggio non è attivo. Prima crea il codice di recupero.',
+    'This device is not connected to the account now. Sign out, then sign in again.':
+      'Questo dispositivo non è più collegato all’account. Esci, poi accedi di nuovo.',
+    'The access is not valid now. Sign in again to save.':
+      'L’accesso è scaduto. Accedi di nuovo per salvare.',
+    'The personal key is not on this device. Sign out, then sign in again.':
+      'La chiave personale non è più su questo dispositivo. Esci, poi accedi di nuovo.',
+    'A different device started this account with a different code. Sign out, then sign in again.':
+      'Un altro dispositivo ha attivato questo account con un altro codice. Esci, poi accedi di nuovo.',
+    'The app saves the changes when the connection is back. You can continue to use the app.':
+      'L’app le salva appena torna la connessione. Intanto puoi continuare a usarla.',
+    'The account does not reply. The app tries again automatically.':
+      'L’account non risponde. L’app riprova da sola.',
+    'The app saves the data now.': 'Salvataggio in corso.',
+    'All data is saved, {0} at {1}': 'Tutto salvato, {0} alle {1}',
+    'Your recovery code': 'Il tuo codice di recupero',
+    'Confirm the code': 'Conferma il codice',
+    'This account has data': 'L’account contiene già dei dati',
+    'Sign out?': 'Vuoi uscire?',
+    Back: 'Indietro',
+    'This code opens your bills on a different phone. Your phone makes the code. We do not know it, and we cannot get it back.':
+      'Questo codice apre le tue bollette su un altro telefono. Lo crea il tuo telefono: noi non lo conosciamo e non possiamo recuperarlo.',
+    Copy: 'Copia',
+    'Download as a file': 'Scarica come file',
+    'Keep the code in a place that you can find without this phone: a password manager, or paper at home.':
+      'Conservalo dove lo ritrovi senza questo telefono: un gestore di password, un foglio in casa.',
+    'If you lose the code and all your devices, you cannot open the bills in the account.':
+      'Se perdi il codice e tutti i tuoi dispositivi, le bollette nell’account non si aprono più.',
+    'The code is in a safe place': 'Ho conservato il codice',
+    'The code is copied.': 'Codice copiato.',
+    'The app cannot copy the code. Write it on paper or download the file.':
+      'L’app non riesce a copiare il codice. Scrivilo su carta o scarica il file.',
+    'Track my Bills: recovery code': 'Track my Bills: codice di recupero',
+    'Write two groups of the code that you saved. Thus, we are sure that you have it.':
+      'Scrivi due gruppi del codice che hai conservato. Così siamo sicuri che lo hai davvero.',
+    'Group {0}': 'Gruppo {0}',
+    'These groups are not correct. Compare them with the code that you saved.':
+      'I gruppi non sono corretti. Confrontali con il codice che hai conservato.',
+    'Start the save': 'Attiva il salvataggio',
+    'The phone encrypts the data. Then it saves the data in your account.':
+      'Il telefono cifra i dati, poi li salva nel tuo account.',
+    'Your account already contains encrypted data from a different device.':
+      'Il tuo account contiene già dati cifrati di un altro dispositivo.',
+    'This version of the app cannot open it here. A later version will open it with the recovery code.':
+      'Questa versione dell’app non può aprirli qui. Una prossima versione li aprirà con il codice di recupero.',
+    'The encrypted bills stay in your account. To open them again, you need the access with Google and the recovery code.':
+      'Le bollette cifrate restano nel tuo account. Per riaprirle servono l’accesso con Google e il codice di recupero.',
+    'Also delete the bills from this device': 'Cancella le bollette anche da questo dispositivo',
+    'Select this item if the device is not yours.': 'Seleziona questa voce se il dispositivo non è tuo.',
+    'Stay signed in': 'Resta collegato',
+    '1 change is not in your account yet.': '1 modifica non è ancora nel tuo account.',
+    '{0} changes are not in your account yet.': '{0} modifiche non sono ancora nel tuo account.',
+    'The data on this device: {0}. The app also saves it in your account, encrypted.':
+      'Dati su questo dispositivo: {0}. L’app li salva anche nel tuo account, cifrati.',
+    'A backup is also useful with an account. The downloaded file is not encrypted.':
+      'Resta utile anche con l’account. Il file scaricato non è cifrato.',
+    'Delete {0} and all homes from this device? The encrypted data stays in your account.':
+      'Cancellare {0} e tutte le case da questo dispositivo? I dati cifrati restano nel tuo account.',
+    'The data is deleted.': 'Dati cancellati.',
   };
 
 let LANG, M;

@@ -10,3 +10,4 @@ consumi-copia-*.json
 consumi-*.csv
 *.pdf
 __pycache__/
+track-my-bills-code*.txt

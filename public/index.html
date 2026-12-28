@@ -217,6 +217,27 @@
             period, the consumption, the amount, the type of reading and the name of the home.
           </p>
         </section>
+        <section id="acc" hidden>
+          <h3>Account</h3>
+          <div id="aOut">
+            <p class="mut">
+              Optional. With an account, you do not lose the bills if you change or lose the phone.
+            </p>
+            <p class="mut">
+              The phone encrypts the bills before it sends them. Only you can read the consumption and the
+              amounts. Google gives us your email.
+            </p>
+            <button class="pri" id="aG">Sign in with Google</button>
+          </div>
+          <div id="aIn">
+            <div id="aBox" role="status"><b id="aE"></b><b id="aP"></b><span id="aS" class="mut"></span></div>
+            <div class="bt">
+              <button class="pri" id="aM">Make the recovery code</button
+              ><button class="pri" id="aR">Sign in again</button><button class="sec" id="aX">Sign out</button>
+            </div>
+          </div>
+          <p id="aV" class="err" role="alert" hidden></p>
+        </section>
         <section>
           <h3>Language</h3>
           <div class="bt" id="lang" role="group" aria-label="Language">
@@ -226,10 +247,7 @@
         </section>
         <section>
           <h3>Backup</h3>
-          <p class="mut">
-            If you delete the browser data or change your phone, you lose the bills. Download a backup
-            regularly.
-          </p>
+          <p class="mut" id="bkT"></p>
           <div class="bt">
             <button class="sec" id="xJ">Download backup</button
             ><button class="sec" id="xC">Download for Excel</button
@@ -284,6 +302,75 @@
         </form>
       </div>
     </dialog>
+    <dialog id="dA" aria-labelledby="aT">
+      <div class="dd">
+        <div class="hd">
+          <h2 id="aT" tabindex="-1" autofocus></h2>
+          <button id="aC"></button>
+        </div>
+        <div data-step="code">
+          <p>
+            This code opens your bills on a different phone. Your phone makes the code. We do not know it, and
+            we cannot get it back.
+          </p>
+          <ol id="aK" class="num"></ol>
+          <div class="bt">
+            <button class="sec" id="aCp">Copy</button><button class="sec" id="aF">Download as a file</button>
+          </div>
+          <p id="aH" role="status"></p>
+          <p class="mut">
+            Keep the code in a place that you can find without this phone: a password manager, or paper at
+            home.
+          </p>
+          <p><b>If you lose the code and all your devices, you cannot open the bills in the account.</b></p>
+          <button class="pri" id="aN">The code is in a safe place</button>
+        </div>
+        <form data-step="confirm" novalidate>
+          <p>Write two groups of the code that you saved. Thus, we are sure that you have it.</p>
+          <div class="g2">
+            <label
+              ><span id="aL1"></span
+              ><input
+                id="aI1"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                maxlength="6"
+            /></label>
+            <label
+              ><span id="aL2"></span
+              ><input
+                id="aI2"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                maxlength="6"
+            /></label>
+          </div>
+          <p id="aW" class="err" role="alert" hidden></p>
+          <button class="pri" id="aY">Start the save</button>
+          <p class="mut">The phone encrypts the data. Then it saves the data in your account.</p>
+        </form>
+        <div data-step="exists">
+          <p>Your account already contains encrypted data from a different device.</p>
+          <p class="mut">
+            This version of the app cannot open it here. A later version will open it with the recovery code.
+          </p>
+          <button class="pri" id="aZ">Sign out</button>
+        </div>
+        <div data-step="out">
+          <p>
+            The encrypted bills stay in your account. To open them again, you need the access with Google and
+            the recovery code.
+          </p>
+          <p id="aQ" class="err" hidden></p>
+          <label class="ck"><input type="checkbox" id="aD2" />Also delete the bills from this device</label>
+          <p class="mut">Select this item if the device is not yours.</p>
+          <button class="pri" id="aO">Sign out</button>
+          <button class="sec" id="aB2">Stay signed in</button>
+        </div>
+      </div>
+    </dialog>
     <script src="base.js"></script>
     <script src="language.js"></script>
     <script src="data.js"></script>
@@ -295,6 +382,9 @@
     <script src="homes.js"></script>
     <script src="version.js"></script>
     <script src="update.js"></script>
+    <script src="encryption.js"></script>
+    <script src="account.js"></script>
+    <script src="account-view.js"></script>
     <script src="start.js"></script>
   </body>
 </html>

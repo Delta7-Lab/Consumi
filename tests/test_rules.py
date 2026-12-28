@@ -1,0 +1,80 @@
+"""Tests of firestore.rules with the Firestore emulator and invented data. To start them:
+npx firebase-tools@16.0.1 emulators:exec --only firestore --project demo-bills "python3 tests/test_rules.py" """
+import functools, http.client, http.server, json, os, pathlib, shutil, threading
+from playwright.sync_api import sync_playwright
+from fake_google import PROJECT, Google, access_token
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PORT = int(os.environ.get('FIRESTORE_EMULATOR_HOST', '127.0.0.1:8080').split(':')[-1])
+BASE = f'projects/{PROJECT}/databases/(default)/documents'
+results = []
+
+def ok(name, passed, seen=''):
+    results.append(bool(passed)); print('ok ' if passed else 'NO ', name, '' if passed else f'-> {seen!r}')
+
+def request(method, path, user, body=None, provider='google.com'):
+    c = http.client.HTTPConnection('127.0.0.1', PORT); h = {'Content-Type': 'application/json'}
+    if user: h['Authorization'] = 'Bearer ' + (user if user == 'owner' else access_token(user, provider))
+    c.request(method, path, json.dumps(body) if body else None, h); r = c.getresponse(); r.read(); return r.status
+
+def value(x):
+    if isinstance(x, bool): return {'booleanValue': x}
+    if isinstance(x, int): return {'integerValue': str(x)}
+    if isinstance(x, list): return {'arrayValue': {'values': [value(y) for y in x]}}
+    return {'stringValue': x}
+
+def write(user, path, data, time=True, **other):
+    w = {'update': {'name': f'{BASE}/{path}', 'fields': {k: value(v) for k, v in data.items()}}}
+    if time: w['updateTransforms'] = [{'fieldPath': 't', 'setToServerValue': 'REQUEST_TIME'}]
+    return request('POST', f'/v1/{BASE}:commit', user, {'writes': [w]}, **other)
+
+read = lambda user, path, **other: request('GET', f'/v1/{BASE}/{path}', user, **other)
+delete = lambda user, path: request('DELETE', f'/v1/{BASE}/{path}', user)
+L = {'v': 1, 'iv': 'A' * 16, 'd': 'B' * 60}; HOME = {**L, 'members': ['anna']}
+
+assert request('DELETE', f'/emulator/v1/{BASE}', 'owner') == 200
+ok('a person makes the personal document', write('anna', 'users/anna', {**L, 'id': 'x'}) == 200)
+ok('a person makes a home, its key and a bill', [write('anna', p, d) for p, d in (('homes/h1', HOME), ('users/anna/keys/h1', L), ('homes/h1/bills/b1', L))] == [200] * 3)
+ok('a person reads the personal data', [read('anna', p) for p in ('users/anna', 'users/anna/keys/h1', 'homes/h1', 'homes/h1/bills/b1', 'homes/h1/bills')] == [200] * 5)
+for who, other in ((None, {}), ('bruno', {}), ('anna', {'provider': 'password'})):
+    name = 'no access' if not who else 'a different person' if who == 'bruno' else 'a different type of access'
+    v = [read(who, p, **other) for p in ('users/anna', 'users/anna/keys/h1', 'homes/h1', 'homes/h1/bills/b1', 'homes/h1/bills', 'homes', 'users')]
+    ok(f'{name}: the database gives no data', v == [403] * 7, v)
+    v = [write(who, p, d, **other) for p, d in (('users/anna', {**L, 'id': 'y'}), ('users/anna/keys/h1', L), ('homes/h1', HOME), ('homes/h1/bills/b1', L), ('homes/h1/bills/b2', L))]
+    ok(f'{name}: the database accepts no change', v == [403] * 5, v)
+v = [delete('bruno', p) for p in ('users/anna', 'users/anna/keys/h1', 'homes/h1', 'homes/h1/bills/b1')]; ok('a different person deletes nothing', v == [403] * 4, v)
+ok('a person cannot join a home', write('bruno', 'homes/h1', {**L, 'members': ['anna', 'bruno']}) == 403 and write('bruno', 'homes/h2', HOME) == 403)
+ok('a person cannot add persons without an invitation', write('anna', 'homes/h1', {**L, 'members': ['anna', 'bruno']}) == 403 and write('anna', 'homes/h3', {**L, 'members': ['anna', 'bruno']}) == 403)
+bad = {'readable data': {**L, 'q': 295}, 'no encrypted data': {'q': 295}, 'too much data': {**L, 'd': 'B' * 2001}, 'a different version': {**L, 'v': 2}, 'an incorrect initial value': {**L, 'iv': 'A'}, 'a deleted bill with data': {**L, 'gone': True}}
+for name, d in bad.items(): v = write('anna', 'homes/h1/bills/b3', d); ok('the database rejects ' + name, v == 403, v)
+ok('the database rejects a time that is not from the server', write('anna', 'homes/h1/bills/b3', L, time=False) == 403)
+ok('the database rejects a bill without a home', write('anna', 'homes/none/bills/b1', L) == 403)
+ok('the database rejects a different collection', write('anna', 'other/x', L) == 403)
+v = [write('anna', 'homes/h1/bills/b1', {'gone': True}), write('anna', 'homes/h1', {'gone': True, 'members': ['anna']})]; ok('a person marks a bill and a home as deleted', v == [200] * 2, v)
+v = [delete('anna', p) for p in ('homes/h1/bills/b1', 'homes/h1', 'users/anna/keys/h1', 'users/anna')]; ok('a person deletes all the personal data', v == [200] * 4, v)
+
+# The app itself, with the emulator as its database
+class Site(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Site, directory=str(ROOT / 'public')))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+with sync_playwright() as pw:
+    b = pw.chromium.launch(executable_path=shutil.which('google-chrome') or shutil.which('chromium'), args=['--no-sandbox'])
+    c = b.new_context(locale='en-US'); p = c.new_page(); g = Google(c, p, emulator=PORT)
+    p.goto(f'http://127.0.0.1:{server.server_port}/#account')
+    p.evaluate('''() => { homes = Array.from({ length: 25 }, (_, i) => ({ id: 'h' + i, n: 'Home ' + i })); S.h = 'h0';
+      real = demo.flatMap((b) => ['h0', 'h1'].map((h) => ({ ...b, id: nid(), h }))); store() }''')
+    p.click('#bData'); p.click('#aG'); p.wait_for_selector('#dA[open]')
+    code = p.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); p.click('#aN')
+    for i in '12': p.fill('#aI' + i, code[int(p.inner_text('#aL' + i).split()[1]) - 1])
+    p.click('#aY')
+    def saved():
+        for _ in range(300):
+            p.wait_for_timeout(100)
+            if p.evaluate('!!getAccount()?.made && !sending'): break
+        return p.evaluate('[pending(), problem]') == [0, None] and all(s == 200 for s, *_ in g.commits)
+    v = saved(); ok('the rules accept the first save of the app, with 25 homes and many bills', v, [(s, x) for s, _, x in g.commits if s != 200][:1])
+    p.evaluate("real[0].q = 1; real.splice(5, 30); homes.splice(1, 3); real = real.filter((b) => b.h === 'h0'); store()")
+    v = saved(); ok('the rules accept the changes and the deletions of the app', v, [(s, x) for s, _, x in g.commits if s != 200][:1])
+    b.close()
+print(f'{sum(results)} of {len(results)}'); raise SystemExit(0 if all(results) else 1)

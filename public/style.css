@@ -888,3 +888,64 @@ legend {
   color: var(--bg);
   border-color: var(--ink);
 }
+
+/* account */
+#aOut,
+#aIn,
+[data-step] {
+  display: grid;
+  gap: 16px;
+}
+#aOut,
+#aIn {
+  gap: 10px;
+}
+#aT:focus {
+  outline: none;
+}
+#dA .hd button {
+  flex: none;
+}
+#dA form {
+  padding: 0;
+}
+#aBox,
+#aK {
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+#aH:empty {
+  display: none;
+}
+#aBox {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+#aK {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  list-style: none;
+  user-select: text;
+}
+#aK small {
+  display: inline-block;
+  width: 1.4em;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--mut);
+}
+#dA input:not([type]) {
+  text-transform: uppercase;
+}
+.err {
+  color: var(--err);
+  font-weight: 600;
+}

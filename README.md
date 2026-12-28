@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phases 1 and 3 of 7 are complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
+Phases 1 and 3 of 7 are complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. Phase 5 is in progress, and the accounts are not visible to the users yet. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -63,7 +63,8 @@ A build, a server and an installation are not necessary. The app shows example d
 | Code | JavaScript without frameworks, libraries or a build |
 | Charts | HTML and CSS bars, and an SVG line |
 | Storage | `localStorage` in the browser |
-| Encryption | WebCrypto: AES-GCM (256 bits) and HKDF with SHA-256. The page does not use it yet. |
+| Encryption | WebCrypto: AES-GCM (256 bits) and HKDF with SHA-256 |
+| Accounts | Access with Google through Firebase Authentication, and Cloud Firestore. The app uses their web addresses without a library. |
 | Hosting | Firebase Hosting. `firebase.json` contains the configuration. |
 | Publication | GitHub Actions, after each merge, if the tests pass |
 | Tests | Python 3.12 and Playwright 1.63.0, with Chrome or Chromium |
@@ -89,15 +90,20 @@ public/                  the app
   version.js             version of the app
   update.js              message and button "Update"
   start.js               app start
-  encryption.js          encryption for the future accounts
+  encryption.js          encryption for the accounts
+  account.js             access with Google and save of the encrypted data
+  account-view.js        section "Account" and its dialog
 tests/
   test_app.py            all the tests of the app
   test_check_pr.py       tests of the pull request check
+  test_rules.py          tests of the database rules, with the Firestore emulator
+  fake_google.py         replies of Google and Firebase for the tests
   encryption-sample.json invented data for the encryption test
 .github/workflows/       automatic checks and publication
 .github/pull_request_template.md  structure of all pull requests
 .claude/                 settings, skills and pull request check for Claude
 firebase.json            hosting configuration and security headers
+firestore.rules          protection rules of the database
 CLAUDE.md                rules for work on the project
 PLAN.md                  plan in phases
 ```
@@ -109,6 +115,7 @@ When the user changes data, the app does these steps:
 1. It updates the state in memory.
 2. It saves all the data in `localStorage`.
 3. It calculates the values again and draws the page.
+4. If the user has an account, it encrypts the differences and sends them.
 
 If a different tab saves data, the app loads that data immediately.
 
@@ -145,6 +152,7 @@ The app saves one JSON object in `localStorage`, with the key `consumi.v1`:
 | `off` | Optional field of a home: list of the hidden sections, with the codes of `u` |
 | `cur` | Id of the selected home |
 | `bk` | Fingerprint of the last downloaded backup, or `null` |
+| `ac` | Optional: id of the connection to the account |
 | `h` | Id of the home of the bill |
 | `u` | Utility: `luce` (electricity), `gas` or `acqua` (water). For other costs: `other` |
 | `t` | Only for other costs: `condominium`, `waste`, `internet`, `heating`, `insurance` or `boiler` |
@@ -172,12 +180,12 @@ The app also opens version 1 of the format, which has no homes. If the app canno
 A bill period can have a maximum of approximately 3 years (1101 days).
 
 ## Privacy and security
-- The data stays in the browser, on the device. The app does not send it to a server.
+- Without an account, the data stays in the browser, on the device. The app does not send it to a server.
 - The app does not ask for the address, POD, PDR, customer code or bill number.
 - The app does not use statistics, fonts or scripts from other sites. The security headers in `firebase.json` block them.
 - The downloaded backup is **not** encrypted. Keep it in a safe place.
 - If you delete the browser data, you delete the bills. Download a backup regularly.
-- With the future accounts, the device will encrypt the bills before synchronization. `CLAUDE.md` gives the full design.
+- With an account, the device encrypts the bills before it sends them. The database shows only the email, the number of items and the time of each save. `CLAUDE.md` gives the full design.
 
 This repository is public. Do not add real bills, backups, names, addresses or keys.
 
@@ -193,6 +201,12 @@ Do all the tests:
 ```bash
 python3 tests/test_app.py
 python3 tests/test_check_pr.py
+```
+
+Do the tests of the database rules. They need Node.js and Java 21:
+
+```bash
+npx firebase-tools@16.0.1 emulators:exec --only firestore --project demo-bills "python3 tests/test_rules.py"
 ```
 
 Examine the format of the files:
