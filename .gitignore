@@ -1,0 +1,9 @@
+# chiavi, dati personali e file locali: non vanno mai nella repository
+*service-account*.json
+*firebase-adminsdk*.json
+.env
+.firebase/
+consumi-copia-*.json
+consumi-*.csv
+*.pdf
+__pycache__/
