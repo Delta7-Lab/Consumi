@@ -17,14 +17,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      # The Firestore emulator needs Node.js and Java 21.
+      # The Firestore emulator needs Node.js and Java 25.
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - run: pip install playwright==1.63.0
       - run: npx --yes prettier@3.10.2 --check public firebase.json
       - run: python3 tests/test_check_pr.py

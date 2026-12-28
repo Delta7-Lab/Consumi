@@ -203,7 +203,7 @@ python3 tests/test_app.py
 python3 tests/test_check_pr.py
 ```
 
-Do the tests of the database rules. They need Node.js and Java 21:
+Do the tests of the database rules. They need Node.js and Java 25:
 
 ```bash
 npx firebase-tools@16.0.1 emulators:exec --only firestore --project demo-bills "python3 tests/test_rules.py"
