@@ -205,7 +205,16 @@ button {
   }
 }
 /* Four tabs: the English names are longer. */
-@media (max-width: 440px) {
+@media (max-width: 374px) {
+  :root:lang(en) #tabs[data-n='4'] {
+    gap: 0;
+    font-size: 15px;
+  }
+  :root:lang(en) #tabs[data-n='4'] button {
+    padding: 6px 2px;
+  }
+}
+@media (min-width: 375px) and (max-width: 440px) {
   :root:lang(en) #tabs[data-n='4'] button {
     flex-direction: column;
     gap: 2px;
@@ -302,11 +311,19 @@ main section {
   font-weight: 700;
   font-size: 19px;
 }
-/* Without the buttons for the measure, the year goes next to the title. */
-@media (min-width: 370px) {
-  #met[hidden] + #yr {
-    margin: -50px 0 0 auto;
-  }
+/* Without the buttons for the measure, the year goes next to the title. If there is no space, it goes below. */
+section:has(> .ctl > #met[hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+section:has(> .ctl > #met[hidden]) > * {
+  flex: 1 0 100%;
+}
+section:has(> .ctl > #met[hidden]) > :is(h2, .ctl) {
+  flex: none;
+  margin: 0 0 10px;
 }
 #yr button {
   padding: 0;
