@@ -51,8 +51,13 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - Before you start, write in an Issue what you will do and which files you will change. Make sure that the other person does not work on the same files.
 - Always start from the latest version of `main`. Make small pull requests, with one subject each.
 - Before each commit, format the files with `npx prettier --write public`. Then the differences show only the real changes.
-- In the pull request, write in simple words what changes for the user of the app. Also write which tests you did.
-- If you change the save function, access, protection rules or publication, write this at the top of the pull request.
+
+## Pull requests
+- **To open or update a pull request, always use the skill `create-pr`.** Do not write the text without it.
+- **To examine a pull request, always use the skill `assess-pr`.** It gives a report and does not do the merge.
+- All pull requests have the four sections of `.github/pull_request_template.md`: Description, Changes, Checks and Screenshots. Do not add other sections.
+- A hook in `.claude/settings.json` stops a pull request that does not obey the template. Correct the text. Do not go around the hook.
+- If you change the save function, access, protection rules or publication, write this first in the description.
 
 ## One chat for each task
 - Use a new chat for each phase or change. It starts clean and reads this guide. Write the decisions from the chat here or in the plan, or they are lost.
@@ -64,7 +69,8 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - Read `PLAN.md`: it contains the plan in phases. Mark the items that you complete.
 - Read `README.md` for the specifications and the tech stack. If a change makes them incorrect, update them in the same pull request.
 - To see the app, open `public/index.html`. A build is not necessary.
-- `python3 tests/test_app.py` does all the tests. It needs Playwright with Chrome or Chromium. The images go to `/tmp/consumi-tests`.
+- `python3 tests/test_app.py` does all the tests of the app. It needs Playwright with Chrome or Chromium. The images go to `/tmp/consumi-tests`.
+- `python3 tests/test_check_pr.py` does the tests of the pull request check.
 - GitHub does the same tests for each pull request. Do the merge only if they are green.
 
 ## Structure (`public/`)
