@@ -164,7 +164,7 @@ button {
 }
 #tabs {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-auto-flow: column;
   gap: 4px;
   margin: 10px 0 24px;
   background: var(--bg);
@@ -699,6 +699,39 @@ dialog select {
   padding: 0 0 0 12px;
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+legend {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.se {
+  grid-template-columns: 24px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 64px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 17px;
+  cursor: pointer;
+}
+.se svg {
+  width: 22px;
+  fill: currentColor;
+}
+.se small {
+  display: block;
+}
+.se input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--ink);
 }
 .dd section {
   display: grid;

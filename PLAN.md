@@ -18,9 +18,10 @@ Done when: the tests on GitHub are green.
 Done when: the site opens on the phone and the app restores a backup of the draft.
 
 ## Phase 3: sections and other costs
-- [ ] For each home, the user selects the visible sections: electricity, gas, water and other costs
-- [ ] If the user hides a section, the app keeps its data
+- [x] For each home, the user selects the visible sections: electricity, gas and water
+- [x] If the user hides a section, the app keeps its data
 - [ ] Section "Other costs": category, amount and period, without a consumption
+- [ ] The user can also hide "Other costs"
 - [ ] Categories: condominium, waste tax (TARI), internet and telephone, other heating, home insurance, boiler maintenance
 - [ ] The new data format opens the saved bills and the old backups
 
@@ -72,6 +73,10 @@ Limits:
 
 ## Decisions
 - The user selects how to add the bills: by hand, many at one time, from PDF files or from Gmail. The app shows only the selected methods.
+- The section "Other costs" is green and is visible in all homes at the start.
+- The last day of an other cost can be in the future, because some costs are paid before the period. For bills, the app rejects a future date.
+- For other costs, the comparison between years includes only the categories that are in the two years.
+- For other costs, the app shows the overlap warning only if the category is the same.
 - Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
 - Phases 3 and 4 come before the accounts, because they change the data format.
 - The app does not record rent, mortgage or television subscriptions. It is not an app for the full family budget.

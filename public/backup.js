@@ -139,12 +139,15 @@ $('ff').onchange = async () => {
   try {
     const j = JSON.parse(await f.text()),
       hm = {},
-      H2 = homes.slice();
+      H2 = homes.map((h) => ({ ...h }));
     for (const h of Array.isArray(j.homes) ? j.homes.slice(0, 50) : []) {
       const n = hName(h?.n);
       if (!n) continue;
       let t = H2.find((z) => z.n.toLowerCase() === n.toLowerCase());
-      if (!t) H2.push((t = { id: nid(), n }));
+      const isNew = !t;
+      if (isNew) H2.push((t = { id: nid(), n }));
+      const off = Object.keys(U).filter((u) => Array.isArray(h.off) && h.off.includes(u));
+      if ((isNew || real === null) && off.length) t.off = off;
       hm[String(h.id)] = t.id;
     }
     const L = j.bills.map((b) => {

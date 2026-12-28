@@ -103,7 +103,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.
 
 ## Format of the saved data
-The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk, bills}`. `bk` is the fingerprint of the last downloaded backup. Do not change the name of the key. `real === null` means that the app shows the example data, which it never saves.
+The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk, bills}`. `bk` is the fingerprint of the last downloaded backup. Do not change the name of the key. A home has `id`, `n` (name) and `off`. `off` is the optional list of the hidden sections. `real === null` means that the app shows the example data, which it never saves.
 
 | Bill field | Meaning |
 |---|---|
@@ -117,6 +117,8 @@ The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk,
 | `e` | `true` if the reading is estimated |
 
 In `S`, `u` is the utility and `m` is the measure (`q` consumption, `c` cost). `y` is the year, `k` is the month from 0 to 11, and `h` is the home.
+
+Use `shown()` to get the visible sections of a home. The app never deletes the bills of a hidden section.
 
 If you change the format, the app must continue to open the saved bills and the old backups.
 

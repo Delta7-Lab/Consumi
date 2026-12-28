@@ -196,6 +196,12 @@ const LANG_KEY = 'consumi.lang',
     'Enter a name.': 'Scrivi un nome.',
     'There is a home with this name. Enter a different name.':
       'Hai già una casa con questo nome. Scrivine un altro.',
+    'Sections to show': 'Sezioni da mostrare',
+    'If you hide a section, the app keeps its data. To see it again, select the section.':
+      'Se nascondi una sezione, i suoi dati restano salvati. Per rivederli, selezionala di nuovo.',
+    'Select one or more sections.': 'Scegli almeno una sezione.',
+    'No bills': 'Nessuna bolletta',
+    'Hidden, {0} saved': 'Nascosta, {0} in memoria',
     'Confirm: also delete {0}': 'Conferma: elimina anche {0}',
   };
 

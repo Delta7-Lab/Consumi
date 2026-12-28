@@ -9,6 +9,12 @@ function toast(t) {
 }
 let tr = null;
 function draw() {
+  const vis = shown();
+  if (!vis.includes(S.u)) {
+    S.u = vis[0];
+    S.y = S.k = null;
+    all = false;
+  }
   const u = S.u,
     o = months(u),
     ks = Object.keys(o)
@@ -17,7 +23,10 @@ function draw() {
     has = ks.length > 0,
     X = U[u];
   document.body.dataset.u = u;
-  document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.u === u));
+  document.querySelectorAll('#tabs button').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.u === u);
+    b.hidden = !vis.includes(b.dataset.u);
+  });
   document
     .querySelectorAll('#met button')
     .forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === S.m));

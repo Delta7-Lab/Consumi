@@ -41,6 +41,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Utilities | Electricity (kWh), gas (Smc) and water (m³) |
 | Languages | English and Italian. The app uses the language of the device, and the user can change it. |
 | Homes | One or more homes. Each home has its own bills. |
+| Visible sections | For each home, the user selects the sections that the app shows. The app keeps the data of a hidden section. |
 | Bills | Add, change and delete. The form gives the next period automatically. |
 | Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
 | Summary | Consumption and cost of the last 12 months, compared with the previous year |
@@ -139,6 +140,7 @@ The app saves one JSON object in `localStorage`, with the key `consumi.v1`:
 |---|---|
 | `v` | Version of the format |
 | `homes` | List of homes, with the id and the name (`n`) |
+| `off` | Optional field of a home: list of the hidden sections, with the codes of `u` |
 | `cur` | Id of the selected home |
 | `bk` | Fingerprint of the last downloaded backup, or `null` |
 | `h` | Id of the home of the bill |
