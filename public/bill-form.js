@@ -6,8 +6,8 @@ const FI = ['ih', 'iu', 'ia', 'ib', 'iq', 'f1', 'f2', 'f3', 'ic', 'ix', 'ie'],
   g = (e) => (e.type === 'checkbox' ? e.checked : e.value);
 const label = () => {
   const u = $('iu').value;
-  $('ql').textContent = 'Consumption in ' + U[u].un;
-  $('qh').textContent = U[u].h;
+  $('ql').textContent = T('Consumption in {0}', U[u].un);
+  $('qh').textContent = T(U[u].h);
   $('fd').hidden = $('xl').hidden = u !== 'luce';
 };
 const sug = () => {
@@ -28,10 +28,10 @@ function openF(b, d) {
   editing = b ? b.id : null;
   force = false;
   $('fm').reset();
-  $('fT').textContent = b ? 'Change bill' : 'New bill';
-  $('fS').textContent = b ? 'Save changes' : 'Save bill';
+  $('fT').textContent = b ? T('Change bill') : T('New bill');
+  $('fS').textContent = b ? T('Save changes') : T('Save bill');
   $('fD').hidden = !b;
-  $('fD').textContent = 'Delete bill';
+  $('fD').textContent = T('Delete bill');
   $('fd').open = false;
   $('er').hidden = true;
   $('ih').innerHTML = homes.map((h) => `<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('');
@@ -73,24 +73,24 @@ function read() {
     f = L ? [1, 2, 3].map((i) => parse($('f' + i).value)) : [null, null, null];
   const any = f.some((v) => v !== null);
   let er = '';
-  if (!okDate(a) || !okDate(b)) er = 'Enter the first day and the last day of the period.';
-  else if (a > b) er = 'The last day is before the first day.';
+  if (!okDate(a) || !okDate(b)) er = T('Enter the first day and the last day of the period.');
+  else if (a > b) er = T('The last day is before the first day.');
   else if (num(b) - num(a) > 1100)
-    er = 'The period is longer than 3 years. Make sure that the dates are correct.';
-  else if (num(b) > now()) er = 'The last day is in the future.';
+    er = T('The period is longer than 3 years. Make sure that the dates are correct.');
+  else if (num(b) > now()) er = T('The last day is in the future.');
   else if (any && f.some((v) => v === null || !(v >= 0)))
-    er = 'Enter a value for each of the three time bands. You can enter 0.';
-  else if (q === null && !any) er = 'Enter the consumption.';
+    er = T('Enter a value for each of the three time bands. You can enter 0.');
+  else if (q === null && !any) er = T('Enter the consumption.');
   else {
     if (any) {
       const s = Math.round(f.reduce((t, v) => t + v, 0) * 1000) / 1000;
       if (q === null) q = s;
       else if (Math.abs(s - q) > 2)
-        er = `The total of the time bands is ${nf(s)} kWh, but the consumption is ${nf(q)} kWh.`;
+        er = T('The total of the time bands is {0} kWh, but the consumption is {1} kWh.', nf(s), nf(q));
     }
-    if (!er && !(q >= 0)) er = 'The consumption must be a number, for example 312 or 312,5.';
-    else if (!er && (c === null || isNaN(c))) er = 'Enter the total of the bill, for example 84,30.';
-    else if (!er && !(x >= 0)) er = 'The license fee must be a number, 0 or more.';
+    if (!er && !(q >= 0)) er = T('The consumption must be a number, for example 312 or 312,5.');
+    else if (!er && (c === null || isNaN(c))) er = T('Enter the total of the bill, for example 84,30.');
+    else if (!er && !(x >= 0)) er = T('The license fee must be a number, 0 or more.');
   }
   return { er, b: { h: $('ih').value, u, a, b, q, c, x, f: any ? f : null, e: $('ie').checked } };
 }
@@ -99,8 +99,17 @@ function prev() {
   $('pv').hidden = !!er;
   if (er) return;
   const n = num(b.b) - num(b.a) + 1;
+  const un = U[b.u].un;
   $('pv').textContent =
-    `${n === 1 ? '1 day' : n + ' days'}, ${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${U[b.u].un} for ${eu(b.c - b.x)}. Average: ${nf(b.q / n, b.u === 'acqua' ? 2 : 1)} ${U[b.u].un} per day${b.q > 0 ? `, ${eu((b.c - b.x) / b.q, b.u === 'luce' ? 3 : 2)} per ${U[b.u].un}` : ''}.`;
+    T(
+      '{0}, {1} for {2}. Average: {3} per day',
+      n === 1 ? T('1 day') : T('{0} days', n),
+      nf(b.q, Number.isInteger(b.q) ? 0 : 1) + ' ' + un,
+      eu(b.c - b.x),
+      nf(b.q / n, b.u === 'acqua' ? 2 : 1) + ' ' + un,
+    ) +
+    (b.q > 0 ? ', ' + T('{0} per {1}', eu((b.c - b.x) / b.q, b.u === 'luce' ? 3 : 2), un) : '') +
+    '.';
 }
 const err = (t) => {
   $('er').textContent = t;
@@ -110,7 +119,7 @@ const err = (t) => {
 $('fm').addEventListener('input', () => {
   force = false;
   $('er').hidden = true;
-  $('fS').textContent = editing ? 'Save changes' : 'Save bill';
+  $('fS').textContent = editing ? T('Save changes') : T('Save bill');
   prev();
 });
 for (const i of ['iu', 'ih'])
@@ -128,9 +137,13 @@ $('fm').addEventListener('submit', (e) => {
   );
   if (ov && !force) {
     force = true;
-    $('fS').textContent = 'Save anyway';
+    $('fS').textContent = T('Save anyway');
     return err(
-      `There is a bill from ${dt(ov.a)} to ${dt(ov.b)}. If you save, the app counts the same days two times.`,
+      T(
+        'There is a bill from {0} to {1}. If you save, the app counts the same days two times.',
+        dt(ov.a),
+        dt(ov.b),
+      ),
     );
   }
   real ??= [];
@@ -143,19 +156,19 @@ $('fm').addEventListener('submit', (e) => {
   $('dF').close();
   store();
   draw();
-  if (canSave) toast(editing ? 'The bill is changed.' : 'The bill is saved.');
+  if (canSave) toast(editing ? T('The bill is changed.') : T('The bill is saved.'));
   scrollTo(0, 0);
 });
 $('fD').onclick = () => {
-  if ($('fD').textContent !== 'Confirm deletion') {
-    $('fD').textContent = 'Confirm deletion';
+  if ($('fD').textContent !== T('Confirm deletion')) {
+    $('fD').textContent = T('Confirm deletion');
     return;
   }
   real = real.filter((b) => b.id !== editing);
   store();
   $('dF').close();
   draw();
-  toast('The bill is deleted.');
+  toast(T('The bill is deleted.'));
 };
 $('fX').onclick = () => $('dF').close();
 document.querySelectorAll('.add').forEach((b) => (b.onclick = () => openF()));

@@ -9,17 +9,17 @@ const hV = () => {
   $('hL').innerHTML = homes
     .map((h) => {
       const n = (real || []).filter((b) => b.h === h.id).length;
-      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? 'Example data' : n === 1 ? '1 bill' : n + ' bills'}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="Change ${esc(h.n)}">Change</button></div>`;
+      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? T('Example data') : nBills(n)}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="${T('Change {0}', esc(h.n))}">${T('Change')}</button></div>`;
     })
     .join('');
 };
 const hO = (h) => {
   hEd = h;
-  $('hQ').textContent = h ? 'Name of the home' : 'Name of the new home';
+  $('hQ').textContent = h ? T('Name of the home') : T('Name of the new home');
   $('hI').value = h ? h.n : '';
   $('hE').hidden = true;
   $('hD').hidden = !h || homes.length < 2;
-  $('hD').textContent = 'Delete home';
+  $('hD').textContent = T('Delete home');
   $('hF').hidden = false;
   $('hN').hidden = true;
   $('hI').focus();
@@ -46,9 +46,9 @@ $('hF').onsubmit = (e) => {
   e.preventDefault();
   const n = hName($('hI').value),
     er = !n
-      ? 'Enter a name.'
+      ? T('Enter a name.')
       : homes.some((h) => h !== hEd && h.n.toLowerCase() === n.toLowerCase())
-        ? 'There is a home with this name. Enter a different name.'
+        ? T('There is a home with this name. Enter a different name.')
         : '';
   if (er) {
     $('hE').textContent = er;
@@ -69,7 +69,7 @@ $('hF').onsubmit = (e) => {
 };
 $('hD').onclick = () => {
   const n = (real || []).filter((b) => b.h === hEd.id).length,
-    t = n ? `Confirm: also delete ${n === 1 ? '1 bill' : n + ' bills'}` : 'Confirm deletion';
+    t = n ? T('Confirm: also delete {0}', nBills(n)) : T('Confirm deletion');
   if ($('hD').textContent !== t) {
     $('hD').textContent = t;
     return;

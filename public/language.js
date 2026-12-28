@@ -1,0 +1,227 @@
+/* Languages of the app. The code contains the English text. IT contains the Italian translation of each text.
+   {0}, {1} and {2} are values. If you add a text, add its translation here. A test finds a missing translation. */
+'use strict';
+
+const LANG_KEY = 'consumi.lang',
+  MONTHS = {
+    en: 'January February March April May June July August September October November December'.split(' '),
+    it: 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(
+      ' ',
+    ),
+  },
+  IT = {
+    // page
+    'Your data': 'I tuoi dati',
+    Utility: 'Utenza',
+    Electricity: 'Luce',
+    Gas: 'Gas',
+    Water: 'Acqua',
+    'This is example data. The app removes it when you add your first bill.':
+      'Questi sono dati di esempio. Spariscono quando inserisci la tua prima bolletta.',
+    'This is an example bill. Add your bill to start.':
+      'Questa è una bolletta di esempio. Aggiungi la tua per iniziare.',
+    'Add a bill': 'Inserisci una bolletta',
+    'Add bill': 'Aggiungi bolletta',
+    'Add the first bill to see the chart. The comparisons start in the second year.':
+      'Aggiungi la prima bolletta per vedere il grafico. Dal secondo anno partono i confronti.',
+    'No electricity bills for {0}': 'Nessuna bolletta della luce per {0}',
+    'No gas bills for {0}': 'Nessuna bolletta del gas per {0}',
+    'No water bills for {0}': 'Nessuna bolletta dell’acqua per {0}',
+    'Month by month': 'Mese per mese',
+    'Data to show': 'Cosa mostrare',
+    Consumption: 'Consumo',
+    Cost: 'Spesa',
+    Year: 'Anno',
+    'Previous year': 'Anno precedente',
+    'Next year': 'Anno successivo',
+    'Cost details': 'Quanto costa',
+    Trend: 'Andamento',
+    'Total of 12 months, month by month': 'Totale di 12 mesi, mese per mese',
+    'Each point is the total of 12 months. Thus, winter and summer do not change the comparison.':
+      'Ogni punto è la somma di 12 mesi: così inverno ed estate non falsano il confronto.',
+    'Time bands': 'Fasce orarie',
+    'From the bills of the last 12 months.': 'Dalle bollette degli ultimi 12 mesi.',
+    'All values': 'Tutti i valori',
+    'Show the table': 'Mostra la tabella',
+    Bills: 'Bollette',
+    'Tap a bill to change it.': 'Tocca una bolletta per modificarla.',
+    'The last changes are not in the backup. If the browser deletes its data, you lose these changes.':
+      'Le ultime modifiche non sono nella copia di sicurezza. Se il browser cancella i suoi dati, le perdi.',
+    'Show all': 'Mostra tutte',
+
+    // summary, charts and table
+    'Last 12 months, to {0}': 'Ultimi 12 mesi, fino a {0}',
+    '{0} months with data, to {1}': '{0} mesi con dati, fino a {1}',
+    'Same as the previous year': 'Come l’anno prima',
+    '{0}% less than the previous year': '{0}% in meno dell’anno prima',
+    '{0}% more than the previous year': '{0}% in più dell’anno prima',
+    'The comparison starts when there is data for the same months of two years.':
+      'Il confronto parte quando ci sono gli stessi mesi di due anni.',
+    'Comparison of 1 month with data in the two years.': 'Confronto su 1 mese presente in entrambi gli anni.',
+    'Comparison of {0} months with data in the two years.':
+      'Confronto su {0} mesi presenti in entrambi gli anni.',
+    'no data': 'nessun dato',
+    'previous year {0}': 'anno prima {0}',
+    '{0} in each year': '{0} negli anni',
+    'The bills do not include all the days of this month':
+      'Le bollette non coprono tutti i giorni di questo mese',
+    'Tap a month to see the values.': 'Tocca un mese per vedere i valori.',
+    'The bars with stripes are incomplete months.': 'Le barre a righe sono mesi non completi.',
+    'The app divides a bill for more than one month by the number of days.':
+      'Le bollette su più mesi sono divise in base ai giorni.',
+    'incomplete month': 'mese non completo',
+    'No data for this month.': 'Nessun dato per questo mese.',
+    'Average cost per {0}': 'Costo medio per {0}',
+    'Average cost per month': 'Spesa media al mese',
+    'Average consumption per day': 'Consumo medio al giorno',
+    Total: 'Totale',
+    '12 months to {0}: {1}': '12 mesi fino a {0}: {1}',
+    'the same as the 12 months to {0}': 'come i 12 mesi fino a {0}',
+    '{0}% less than the 12 months to {1}': '{0}% in meno dei 12 mesi fino a {1}',
+    '{0}% more than the 12 months to {1}': '{0}% in più dei 12 mesi fino a {1}',
+    'Estimated reading': 'Lettura stimata',
+    'Actual reading': 'Lettura reale',
+
+    // bill
+    'New bill': 'Nuova bolletta',
+    'Change bill': 'Modifica bolletta',
+    'Save bill': 'Salva bolletta',
+    'Save changes': 'Salva modifiche',
+    'Save anyway': 'Salva comunque',
+    'Delete bill': 'Elimina bolletta',
+    'Confirm deletion': 'Conferma eliminazione',
+    Close: 'Chiudi',
+    Home: 'Casa',
+    'First day': 'Primo giorno',
+    'Last day': 'Ultimo giorno',
+    'Consumption in {0}': 'Consumo in {0}',
+    'kWh on the bill for this period': 'kWh fatturati nel periodo',
+    'Smc on the bill for this period, not the m³ on the meter':
+      'Smc fatturati nel periodo, non i m³ letti sul contatore',
+    'Cubic meters on the bill for this period': 'Metri cubi fatturati nel periodo',
+    'Time bands F1, F2, F3 (optional)': 'Fasce F1, F2, F3 (facoltative)',
+    'Total to pay, in euros': 'Totale da pagare, in euro',
+    'RAI TV license fee or other unrelated items': 'Canone RAI o altre voci estranee',
+    'Optional. The app subtracts this amount from the cost.': 'Facoltativo. Viene tolto dalla spesa.',
+    'Reading estimated by the supplier': 'Lettura stimata dal fornitore',
+    '1 day': '1 giorno',
+    '{0} days': '{0} giorni',
+    '{0}, {1} for {2}. Average: {3} per day': '{0}, {1} per {2}. In media {3} al giorno',
+    '{0} per {1}': '{0} per {1}',
+    'Enter the first day and the last day of the period.':
+      'Inserisci il primo e l’ultimo giorno del periodo.',
+    'The last day is before the first day.': 'L’ultimo giorno viene prima del primo.',
+    'The period is longer than 3 years. Make sure that the dates are correct.':
+      'Il periodo supera i 3 anni: controlla le date.',
+    'The last day is in the future.': 'L’ultimo giorno è nel futuro.',
+    'Enter a value for each of the three time bands. You can enter 0.':
+      'Compila tutte e tre le fasce, anche con 0.',
+    'Enter the consumption.': 'Inserisci il consumo.',
+    'The total of the time bands is {0} kWh, but the consumption is {1} kWh.':
+      'Le fasce sommano {0} kWh, ma il consumo è {1} kWh.',
+    'The consumption must be a number, for example 312 or 312,5.':
+      'Il consumo deve essere un numero, per esempio 312 o 312,5.',
+    'Enter the total of the bill, for example 84,30.':
+      'Inserisci il totale della bolletta, per esempio 84,30.',
+    'The license fee must be a number, 0 or more.': 'Il canone deve essere un numero, da 0 in su.',
+    'There is a bill from {0} to {1}. If you save, the app counts the same days two times.':
+      'C’è già una bolletta dal {0} al {1}. Se salvi, i giorni in comune vengono contati due volte.',
+    'The bill is changed.': 'Bolletta aggiornata.',
+    'The bill is saved.': 'Bolletta salvata.',
+    'The bill is deleted.': 'Bolletta eliminata.',
+    'This browser cannot save data. The data stays only while the page is open.':
+      'Questo browser non permette di salvare: i dati restano solo finché la pagina è aperta.',
+
+    // your data
+    'The app does not ask for your address, POD, PDR, customer code or bill number. It keeps only the period, the consumption, the amount, the type of reading and the name of the home.':
+      'L’app non chiede indirizzo, POD, PDR, codice cliente o numero della bolletta. Conserva solo periodo, consumo, importo, tipo di lettura e nome della casa.',
+    Language: 'Lingua',
+    Backup: 'Copia di sicurezza',
+    'If you delete the browser data or change your phone, you lose the bills. Download a backup regularly.':
+      'Se cancelli i dati del browser o cambi telefono, perdi le bollette. Scarica ogni tanto una copia.',
+    'Download backup': 'Scarica copia',
+    'Download for Excel': 'Scarica per Excel',
+    'Restore backup': 'Ripristina copia',
+    Delete: 'Cancella',
+    'Yes, delete': 'Sì, cancella',
+    Cancel: 'Annulla',
+    'This browser cannot save data.': 'Questo browser non permette di salvare i dati.',
+    '1 bill is saved only in this browser, on this device.':
+      '1 bolletta salvata solo in questo browser, su questo dispositivo.',
+    '{0} bills are saved only in this browser, on this device.':
+      '{0} bollette salvate solo in questo browser, su questo dispositivo.',
+    'There are no saved bills. The app will keep your bills only in this browser, on this device.':
+      'Non ci sono bollette salvate. Resteranno solo in questo browser, su questo dispositivo.',
+    'All data': 'Tutti i dati',
+    'There is no data to delete.': 'Non c’è nulla da cancellare.',
+    'Delete {0} and all homes? You cannot undo this step.':
+      'Cancellare {0} e tutte le case? Non si può annullare.',
+    'Delete {0} ({1}, {2})? You cannot undo this step.': 'Cancellare {0} ({1}, {2})? Non si può annullare.',
+    'The data is deleted from this device.': 'Dati cancellati da questo dispositivo.',
+    'You cannot download files in this view.': 'Il download non è disponibile in questa vista.',
+    'The download is canceled.': 'Download annullato.',
+    'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading':
+      'Casa;Utenza;Primo giorno;Ultimo giorno;Consumo;Unità;F1;F2;F3;Totale €;Canone e altre voci €;Lettura',
+    estimated: 'stimata',
+    actual: 'reale',
+    '1 bill restored': '1 bolletta ripristinata',
+    '{0} bills restored': '{0} bollette ripristinate',
+    '{0} already in the app': '{0} già presenti',
+    '{0} not valid': '{0} non valide',
+    'This file is not a backup of Track my Bills.': 'Questo file non è una copia di Track my Bills.',
+
+    // your homes
+    'Your homes': 'Le tue case',
+    'Add a home': 'Aggiungi una casa',
+    'Use a simple name, for example "Home" or "Beach". Do not write the address.':
+      'Un nome semplice, per esempio "Casa" o "Mare". Non scrivere l’indirizzo.',
+    Save: 'Salva',
+    'Delete home': 'Elimina casa',
+    'Example data': 'Dati di esempio',
+    '1 bill': '1 bolletta',
+    '{0} bills': '{0} bollette',
+    Change: 'Modifica',
+    'Change {0}': 'Modifica {0}',
+    'Name of the home': 'Nome della casa',
+    'Name of the new home': 'Nome della nuova casa',
+    'Enter a name.': 'Scrivi un nome.',
+    'There is a home with this name. Enter a different name.':
+      'Hai già una casa con questo nome. Scrivine un altro.',
+    'Confirm: also delete {0}': 'Conferma: elimina anche {0}',
+  };
+
+let LANG, M;
+/* Translate a text and put the values into it. If the result goes into innerHTML, use esc() for text from the user. */
+const T = (text, ...values) =>
+  (LANG === 'it' ? (IT[text] ?? text) : text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+const nBills = (n) => (n === 1 ? T('1 bill') : T('{0} bills', n));
+
+/* Fixed text of index.html: keep the English text, so that the user can change the language again. */
+const FIXED = [];
+{
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) {
+    const n = w.currentNode,
+      text = n.data.replace(/\s+/g, ' ').trim();
+    if (text && !n.parentElement.closest('script,[data-l]')) FIXED.push([text, (t) => (n.data = t)]);
+  }
+  for (const e of document.querySelectorAll('[aria-label]'))
+    FIXED.push([e.getAttribute('aria-label'), (t) => e.setAttribute('aria-label', t)]);
+}
+const useLanguage = (l) => {
+  LANG = l;
+  M = MONTHS[l];
+  document.documentElement.lang = l;
+  for (const [text, write] of FIXED) write(T(text));
+  document.querySelectorAll('[data-l]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === l));
+};
+/* Use the language that the user selected. If there is none, use the language of the device. */
+{
+  let l = null;
+  try {
+    l = localStorage.getItem(LANG_KEY);
+  } catch (e) {}
+  if (!Object.hasOwn(MONTHS, l ?? ''))
+    l = (navigator.languages?.[0] ?? navigator.language ?? '').toLowerCase().startsWith('it') ? 'it' : 'en';
+  useLanguage(l);
+}

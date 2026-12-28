@@ -1,6 +1,6 @@
-# Home Consumption
+# Track my Bills
 
-Home Consumption is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
+Track my Bills is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
 
 The app is for bills from Italy. It uses euros, Italian units, the time bands F1, F2 and F3, and the Italian number format (`1.234,5`).
 
@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phase 1 of 4 (the base app) is almost complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
+Phase 1 of 4 (the base app) is complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -34,6 +34,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Function | Specification |
 |---|---|
 | Utilities | Electricity (kWh), gas (Smc) and water (m³) |
+| Languages | English and Italian. The app uses the language of the device, and the user can change it. |
 | Homes | One or more homes. Each home has its own bills. |
 | Bills | Add, change and delete. The form gives the next period automatically. |
 | Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
@@ -67,6 +68,7 @@ public/                  the app
   index.html             page structure and dialogs
   style.css              colors and appearance
   base.js                constants, dates, numbers and text
+  language.js            Italian translation and language selection
   data.js                state, saved data and example data
   calculations.js        division of the bills into months
   view.js                summary, charts, table and list

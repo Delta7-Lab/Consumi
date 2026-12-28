@@ -703,3 +703,8 @@ dialog select {
   gap: 10px;
   font-size: 16px;
 }
+#lang [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}

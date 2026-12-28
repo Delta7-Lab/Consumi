@@ -3,20 +3,6 @@
 
 const $ = (i) => document.getElementById(i),
   KEY = 'consumi.v1',
-  M = [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ],
   /* luce = electricity, acqua = water. These codes are in the saved data. Do not change them. */
   U = {
     luce: { n: 'Electricity', un: 'kWh', d: 0, h: 'kWh on the bill for this period' },
