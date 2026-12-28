@@ -1,7 +1,7 @@
-/* Finestra "Le tue case". */
+/* Dialog "Your homes". */
 'use strict';
 
-/* case */
+/* homes */
 let hEd = null;
 const hV = () => {
   $('hF').hidden = true;
@@ -9,17 +9,17 @@ const hV = () => {
   $('hL').innerHTML = homes
     .map((h) => {
       const n = (real || []).filter((b) => b.h === h.id).length;
-      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? 'Dati di esempio' : n === 1 ? '1 bolletta' : n + ' bollette'}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="Modifica ${esc(h.n)}">Modifica</button></div>`;
+      return `<div class="hm"><button data-h="${esc(h.id)}" aria-pressed="${h.id === S.h}">${h.id === S.h ? '<svg viewBox="0 0 20 16" aria-hidden="true"><path d="M2 8l5 6L18 2"/></svg>' : ''}<b>${esc(h.n)}</b><small>${real === null ? 'Example data' : n === 1 ? '1 bill' : n + ' bills'}</small></button><button class="ed" data-e="${esc(h.id)}" aria-label="Change ${esc(h.n)}">Change</button></div>`;
     })
     .join('');
 };
 const hO = (h) => {
   hEd = h;
-  $('hQ').textContent = h ? 'Nome della casa' : 'Nome della nuova casa';
+  $('hQ').textContent = h ? 'Name of the home' : 'Name of the new home';
   $('hI').value = h ? h.n : '';
   $('hE').hidden = true;
   $('hD').hidden = !h || homes.length < 2;
-  $('hD').textContent = 'Elimina casa';
+  $('hD').textContent = 'Delete home';
   $('hF').hidden = false;
   $('hN').hidden = true;
   $('hI').focus();
@@ -46,9 +46,9 @@ $('hF').onsubmit = (e) => {
   e.preventDefault();
   const n = hName($('hI').value),
     er = !n
-      ? 'Scrivi un nome.'
+      ? 'Enter a name.'
       : homes.some((h) => h !== hEd && h.n.toLowerCase() === n.toLowerCase())
-        ? 'Hai già una casa con questo nome.'
+        ? 'There is a home with this name. Enter a different name.'
         : '';
   if (er) {
     $('hE').textContent = er;
@@ -69,7 +69,7 @@ $('hF').onsubmit = (e) => {
 };
 $('hD').onclick = () => {
   const n = (real || []).filter((b) => b.h === hEd.id).length,
-    t = n ? `Conferma: elimina anche ${n === 1 ? '1 bolletta' : n + ' bollette'}` : 'Conferma eliminazione';
+    t = n ? `Confirm: also delete ${n === 1 ? '1 bill' : n + ' bills'}` : 'Confirm deletion';
   if ($('hD').textContent !== t) {
     $('hD').textContent = t;
     return;

@@ -1,4 +1,4 @@
-/* Divisione delle bollette nei mesi, percentuali e somme. */
+/* Division of the bills into months, percentages and totals. */
 'use strict';
 
 const months = (u) => {
@@ -24,7 +24,7 @@ const months = (u) => {
 const pct = (a, b) => {
   if (!(b > 0)) return '';
   const p = Math.round((a / b - 1) * 100);
-  return p === 0 ? 'uguale' : Math.abs(p) + '% ' + (p < 0 ? 'in meno' : 'in più');
+  return p === 0 ? 'same' : Math.abs(p) + '% ' + (p < 0 ? 'less' : 'more');
 };
 const val = (v, m = S.m) => (m === 'c' ? eu(v, 0) : nf(v, U[S.u].d) + ' ' + U[S.u].un);
 const sum = (o, ks, m) => ks.reduce((t, k) => t + o[k][m], 0);

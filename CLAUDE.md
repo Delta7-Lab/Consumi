@@ -1,93 +1,134 @@
-# Consumi di casa: guida per chi lavora sul progetto
+# Home Consumption: guide for work on this project
 
-App web per seguire i consumi di luce, gas e acqua dalle bollette inserite a mano. Ci lavorano due persone, ognuna con la propria chat. Chi gestisce il progetto non è uno sviluppatore: rispondi in italiano, con parole semplici e passaggi numerati.
+This web app records electricity, gas and water consumption from bills that the user enters by hand. Two persons work on the project, and each person has a separate chat. The person who manages the project is not a developer. Reply in the language of the person, with simple words and numbered steps.
 
-## Regole che valgono sempre
-1. **La repository è pubblica: chiunque legge tutto**, anche i commit vecchi, le Issue e le pull request. **Dati privati e chiavi restano fuori.** Bollette vere, copie scaricate dall'app, nomi e indirizzi non entrano mai nella repository, nei commit, nelle pull request o nelle prove. Si usano solo dati inventati.
-2. **L'app non chiede** indirizzo, POD, PDR, codice cliente o numero della bolletta. Non aggiungere campi che li contengano.
-3. **I dati restano sul dispositivo** (e più avanti nell'account di ognuno). Niente statistiche, font o script presi da altri siti. Ogni dato si deve poter cancellare dall'app.
-4. **Un ramo per ogni modifica**, poi una pull request. Mai scrivere su `main`. Il **Merge lo fa solo il proprietario** della repository, dopo aver guardato la modifica.
-5. **"Fatto" vuol dire provato.** `python3 prove/prova.py` deve passare, e a ogni correzione si aggiunge la prova che l'avrebbe scoperta. Per un errore: prima trova la causa e confermala, poi correggi solo quella.
-6. Alla fine di ogni riepilogo prima del Merge metti il link al sito, quando ci sarà.
+## Language: ASD-STE100 Simplified Technical English
+All text in this repository must be in English and must obey ASD-STE100. This rule applies to the text of the app, documents, comments, test names, commits, Issues and pull requests. File names and names in the code must also be in English.
 
-## Lavorare in due senza intralciarsi
-- Prima di iniziare, scrivi in una Issue cosa fai e quali file tocchi. Controlla che l'altro non stia lavorando sugli stessi.
-- Parti sempre dall'ultima versione di `main`. Pull request piccole, una cosa per volta.
-- Prima di ogni commit formatta con `npx prettier --write public`: così le differenze mostrano solo ciò che è cambiato davvero.
-- Nella pull request scrivi in parole semplici cosa cambia per chi usa l'app e quali prove hai fatto.
-- Modifiche a salvataggio, accessi, regole di protezione o pubblicazione: segnalalo in cima alla pull request.
+**Words**
+1. Use only words that the ASD-STE100 dictionary approves, technical names and technical verbs. "Bill", "backup" and "time band" are technical names. "Download" and "tap" are technical verbs.
+2. Use one word for one meaning. Use the terms in the table below.
+3. Do not use contractions, idioms or slang. Write "do not", not "don't".
+4. Do not make a noun cluster of more than three words.
+5. Use American spelling.
 
-## Una chat per ogni compito
-- Una chat nuova per ogni fase o modifica: riparte pulita e legge questa guida. Le decisioni prese in chat vanno scritte qui o nel piano, altrimenti si perdono.
-- Per le modifiche grandi si concorda prima il piano, poi si scrive il codice.
-- Leggi solo i file che servono: la tabella qui sotto dice dove cercare.
-- Tieni questa guida sotto le 200 righe: regole e trappole, non ciò che si capisce dal codice.
+**Sentences**
+1. Write a maximum of 20 words in an instruction and 25 words in a description.
+2. Give only one instruction in each sentence. Start with the verb: "Tap a month."
+3. If an instruction has a condition, write the condition first: "If the test fails, find the cause."
+4. Use the active voice. Use only the simple present, the simple past, the simple future and the imperative.
+5. Do not use the "-ing" form of a verb, unless it is part of a technical name.
+6. Keep the articles: "the bill", "a home".
+7. Write a maximum of six sentences in a paragraph. Use a list for complex text.
 
-## Partire in fretta
-- Leggi `COSE_DA_RICORDARE.md`: contiene il piano a fasi. Spunta ciò che finisci.
-- Per vedere l'app apri `public/index.html`. Non serve compilare nulla.
-- `python3 prove/prova.py` prova tutto (serve Playwright con Chrome o Chromium). Le immagini finiscono in `/tmp/prove`. Su GitHub le stesse prove partono da sole a ogni pull request: Merge solo se sono verdi.
+| Term | Meaning | Do not use |
+|---|---|---|
+| bill | one bill from a supplier | invoice |
+| home | one house or apartment of the user | house, property |
+| utility | electricity, gas or water | service |
+| consumption | the quantity in kWh, Smc or m³ | usage |
+| cost | the amount in euros, without unrelated items | expense, spend |
+| backup | the JSON file that the user downloads | copy, export |
+| time band | F1, F2 or F3 | slot |
 
-## Com'è fatta (`public/`)
-| File | Contenuto |
+**Before each commit**, read all the new text again and compare it with these rules. Correct the text that does not obey them. If a pull request contains text in a different language, do not say that it is ready.
+
+**Exceptions.** These items stay in Italian:
+- The stored codes `luce`, `gas`, `acqua` and `casa`, and the key `consumi.v1.guasto`. They are in the saved data.
+- The labels in `encryption.js`. They are part of the encrypted format.
+- The file pattern `consumi-copia-*.json`. Backups from the Italian version have this name.
+- Italian names without a translation: RAI, POD, PDR, Smc.
+
+## Rules that always apply
+1. **The repository is public: all persons can read all of it.** This includes old commits, Issues and pull requests. **Keep private data and keys out.** Do not put real bills, downloaded backups, names or addresses in the repository, commits, pull requests or tests. Use only invented data.
+2. **The app does not ask** for the address, POD, PDR, customer code or bill number. Do not add fields for them.
+3. **The data stays on the device** (and later in the account of each user). Do not use statistics, fonts or scripts from other sites. The user must be able to delete all data from the app.
+4. **Use one branch for each change**, then open a pull request. Do not write to `main`. **Only the owner of the repository does the merge**, after the owner examines the change.
+5. **"Done" means tested.** `python3 tests/test_app.py` must pass. For each correction, add the test that finds the error. For an error, first find and confirm the cause. Then correct only that cause.
+6. When the site is available, put its link at the end of each summary before the merge.
+
+## Work of two persons
+- Before you start, write in an Issue what you will do and which files you will change. Make sure that the other person does not work on the same files.
+- Always start from the latest version of `main`. Make small pull requests, with one subject each.
+- Before each commit, format the files with `npx prettier --write public`. Then the differences show only the real changes.
+- In the pull request, write in simple words what changes for the user of the app. Also write which tests you did.
+- If you change the save function, access, protection rules or publication, write this at the top of the pull request.
+
+## One chat for each task
+- Use a new chat for each phase or change. It starts clean and reads this guide. Write the decisions from the chat here or in the plan, or they are lost.
+- For large changes, agree on the plan first. Then write the code.
+- Read only the necessary files. The table below shows where to look.
+- Keep this guide below 200 lines. Include rules and known problems, not data that the code shows clearly.
+
+## Quick start
+- Read `PLAN.md`: it contains the plan in phases. Mark the items that you complete.
+- Read `README.md` for the specifications and the tech stack. If a change makes them incorrect, update them in the same pull request.
+- To see the app, open `public/index.html`. A build is not necessary.
+- `python3 tests/test_app.py` does all the tests. It needs Playwright with Chrome or Chromium. The images go to `/tmp/consumi-tests`.
+- GitHub does the same tests for each pull request. Do the merge only if they are green.
+
+## Structure (`public/`)
+| File | Contents |
 |---|---|
-| `index.html` | struttura della pagina e finestre |
-| `stile.css` | colori e aspetto |
-| `base.js` | utenze, date, lettura e scrittura dei numeri |
-| `dati.js` | stato, salvataggio, dati di esempio |
-| `calcoli.js` | divisione delle bollette nei mesi, percentuali |
-| `vista.js` | riepilogo, grafici, tabella, elenco |
-| `modulo.js` | finestra della bolletta |
-| `copia.js` | finestra "I tuoi dati" |
-| `case.js` | finestra "Le tue case" |
-| `avvio.js` | avvio, sempre per ultimo |
-| `cifra.js` | cifratura per gli account, non ancora collegata alla pagina |
+| `index.html` | page structure and dialogs |
+| `style.css` | colors and appearance |
+| `base.js` | utility definitions, dates, functions to read and write numbers |
+| `data.js` | state, saved data, example data |
+| `calculations.js` | division of the bills into months, percentages |
+| `view.js` | summary, charts, table, list |
+| `bill-form.js` | bill dialog |
+| `backup.js` | dialog "Your data" |
+| `homes.js` | dialog "Your homes" |
+| `start.js` | app start, always last |
+| `encryption.js` | encryption for the accounts, not connected to the page yet |
 
-Gli script sono semplici e condividono le variabili globali: l'ordine in `index.html` conta. Un file nuovo va aggiunto lì, prima di `avvio.js`.
+The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.
 
-## Come sono salvati i dati
-In `localStorage`, chiave `consumi.v1`: `{v:2, homes, cur, bk, bills}` (`bk` è l'impronta dell'ultima copia scaricata). Il nome della chiave non si cambia. `real === null` vuol dire che si stanno vedendo gli esempi, mai salvati.
+## Format of the saved data
+The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk, bills}`. `bk` is the fingerprint of the last downloaded backup. Do not change the name of the key. `real === null` means that the app shows the example data, which it never saves.
 
-| Campo della bolletta | Significato |
+| Bill field | Meaning |
 |---|---|
-| `h` | id della casa |
-| `u` | `luce`, `gas` o `acqua` |
-| `a`, `b` | primo e ultimo giorno, compresi (`AAAA-MM-GG`) |
-| `q` | consumo in kWh, Smc o m³ |
-| `c` | totale in euro |
-| `x` | canone RAI o altre voci estranee, tolte dalla spesa |
-| `f` | `[F1, F2, F3]` oppure `null` |
-| `e` | `true` se la lettura è stimata |
+| `h` | id of the home |
+| `u` | `luce` (electricity), `gas` or `acqua` (water) |
+| `a`, `b` | first and last day, included (`YYYY-MM-DD`) |
+| `q` | consumption in kWh, Smc or m³ |
+| `c` | total in euros |
+| `x` | RAI license fee or other unrelated items, subtracted from the cost |
+| `f` | `[F1, F2, F3]` or `null` |
+| `e` | `true` if the reading is estimated |
 
-In `S`: `u` utenza, `m` misura (`q` consumo, `c` spesa), `y` anno, `k` mese da 0 a 11, `h` casa. Se cambi il formato, le bollette già salvate devono continuare ad aprirsi, e anche le vecchie copie.
+In `S`, `u` is the utility and `m` is the measure (`q` consumption, `c` cost). `y` is the year, `k` is the month from 0 to 11, and `h` is the home.
 
-## Cifratura
-Deciso: con gli account, nel database arrivano **solo bollette già cifrate sul dispositivo**. Nemmeno chi gestisce Firebase deve poterle leggere.
-1. Ogni casa ha una chiave casuale (AES-GCM a 256 bit). Con questa si cifrano le bollette e il nome della casa.
-2. Ogni persona ha un **codice di recupero** creato sul telefono. Ne deriva la chiave personale, che chiude le chiavi delle sue case. Il codice non va mai inviato, salvato nel database o scritto nei log.
-3. Un invito contiene un segreto nella parte del link dopo `#`, che non arriva ai server. Nel database c'è solo la chiave della casa chiusa con quel segreto. L'id dell'invito e il segreto devono essere due valori diversi.
-4. Quando una persona esce o viene rimossa, si crea una chiave nuova per la casa e si cifra di nuovo tutto. Quello che ha già visto non si può riprendere.
-5. Prima di attivare la sincronizzazione l'app deve far confermare che il codice è stato conservato: perso il codice e tutti i dispositivi, i dati non si recuperano.
-6. Restano visibili nel database: account (nome, email), chi condivide una casa con chi, numero e data dei salvataggi. La pagina privacy deve dirlo.
-7. Sul telefono i dati sono leggibili da chi lo sblocca. La copia di sicurezza scaricata non è cifrata.
-8. La cifratura non protegge da codice malevolo pubblicato sul sito: ogni modifica va controllata prima del Merge. Non cambiare `cifra.js` senza prove e senza segnalarlo in cima alla pull request.
+If you change the format, the app must continue to open the saved bills and the old backups.
 
-## Trappole già incontrate
-- Due schede aperte si sovrascrivevano: `avvio.js` ascolta `storage` e ricarica. Non toglierlo.
-- Un salvataggio illeggibile viene messo in `consumi.v1.guasto`, mai sovrascritto.
-- Il browser può cancellare i dati di un sito che non si apre da tempo, e le bollette arrivano ogni due mesi. Per questo c'è il promemoria della copia.
-- `firebase.json` blocca script e collegamenti ad altri siti. Con gli account andranno aperti solo gli indirizzi di Firebase necessari.
+## Encryption
+Decision: with the accounts, the database receives **only bills that the device encrypted before**. The persons who manage Firebase must not be able to read them.
+1. Each home has a random key (AES-GCM, 256 bits). This key encrypts the bills and the name of the home.
+2. Each person has a **recovery code**, which the phone makes. The app derives the personal key from this code. The personal key locks the keys of the homes. Never send the code, save it in the database or write it in the logs.
+3. An invitation contains a secret in the part of the link after `#`, which does not go to the servers. The database contains only the home key, locked with that secret. The invitation id and the secret must be two different values.
+4. When a person leaves or is removed, make a new key for the home and encrypt all the data again. You cannot remove the data that the person saw before.
+5. Before synchronization starts, the user must confirm that the code is in a safe place. If the user loses the code and all the devices, the data is lost.
+6. This data stays visible in the database: the account (name, email), the persons who share a home, and the number and date of the saves. The privacy page must say this.
+7. A person who can unlock the phone can read the data on it. The downloaded backup is not encrypted.
+8. Encryption does not protect against malicious code on the site. Examine each change before the merge. Do not change `encryption.js` without tests, and write the change at the top of the pull request.
 
-## Regole di calcolo
-- Una bolletta su più mesi si divide **in base ai giorni**. I valori mensili sono quindi una stima.
-- Un mese è completo se le bollette ne coprono tutti i giorni, con al massimo uno scoperto. **I confronti usano solo mesi completi presenti in entrambi gli anni.**
-- L'andamento è la somma dei 12 mesi precedenti, e solo se sono tutti completi.
-- Un dato che manca si mostra come mancante, mai come zero.
-- Numeri all'italiana: `1.234,5` e anche `1.234` vale milleduecentotrentaquattro.
+## Known problems
+- Two open tabs replaced the data of each other. `start.js` listens to `storage` and loads the data again. Do not remove this.
+- If the app cannot read the saved data, it copies that data to `consumi.v1.guasto`. Thus, the next save does not delete it.
+- The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
+- `firebase.json` blocks scripts and connections to other sites. For the accounts, permit only the necessary Firebase addresses.
 
-## Aspetto
-- Testo sempre neutro: scuro su chiaro, o chiaro su scuro di notte. La tinta dell'utenza sta solo nella fascia in alto e nei segni dei grafici. L'anno prima è grigio.
-- Testo di 17 px, note di almeno 15. Pulsanti di almeno 44 px. Nulla deve uscire da uno schermo largo 320 px.
-- Icone e frecce disegnate in SVG, mai con caratteri come ‹ ›.
-- Ciò che scrive l'utente passa sempre da `esc()` prima di finire in `innerHTML`.
-- Niente `alert` o `confirm`: conferme e messaggi stanno dentro la pagina.
+## Calculation rules
+- The app divides a bill for more than one month **by the number of days**. Thus, the monthly values are estimates.
+- A month is complete if the bills include all its days, with a maximum of one missing day. **Comparisons use only complete months that are in the two years.**
+- The trend is the total of 12 months, and only if all of them are complete.
+- Show missing data as missing, never as zero.
+- Keep the Italian number format, because the bills use it: `1.234,5`. Thus, `1.234` is one thousand two hundred and thirty-four.
+
+## Appearance
+- The text is always neutral: dark on light, or light on dark at night. The utility color is only in the top band and in the chart marks. The previous year is gray.
+- The text is 17 px and the notes are 15 px or more. The buttons are 44 px or more. All items must fit a screen that is 320 px wide.
+- Draw icons and arrows in SVG, never with characters such as ‹ ›.
+- Text from the user must always go through `esc()` before it goes into `innerHTML`.
+- Do not use `alert` or `confirm`. Confirmations and messages are in the page.

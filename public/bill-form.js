@@ -1,12 +1,12 @@
-/* Finestra per aggiungere, modificare ed eliminare una bolletta. */
+/* Dialog to add, change and delete a bill. */
 'use strict';
 
-/* modulo */
+/* form */
 const FI = ['ih', 'iu', 'ia', 'ib', 'iq', 'f1', 'f2', 'f3', 'ic', 'ix', 'ie'],
   g = (e) => (e.type === 'checkbox' ? e.checked : e.value);
 const label = () => {
   const u = $('iu').value;
-  $('ql').textContent = 'Consumo in ' + U[u].un;
+  $('ql').textContent = 'Consumption in ' + U[u].un;
   $('qh').textContent = U[u].h;
   $('fd').hidden = $('xl').hidden = u !== 'luce';
 };
@@ -28,10 +28,10 @@ function openF(b, d) {
   editing = b ? b.id : null;
   force = false;
   $('fm').reset();
-  $('fT').textContent = b ? 'Modifica bolletta' : 'Nuova bolletta';
-  $('fS').textContent = b ? 'Salva modifiche' : 'Salva bolletta';
+  $('fT').textContent = b ? 'Change bill' : 'New bill';
+  $('fS').textContent = b ? 'Save changes' : 'Save bill';
   $('fD').hidden = !b;
-  $('fD').textContent = 'Elimina bolletta';
+  $('fD').textContent = 'Delete bill';
   $('fd').open = false;
   $('er').hidden = true;
   $('ih').innerHTML = homes.map((h) => `<option value="${esc(h.id)}">${esc(h.n)}</option>`).join('');
@@ -73,21 +73,24 @@ function read() {
     f = L ? [1, 2, 3].map((i) => parse($('f' + i).value)) : [null, null, null];
   const any = f.some((v) => v !== null);
   let er = '';
-  if (!okDate(a) || !okDate(b)) er = 'Inserisci le date di inizio e fine del periodo.';
-  else if (a > b) er = 'La data di fine viene prima di quella di inizio.';
-  else if (num(b) - num(a) > 1100) er = 'Il periodo supera i 3 anni: controlla le date.';
-  else if (num(b) > now()) er = 'La data di fine è nel futuro.';
-  else if (any && f.some((v) => v === null || !(v >= 0))) er = 'Compila tutte e tre le fasce, anche con 0.';
-  else if (q === null && !any) er = 'Inserisci il consumo.';
+  if (!okDate(a) || !okDate(b)) er = 'Enter the first day and the last day of the period.';
+  else if (a > b) er = 'The last day is before the first day.';
+  else if (num(b) - num(a) > 1100)
+    er = 'The period is longer than 3 years. Make sure that the dates are correct.';
+  else if (num(b) > now()) er = 'The last day is in the future.';
+  else if (any && f.some((v) => v === null || !(v >= 0)))
+    er = 'Enter a value for each of the three time bands. You can enter 0.';
+  else if (q === null && !any) er = 'Enter the consumption.';
   else {
     if (any) {
       const s = Math.round(f.reduce((t, v) => t + v, 0) * 1000) / 1000;
       if (q === null) q = s;
-      else if (Math.abs(s - q) > 2) er = `Le fasce sommano ${nf(s)} kWh, ma il consumo indicato è ${nf(q)}.`;
+      else if (Math.abs(s - q) > 2)
+        er = `The total of the time bands is ${nf(s)} kWh, but the consumption is ${nf(q)} kWh.`;
     }
-    if (!er && !(q >= 0)) er = 'Il consumo deve essere un numero, per esempio 312 o 312,5.';
-    else if (!er && (c === null || isNaN(c))) er = 'Inserisci il totale della bolletta, per esempio 84,30.';
-    else if (!er && !(x >= 0)) er = 'Controlla l’importo del canone.';
+    if (!er && !(q >= 0)) er = 'The consumption must be a number, for example 312 or 312,5.';
+    else if (!er && (c === null || isNaN(c))) er = 'Enter the total of the bill, for example 84,30.';
+    else if (!er && !(x >= 0)) er = 'The license fee must be a number, 0 or more.';
   }
   return { er, b: { h: $('ih').value, u, a, b, q, c, x, f: any ? f : null, e: $('ie').checked } };
 }
@@ -97,7 +100,7 @@ function prev() {
   if (er) return;
   const n = num(b.b) - num(b.a) + 1;
   $('pv').textContent =
-    `${n} giorni, ${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${U[b.u].un} per ${eu(b.c - b.x)}. In media ${nf(b.q / n, b.u === 'acqua' ? 2 : 1)} ${U[b.u].un} al giorno${b.q > 0 ? ` a ${eu((b.c - b.x) / b.q, b.u === 'luce' ? 3 : 2)} l’uno` : ''}.`;
+    `${n === 1 ? '1 day' : n + ' days'}, ${nf(b.q, Number.isInteger(b.q) ? 0 : 1)} ${U[b.u].un} for ${eu(b.c - b.x)}. Average: ${nf(b.q / n, b.u === 'acqua' ? 2 : 1)} ${U[b.u].un} per day${b.q > 0 ? `, ${eu((b.c - b.x) / b.q, b.u === 'luce' ? 3 : 2)} per ${U[b.u].un}` : ''}.`;
 }
 const err = (t) => {
   $('er').textContent = t;
@@ -107,7 +110,7 @@ const err = (t) => {
 $('fm').addEventListener('input', () => {
   force = false;
   $('er').hidden = true;
-  $('fS').textContent = editing ? 'Salva modifiche' : 'Salva bolletta';
+  $('fS').textContent = editing ? 'Save changes' : 'Save bill';
   prev();
 });
 for (const i of ['iu', 'ih'])
@@ -125,9 +128,9 @@ $('fm').addEventListener('submit', (e) => {
   );
   if (ov && !force) {
     force = true;
-    $('fS').textContent = 'Salva comunque';
+    $('fS').textContent = 'Save anyway';
     return err(
-      `C’è già una bolletta dal ${dt(ov.a)} al ${dt(ov.b)}: i giorni in comune verrebbero contati due volte.`,
+      `There is a bill from ${dt(ov.a)} to ${dt(ov.b)}. If you save, the app counts the same days two times.`,
     );
   }
   real ??= [];
@@ -140,19 +143,19 @@ $('fm').addEventListener('submit', (e) => {
   $('dF').close();
   store();
   draw();
-  if (canSave) toast(editing ? 'Bolletta aggiornata.' : 'Bolletta salvata.');
+  if (canSave) toast(editing ? 'The bill is changed.' : 'The bill is saved.');
   scrollTo(0, 0);
 });
 $('fD').onclick = () => {
-  if ($('fD').textContent !== 'Conferma eliminazione') {
-    $('fD').textContent = 'Conferma eliminazione';
+  if ($('fD').textContent !== 'Confirm deletion') {
+    $('fD').textContent = 'Confirm deletion';
     return;
   }
   real = real.filter((b) => b.id !== editing);
   store();
   $('dF').close();
   draw();
-  toast('Bolletta eliminata.');
+  toast('The bill is deleted.');
 };
 $('fX').onclick = () => $('dF').close();
 document.querySelectorAll('.add').forEach((b) => (b.onclick = () => openF()));

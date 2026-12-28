@@ -1,4 +1,4 @@
-/* Avvio. Va caricato per ultimo. */
+/* App start. The page must load this file last. */
 'use strict';
 
 const boot = (d) => {
@@ -9,10 +9,10 @@ const boot = (d) => {
   draw();
   if (d?.f) openF(d.id ? (real || []).find((b) => b.id === d.id) : null, d.f);
 };
-/* un'altra scheda ha salvato: si riparte dai suoi dati, per non sovrascriverli */
+/* A different tab saved data. Load that data, so that this tab does not replace it. */
 addEventListener('storage', (e) => {
   if (e.key !== KEY && e.key !== null) return;
-  carica();
+  load();
   draw();
   if ($('dH').open) hV();
   if ($('dD').open) dataV();

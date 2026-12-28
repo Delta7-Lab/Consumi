@@ -1,0 +1,20 @@
+{
+  "note": "Invented data for the tests. These are not real keys.",
+  "code": "6HP6-FJWW-JFS0-AEXS-5NAM-A8P6-ZMZ0",
+  "invitation": "YSY8J2DGJB6E2GK43ENQSG4DDW",
+  "byCode": {
+    "v": 1,
+    "iv": "+q2LyfOYCrtQoErj",
+    "d": "TodZSWjSoFaqrtRED+nR4GwgyhDP0pHUvRnPzC1MgDtIXxyvyaI1+IreJBEDLSwa"
+  },
+  "byInvitation": {
+    "v": 1,
+    "iv": "tFmDD2moAgq3/gy4",
+    "d": "qdVxKtvhLso9d0lfpjk9qS3hyGIMLGVjlLb4Bpqfau39snwI+PPCa3oQn5Xtoyj6"
+  },
+  "bill": {
+    "v": 1,
+    "iv": "gaPhd/hGJM29Q6dQ",
+    "d": "f8L4xMJoc9Gn1MZleeGj6eYKZfnZEa761X5XOjUKeRef4v4="
+  }
+}

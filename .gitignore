@@ -1,8 +1,10 @@
-# chiavi, dati personali e file locali: non vanno mai nella repository
+# Keys, personal data and local files. Do not add them to the repository.
 *service-account*.json
 *firebase-adminsdk*.json
 .env
 .firebase/
+# consumi-copia is the name of the backups from the Italian version
+consumi-backup-*.json
 consumi-copia-*.json
 consumi-*.csv
 *.pdf

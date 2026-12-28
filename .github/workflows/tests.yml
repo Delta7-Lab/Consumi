@@ -1,11 +1,11 @@
-name: Prove
-# parte da sola a ogni pull request: si fa Merge solo se è verde
+name: Tests
+# GitHub starts this workflow for each pull request. Do the merge only if the result is green.
 on:
   pull_request:
 permissions:
   contents: read
 jobs:
-  prove:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -17,4 +17,4 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.63.0
       - run: npx --yes prettier@3.10.2 --check public firebase.json
-      - run: python3 prove/prova.py
+      - run: python3 tests/test_app.py

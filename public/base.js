@@ -1,26 +1,27 @@
-/* Costanti, date, numeri e testo. Nessun accesso ai dati. */
+/* Constants, dates, numbers and text. This file does not use the saved data. */
 'use strict';
 
 const $ = (i) => document.getElementById(i),
   KEY = 'consumi.v1',
   M = [
-    'gennaio',
-    'febbraio',
-    'marzo',
-    'aprile',
-    'maggio',
-    'giugno',
-    'luglio',
-    'agosto',
-    'settembre',
-    'ottobre',
-    'novembre',
-    'dicembre',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
   ],
+  /* luce = electricity, acqua = water. These codes are in the saved data. Do not change them. */
   U = {
-    luce: { n: 'Luce', un: 'kWh', d: 0, h: 'kWh fatturati nel periodo' },
-    gas: { n: 'Gas', un: 'Smc', d: 0, h: 'Smc fatturati nel periodo, non i mc letti sul contatore' },
-    acqua: { n: 'Acqua', un: 'm³', d: 1, h: 'Metri cubi fatturati nel periodo' },
+    luce: { n: 'Electricity', un: 'kWh', d: 0, h: 'kWh on the bill for this period' },
+    gas: { n: 'Gas', un: 'Smc', d: 0, h: 'Smc on the bill for this period, not the m³ on the meter' },
+    acqua: { n: 'Water', un: 'm³', d: 1, h: 'Cubic meters on the bill for this period' },
   };
 const DAY = 864e5,
   num = (s) => {
@@ -46,7 +47,7 @@ const DAY = 864e5,
     const d = new Date();
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY;
   };
-/* 1.234,5 -> 1234.5 ; 1.234 -> 1234 ; 0.5 -> 0.5 */
+/* Italian number format, as on the bills: 1.234,5 -> 1234.5 ; 1.234 -> 1234 ; 0.5 -> 0.5 */
 const parse = (s) => {
   s = String(s).replace(/[\s€']/g, '');
   if (!s) return null;
