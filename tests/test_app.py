@@ -39,6 +39,8 @@ with sync_playwright() as pw:
     p.on('request', lambda r: external.append(r.url) if not r.url.startswith((PAGE, 'data:', 'blob:')) else None)
     p.goto(PAGE)
 
+    ok('the page shows the name of the app', p.title() == 'Track my Bills', p.title())
+
     # example data
     ok('the app shows the example data and does not save it', p.is_visible('#demo') and p.evaluate('localStorage.length') == 0)
     for theme in ('light', 'dark'):

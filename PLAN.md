@@ -5,7 +5,7 @@ Updated on December 28, 2026. Do not add personal data. Do one phase at a time, 
 - [x] Electricity, gas and water, more than one home, comparisons between years, trend
 - [x] Backup with a reminder, file for Excel, deletion
 - [x] App divided into files, guide, tests, encryption ready and tested separately
-- [ ] First merge on GitHub
+- [x] First merge on GitHub
 
 Done when: the tests on GitHub are green.
 
@@ -36,3 +36,4 @@ Done when: an invited person sees only that home, and a person who left cannot r
 ## Decisions
 - The device encrypts the bills, with a recovery code (refer to `CLAUDE.md`)
 - The project language is English, in ASD-STE100 Simplified Technical English (refer to `CLAUDE.md`)
+- The name of the app and of the repository is "Track my Bills"

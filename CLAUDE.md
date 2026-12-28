@@ -1,4 +1,4 @@
-# Home Consumption: guide for work on this project
+# Track my Bills: guide for work on this project
 
 This web app records electricity, gas and water consumption from bills that the user enters by hand. Two persons work on the project, and each person has a separate chat. The person who manages the project is not a developer. Reply in the language of the person, with simple words and numbered steps.
 

@@ -1,6 +1,6 @@
-# Home Consumption
+# Track my Bills
 
-Home Consumption is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
+Track my Bills is a web app that records electricity, gas and water consumption. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
 
 The app is for bills from Italy. It uses euros, Italian units, the time bands F1, F2 and F3, and the Italian number format (`1.234,5`).
 
@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phase 1 of 4 (the base app) is almost complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
+Phase 1 of 4 (the base app) is complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting

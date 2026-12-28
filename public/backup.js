@@ -166,6 +166,6 @@ $('ff').onchange = async () => {
         '.',
     );
   } catch (e) {
-    toast('This file is not a backup of Home Consumption.');
+    toast('This file is not a backup of Track my Bills.');
   }
 };
