@@ -1,7 +1,9 @@
 name: Tests
 # GitHub starts this workflow for each pull request. Do the merge only if the result is green.
+# publish.yml also starts it before each publication.
 on:
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 jobs:

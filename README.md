@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phase 1 of 4 (the base app) is complete. There is no public site and there are no accounts at this time. `PLAN.md` shows the next phases:
+Phase 1 of 4 (the base app) is complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. There are no accounts at this time. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -55,7 +55,8 @@ A build, a server and an installation are not necessary. The app shows example d
 | Charts | HTML and CSS bars, and an SVG line |
 | Storage | `localStorage` in the browser |
 | Encryption | WebCrypto: AES-GCM (256 bits) and HKDF with SHA-256. The page does not use it yet. |
-| Hosting | Firebase Hosting. `firebase.json` contains the configuration, but the site is not published yet. |
+| Hosting | Firebase Hosting. `firebase.json` contains the configuration. |
+| Publication | GitHub Actions, after each merge, if the tests pass |
 | Tests | Python 3.12 and Playwright 1.63.0, with Chrome or Chromium |
 | Format | Prettier 3.10.2 |
 | Automatic checks | GitHub Actions, for each pull request |
@@ -81,7 +82,7 @@ tests/
   test_app.py            all the tests of the app
   test_check_pr.py       tests of the pull request check
   encryption-sample.json invented data for the encryption test
-.github/workflows/       automatic checks
+.github/workflows/       automatic checks and publication
 .github/pull_request_template.md  structure of all pull requests
 .claude/                 settings, skills and pull request check for Claude
 firebase.json            hosting configuration and security headers
