@@ -160,8 +160,8 @@ const LANG_KEY = 'consumi.lang',
     'The data is deleted from this device.': 'Dati cancellati da questo dispositivo.',
     'You cannot download files in this view.': 'Il download non è disponibile in questa vista.',
     'The download is canceled.': 'Download annullato.',
-    'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading':
-      'Casa;Utenza;Primo giorno;Ultimo giorno;Consumo;Unità;F1;F2;F3;Totale €;Canone e altre voci €;Lettura',
+    'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading;Category':
+      'Casa;Utenza;Primo giorno;Ultimo giorno;Consumo;Unità;F1;F2;F3;Totale €;Canone e altre voci €;Lettura;Categoria',
     estimated: 'stimata',
     actual: 'reale',
     '1 bill restored': '1 bolletta ripristinata',
@@ -178,6 +178,54 @@ const LANG_KEY = 'consumi.lang',
       'Il sito non risponde. Controlla di essere online.',
     'This browser cannot save data. Download a backup, then open the app again.':
       'Questo browser non salva i dati. Scarica una copia, poi riapri l’app.',
+
+    // other costs
+    'Other costs': 'Altre spese',
+    Other: 'Altro',
+    Condominium: 'Condominio',
+    'Waste tax (TARI)': 'Tassa rifiuti (TARI)',
+    'Internet and telephone': 'Internet e telefono',
+    'Other heating': 'Altro riscaldamento',
+    'Home insurance': 'Assicurazione casa',
+    'Boiler maintenance': 'Manutenzione caldaia',
+    'No other costs for {0}': 'Nessuna altra spesa per {0}',
+    'Add the first cost to see the chart. The comparisons start in the second year.':
+      'Aggiungi la prima spesa per vedere il grafico. Dal secondo anno partono i confronti.',
+    'This is an example cost. Add your cost to start.':
+      'Questa è una spesa di esempio. Aggiungi la tua per iniziare.',
+    'on average per month': 'in media al mese',
+    'The comparison includes only these categories: {0}.': 'Confronto solo su: {0}.',
+    'No comparison with the previous year': 'Nessun confronto con l’anno prima',
+    'The app divides a cost for more than one month by the number of days.':
+      'Una spesa di più mesi viene divisa in base ai giorni.',
+    'By category': 'Per categoria',
+    Costs: 'Spese',
+    'Tap a cost to change it.': 'Tocca una spesa per modificarla.',
+    'Add cost': 'Aggiungi spesa',
+    'New cost': 'Nuova spesa',
+    'Change cost': 'Modifica spesa',
+    'Save cost': 'Salva spesa',
+    'Delete cost': 'Elimina spesa',
+    Category: 'Categoria',
+    'Write the period that you pay for, not the payment date. For the waste tax, this is usually the full year.':
+      'Il periodo che paghi, non il giorno del pagamento. Per la TARI, di solito, è tutto l’anno.',
+    'Total, in euros': 'Totale, in euro',
+    'Select a category.': 'Scegli una categoria.',
+    'The last day is more than 3 years in the future.': 'L’ultimo giorno è fra più di 3 anni.',
+    'Enter the amount, for example 84,30.': 'Scrivi l’importo, per esempio 84,30.',
+    '{0}, {1}. Average: {2} per month.': '{0}, {1}. In media {2} al mese.',
+    'There is a cost of the same category from {0} to {1}. If you save, the app counts the same days two times.':
+      'C’è già una spesa della stessa categoria dal {0} al {1}. Se salvi, quei giorni contano due volte.',
+    'The cost is changed.': 'Spesa modificata.',
+    'The cost is saved.': 'Spesa salvata.',
+    'The cost is deleted.': 'Spesa eliminata.',
+    '1 cost': '1 spesa',
+    '{0} costs': '{0} spese',
+    '{0} and {1}': '{0} e {1}',
+    'No costs': 'Nessuna spesa',
+    'This data is saved only in this browser, on this device: {0}.':
+      'Questi dati sono salvati solo in questo browser, su questo dispositivo: {0}.',
+    'Items restored: {0}': 'Voci ripristinate: {0}',
 
     // your homes
     'Your homes': 'Le tue case',
@@ -209,7 +257,14 @@ let LANG, M;
 /* Translate a text and put the values into it. If the result goes into innerHTML, use esc() for text from the user. */
 const T = (text, ...values) =>
   (LANG === 'it' ? (IT[text] ?? text) : text).replace(/\{(\d)\}/g, (_, i) => values[i]);
-const nBills = (n) => (n === 1 ? T('1 bill') : T('{0} bills', n));
+const nBills = (n) => (n === 1 ? T('1 bill') : T('{0} bills', n)),
+  nCosts = (n) => (n === 1 ? T('1 cost') : T('{0} costs', n)),
+  /* Number of bills and other costs in a list. */
+  nItems = (l) => {
+    const c = l.filter((b) => b.u === 'other').length,
+      n = l.length - c;
+    return !c ? nBills(n) : !n ? nCosts(c) : T('{0} and {1}', nBills(n), nCosts(c));
+  };
 
 /* Fixed text of index.html: keep the English text, so that the user can change the language again. */
 const FIXED = [];

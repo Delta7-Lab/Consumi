@@ -45,7 +45,7 @@ with sync_playwright() as pw:
     ok('the app shows the example data and does not save it', p.is_visible('#demo') and p.evaluate('localStorage.length') == 0)
     for theme in ('light', 'dark'):
         p.emulate_media(color_scheme=theme)
-        for u in ('luce', 'gas', 'acqua'):
+        for u in ('luce', 'gas', 'acqua', 'other'):
             p.click(f'#tabs [data-u={u}]'); p.screenshot(path=OUTPUT / f'{u}-{theme}.png', full_page=True)
             v = p.evaluate('''() => { const light = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map((v) => (v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b };
               const s = getComputedStyle(document.querySelector('#top')), t = getComputedStyle(document.querySelector('#tabs [aria-pressed=false]')), n = getComputedStyle(document.querySelector('#tabs'));
@@ -58,7 +58,7 @@ with sync_playwright() as pw:
         v = p.evaluate("[...document.querySelectorAll('#tabs button, #met button')].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText)")
         ok(f'the button text fits a screen of {w} px', not v, v)
         # some phones have a wide system font: add 8% to the size of the text
-        v = p.evaluate("""() => { const t = document.querySelector('#tabs'); t.style.fontSize = '18.4px';
+        v = p.evaluate("""() => { const t = document.querySelector('#tabs'); t.style.fontSize = parseFloat(getComputedStyle(t).fontSize) * 1.08 + 'px';
           const r = [...t.children].filter(e => e.scrollWidth > e.clientWidth).map(e => e.innerText); t.style.fontSize = ''; return r }""")
         ok(f'the tab text fits a screen of {w} px with a wide font', not v, v)
     p.set_viewport_size({'width': 375, 'height': 760})
@@ -104,9 +104,9 @@ with sync_playwright() as pw:
     v = json.loads(p.evaluate("localStorage['consumi.v1']")); ok('the deletion of a home deletes only its bills', len(v['bills']) == 2 and len(v['homes']) == 1, v)
 
     # visible sections
-    p.locator('.ed').first.click(); v = p.locator('#hU input').count(); ok('the home shows all sections at the start', v == p.locator('#hU input:checked').count() == 3, v)
-    for u in ('luce', 'gas', 'acqua'): p.uncheck(f'#hU [value={u}]')
-    p.click('#hS'); ok('the app does not hide all sections', p.is_visible('#hE') and p.locator('#tabs button:visible').count() == 3)
+    p.locator('.ed').first.click(); v = p.locator('#hU input').count(); ok('the home shows all sections at the start', v == p.locator('#hU input:checked').count() == 4, v)
+    for u in ('luce', 'gas', 'acqua', 'other'): p.uncheck(f'#hU [value={u}]')
+    p.click('#hS'); ok('the app does not hide all sections', p.is_visible('#hE') and p.locator('#tabs button:visible').count() == 4)
     p.check('#hU [value=gas]'); v = p.inner_text('#hU'); ok('the form shows that the app keeps the hidden bills', 'Hidden, 2 bills saved' in v, v)
     for w in (320, 375):
         p.set_viewport_size({'width': w, 'height': 760}); v = p.evaluate("[document.querySelector('#dH').scrollWidth, document.querySelector('#dH').clientWidth]")
@@ -119,11 +119,11 @@ with sync_playwright() as pw:
     p.click('#bData'); ok('the user can delete the data of a hidden section', p.is_visible('[data-d=luce]'))
     with p.expect_download() as d: p.click('#xJ')
     hidden = OUTPUT / 'backup-hidden.json'; d.value.save_as(hidden); v = json.load(open(hidden))
-    ok('the backup contains the hidden bills', len(v['bills']) == 2 and v['homes'][0]['off'] == ['luce', 'acqua'], v['homes'])
+    ok('the backup contains the hidden bills', len(v['bills']) == 2 and v['homes'][0]['off'] == ['luce', 'acqua', 'other'], v['homes'])
     p.wait_for_timeout(200); p.click('[data-d=all]'); p.click('#cy'); p.set_input_files('#ff', hidden); p.wait_for_timeout(300)
     v = p.evaluate('[real.length, shown()]'); ok('the restore keeps the selected sections', v == [2, ['gas']], v)
     p.evaluate("homes[0].off = []; store()"); p.set_input_files('#ff', hidden); p.wait_for_timeout(300)
-    v = p.evaluate('shown().length'); ok('the restore does not change the sections of a home on the device', v == 3, v)
+    v = p.evaluate('shown().length'); ok('the restore does not change the sections of a home on the device', v == 4, v)
     p.click('#dX'); add_home(p, 'Lake'); p.click('#bHome'); p.locator('.ed').nth(1).click(); p.uncheck('#hU [value=luce]'); p.click('#hS'); p.locator('#hL [data-h]').first.click()
     p.click('#tabs [data-u=luce]'); p.locator('#list button').first.click(); p.select_option('#ih', label='Lake')
     v = p.input_value('#iu'); ok('a move to a different home does not change the utility', v == 'luce', v)
@@ -161,9 +161,66 @@ with sync_playwright() as pw:
     p.wait_for_timeout(300); v = p.inner_text('#toast'); p.click('#dX')
     ok('the app restores a backup of the Italian version', v == '3 bills restored.' and italian_ok() and p.evaluate('homes.length') == 1, v)
 
+    # other costs
+    oc = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US', accept_downloads=True); o = oc.new_page()
+    o.on('pageerror', lambda e: errors.append(str(e))); o.goto(PAGE); o.click('#tabs [data-u=other]')
+    def add_cost(category, first, last, total):
+        o.click('.add:visible')
+        if category: o.check(f'#cC [value={category}]')
+        o.fill('#cA', first); o.fill('#cB', last); o.fill('#cE', total); o.click('#cS')
+    ok('the example data contains other costs', o.locator('#catL .ct').count() == 4 and o.locator('#list button').count() == 6 and o.evaluate('localStorage.length') == 0)
+    ok('other costs do not show a consumption', not any(o.is_visible(i) for i in ('#met', '#two', '#trs', '#fs', '#all')))
+    for w in (320, 370, 375, 1200):
+        o.set_viewport_size({'width': w, 'height': 760}); v = o.evaluate('''() => { const t = document.createRange(); t.selectNodeContents(document.querySelector('#body h2'));
+          const a = t.getBoundingClientRect(), b = document.querySelector('#yr').getBoundingClientRect(); return [a.right, b.left, a.bottom, b.top] }''')
+        ok(f'the year does not hide the title on a screen of {w} px', v[0] <= v[1] or v[2] <= v[3], v)
+    o.set_viewport_size({'width': 375, 'height': 760})
+    add_cost('', '2024-01-01', '2024-12-31', '240'); ok('the app rejects a cost without a category', o.inner_text('#cR') == 'Select a category.'); o.click('#cX')
+    add_cost('waste', '2024-01-01', '2024-12-31', '366'); add_cost('waste', '2025-01-01', '2025-12-31', '401,5')
+    m = o.evaluate("(() => { const o = costMonths(); return [o[2024*12].c, o[2024*12+1].c, o[2025*12+1].c] })()")
+    ok('the app divides the cost by days', [round(x, 6) for x in m] == [31, 29, 30.8], m)
+    v = o.inner_text('#fig'); ok('comparison of the other costs', '402 €' in v and '10% more than the previous year' in v and '33 €' in v and o.is_hidden('#cov'), v)
+    add_cost('internet', '2025-01-01', '2025-12-31', '240')
+    v = o.inner_text('#hero'); ok('a new category does not change the comparison', '642 €' in v and '10% more' in v and 'only these categories: Waste tax (TARI).' in v, v)
+    v = o.inner_text('#catL'); ok('each category shows its total and its comparison', '10% more' in v and 'No comparison with the previous year' in v and v.index('Waste') < v.index('Internet'), v)
+    add_cost('heating', '2025-03-01', '2025-03-31', '50'); ok('different categories can have the same days', not o.is_visible('#dC'))
+    add_cost('waste', '2025-06-01', '2026-05-31', '90'); ok('the app shows a warning if the same category has the same days', o.is_visible('#cR') and o.inner_text('#cS') == 'Save anyway'); o.click('#cX')
+    o.click('.add:visible'); o.check('#cC [value=waste]'); v = [o.input_value('#cA'), o.input_value('#cB')]; ok('the form shows the next period of the category', v == ['2026-01-01', '2026-12-31'], v)
+    for w in (320, 375):
+        o.set_viewport_size({'width': w, 'height': 760}); v = o.evaluate("[document.querySelector('#dC'), ...document.querySelectorAll('#cC span')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.innerText)")
+        ok(f'the cost form fits a screen of {w} px', not v, v); o.screenshot(path=OUTPUT / f'cost-form-{w}.png')
+    o.click('#cX')
+    day = lambda n: o.evaluate('n => iso(now() + n)', n)
+    add_cost('insurance', day(0), day(364), '365'); v = o.evaluate("[kn(ym(now())), document.querySelector('#per').innerText, S.y * 12 + S.k === ym(now())]")
+    ok('a cost can have a last day in the future', not o.is_visible('#dC') and o.locator('#list button').count() == 5)
+    ok('the summary stops at the current month', v[0].lower() in v[1].lower() and v[2], v)
+    add_cost('boiler', day(0), day(1101), '50'); ok('the app rejects a last day that is too far in the future', o.is_visible('#cR')); o.click('#cX')
+    o.click('#tabs [data-u=luce]'); add_bill(o, day(0), day(30), '100', '30'); ok('the app rejects a bill with a last day in the future', o.inner_text('#er') == 'The last day is in the future.')
+    ok('the bill form does not contain the other costs', o.locator('#iu option').count() == 3); o.click('#fX')
+    add_bill(o, '2025-01-01', '2025-01-31', '100', '30'); o.click('#bHome'); v = o.inner_text('#hL'); ok('the home shows the number of bills and costs', '1 bill and 5 costs' in v, v); o.click('#hX')
+    o.click('#bData')
+    with o.expect_download() as d: o.click('#xC')
+    d.value.save_as(OUTPUT / 'costs.csv'); v = (OUTPUT / 'costs.csv').read_text(encoding='utf-8-sig').splitlines()
+    ok('the Excel file contains the categories', v[0].endswith('Reading;Category') and any(x.endswith(';366;0;;Waste tax (TARI)') for x in v) and len({x.count(';') for x in v}) == 1, v)
+    with o.expect_download() as d: o.click('#xJ')
+    costs = OUTPUT / 'backup-costs.json'; d.value.save_as(costs); o.wait_for_timeout(200); o.click('[data-d=all]'); o.click('#cy')
+    for n in (6, 0):
+        o.set_input_files('#ff', costs); o.wait_for_timeout(300)
+        v = o.evaluate("[real.length, real.filter((b) => b.t === 'waste').length]"); ok(f'the restore of other costs adds {n} items', v == [6, 2], v)
+    j = json.load(open(costs)); j['bills'] = [{**j['bills'][0], 'a': '2020-01-01', 'b': '2020-01-31', 't': t} for t in ('constructor', None, '<b>')]
+    o.set_input_files('#ff', {'name': 'x.json', 'mimeType': 'application/json', 'buffer': json.dumps(j).encode()}); o.wait_for_timeout(300)
+    ok('the app rejects an unknown category', o.evaluate('real.length') == 6)
+    o.click('#dX'); o.click('#tabs [data-u=other]'); o.locator('#list button', has_text='Other heating').click(); o.fill('#cE', '55'); o.click('#cS')
+    ok('the user can change a cost', '55,00 €' in o.inner_text('#list') and o.evaluate('real.length') == 6)
+    o.locator('#list button', has_text='Other heating').click(); o.click('#cD'); o.click('#cD'); ok('the user can delete a cost', o.evaluate('real.length') == 5)
+    o.click('#bHome'); o.click('.ed')
+    for u in ('luce', 'gas', 'acqua'): o.uncheck(f'#hU [value={u}]')
+    o.click('#hS'); o.click('#hX'); v = o.inner_text('#tabs').strip(); ok('a home can show only the other costs', v == 'Other costs', v)
+    o.reload(); ok('the other costs stay after a reload', o.locator('#list button').count() == 4); oc.close()
+
     # languages
-    keys = p.evaluate('[Object.keys(IT), FIXED.map((f) => f[0]).concat(Object.values(U).flatMap((u) => [u.n, u.h]))]')
-    source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills')"
+    keys = p.evaluate('[Object.keys(IT), FIXED.map((f) => f[0]).concat(Object.values(U).flatMap((u) => [u.n, u.s, u.h].filter(Boolean)), Object.values(CAT))]')
+    source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills') T('1 cost') T('{0} costs') T('{0} and {1}')"
     used = set(re.findall(r"\bT\(\s*'((?:[^'\\\\]|\\\\.)*)'", source)) | set(keys[1])
     ok('each text has a translation', not used - {'F1', 'F2', 'F3'} - set(keys[0]), used - set(keys[0]))
     ok('each translation is in use', not set(keys[0]) - used, set(keys[0]) - used)
@@ -172,7 +229,7 @@ with sync_playwright() as pw:
     it = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT'); q = it.new_page()
     q.on('pageerror', lambda e: errors.append(str(e))); q.goto(PAGE)
     ok('a device in Italian shows the app in Italian', q.inner_text('#hn') == 'Casa' and 'Luce' in q.inner_text('#tabs') and q.evaluate('document.documentElement.lang') == 'it')
-    for u in ('luce', 'gas', 'acqua'):
+    for u in ('luce', 'gas', 'acqua', 'other'):
         q.click(f'#tabs [data-u={u}]'); q.screenshot(path=OUTPUT / f'{u}-italian.png', full_page=True)
     q.click('#tabs [data-u=luce]')
     for w in (320, 375):

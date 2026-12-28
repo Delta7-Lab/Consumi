@@ -20,10 +20,10 @@ Done when: the site opens on the phone and the app restores a backup of the draf
 ## Phase 3: sections and other costs
 - [x] For each home, the user selects the visible sections: electricity, gas and water
 - [x] If the user hides a section, the app keeps its data
-- [ ] Section "Other costs": category, amount and period, without a consumption
-- [ ] The user can also hide "Other costs"
-- [ ] Categories: condominium, waste tax (TARI), internet and telephone, other heating, home insurance, boiler maintenance
-- [ ] The new data format opens the saved bills and the old backups
+- [x] Section "Other costs": category, amount and period, without a consumption
+- [x] The user can also hide "Other costs"
+- [x] Categories: condominium, waste tax (TARI), internet and telephone, other heating, home insurance, boiler maintenance
+- [x] The new data format opens the saved bills and the old backups
 
 Done when: a home without gas and water shows only the other sections, and an old backup opens without errors.
 

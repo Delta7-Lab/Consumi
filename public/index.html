@@ -39,7 +39,11 @@
           ><button data-u="acqua">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M12 2S5 10 5 15a7 7 0 0 0 14 0c0-5-7-13-7-13z" /></svg
-            >Water
+            >Water</button
+          ><button data-u="other">
+            <svg class="ol" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 8.5h6M9 13h6" /></svg
+            ><span id="oT"></span>
           </button>
         </nav>
         <div id="upd" role="status" hidden>
@@ -47,7 +51,7 @@
         </div>
         <div id="demo" hidden>
           <span>This is example data. The app removes it when you add your first bill.</span
-          ><button class="add pri">Add a bill</button>
+          ><button class="add pri" id="aD"></button>
         </div>
         <div id="hero">
           <p id="per"></p>
@@ -56,9 +60,7 @@
         </div>
         <div id="empty" hidden>
           <h2 id="eh"></h2>
-          <p style="margin: 8px 0 0">
-            Add the first bill to see the chart. The comparisons start in the second year.
-          </p>
+          <p id="eT" style="margin: 8px 0 0"></p>
         </div>
       </div>
     </header>
@@ -94,6 +96,10 @@
             <div id="kv" class="num"></div>
           </section>
         </div>
+        <section id="cats">
+          <h2>By category</h2>
+          <div id="catL" class="num"></div>
+        </section>
         <section id="trs">
           <h2>Trend</h2>
           <p id="trv" class="num"></p>
@@ -107,7 +113,7 @@
           <div id="bands" class="num"></div>
           <p class="note">From the bills of the last 12 months.</p>
         </section>
-        <section>
+        <section id="all">
           <h2>All values</h2>
           <details>
             <summary>Show the table</summary>
@@ -116,8 +122,8 @@
         </section>
       </div>
       <section id="ls">
-        <h2>Bills</h2>
-        <p class="mut" style="margin: 6px 0">Tap a bill to change it.</p>
+        <h2 id="lT"></h2>
+        <p class="mut" id="lH" style="margin: 6px 0"></p>
         <div id="warn" hidden>
           <span
             >The last changes are not in the backup. If the browser deletes its data, you lose these
@@ -129,7 +135,7 @@
         <button id="more" class="sec" style="margin-top: 16px">Show all</button>
       </section>
     </main>
-    <div id="fab"><button class="pri add">Add bill</button></div>
+    <div id="fab"><button class="pri add" id="aB"></button></div>
     <div id="toast" role="status" hidden></div>
     <dialog id="dF" aria-labelledby="fT">
       <form id="fm" novalidate>
@@ -165,6 +171,32 @@
         <p id="er" role="alert" hidden></p>
         <button class="pri" id="fS" style="min-height: 52px"></button
         ><button type="button" class="dng" id="fD">Delete bill</button>
+      </form>
+    </dialog>
+    <dialog id="dC" aria-labelledby="cT">
+      <form id="cF" novalidate>
+        <div class="hd">
+          <h2 id="cT"></h2>
+          <button type="button" id="cX">Close</button>
+        </div>
+        <label id="cL">Home<select id="cH"></select></label>
+        <fieldset>
+          <legend>Category</legend>
+          <div id="cC"></div>
+        </fieldset>
+        <div class="g2">
+          <label>First day<input type="date" id="cA" /></label
+          ><label>Last day<input type="date" id="cB" /></label>
+        </div>
+        <p class="note">
+          Write the period that you pay for, not the payment date. For the waste tax, this is usually the full
+          year.
+        </p>
+        <label>Total, in euros<input id="cE" inputmode="decimal" autocomplete="off" /></label>
+        <p id="cP" class="num" hidden></p>
+        <p id="cR" role="alert" hidden></p>
+        <button class="pri" id="cS" style="min-height: 52px"></button
+        ><button type="button" class="dng" id="cD">Delete cost</button>
       </form>
     </dialog>
     <dialog id="dD" aria-labelledby="dT">
@@ -253,6 +285,7 @@
     <script src="calculations.js"></script>
     <script src="view.js"></script>
     <script src="bill-form.js"></script>
+    <script src="cost-form.js"></script>
     <script src="backup.js"></script>
     <script src="homes.js"></script>
     <script src="version.js"></script>

@@ -7,11 +7,13 @@ function dataV() {
   const r = real || [];
   $('where').textContent = !canSave
     ? T('This browser cannot save data.')
-    : r.length
-      ? r.length === 1
-        ? T('1 bill is saved only in this browser, on this device.')
-        : T('{0} bills are saved only in this browser, on this device.', r.length)
-      : T('There are no saved bills. The app will keep your bills only in this browser, on this device.');
+    : r.some((b) => b.u === 'other')
+      ? T('This data is saved only in this browser, on this device: {0}.', nItems(r))
+      : r.length
+        ? r.length === 1
+          ? T('1 bill is saved only in this browser, on this device.')
+          : T('{0} bills are saved only in this browser, on this device.', r.length)
+        : T('There are no saved bills. The app will keep your bills only in this browser, on this device.');
   $('xJ').disabled = $('xC').disabled = !r.length;
   $('xJ').style.opacity = $('xC').style.opacity = r.length ? 1 : 0.45;
   $('cf').hidden = true;
@@ -32,11 +34,11 @@ $('dels').onclick = (e) => {
   const d = e.target.dataset.d;
   if (!d) return;
   pend = d;
-  const n = d === 'all' ? real.length : mine().filter((b) => b.u === d).length;
+  const n = nItems(d === 'all' ? real : mine().filter((b) => b.u === d));
   $('cq').textContent =
     d === 'all'
-      ? T('Delete {0} and all homes? You cannot undo this step.', nBills(n))
-      : T('Delete {0} ({1}, {2})? You cannot undo this step.', nBills(n), T(U[d].n).toLowerCase(), home().n);
+      ? T('Delete {0} and all homes? You cannot undo this step.', n)
+      : T('Delete {0} ({1}, {2})? You cannot undo this step.', n, T(U[d].n).toLowerCase(), home().n);
   $('cf').hidden = false;
   $('dels').hidden = true;
 };
@@ -109,7 +111,7 @@ $('xC').onclick = () => {
     '\ufeff' +
       [
         T(
-          'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading',
+          'Home;Utility;First day;Last day;Consumption;Unit;F1;F2;F3;Total €;License fee and other items €;Reading;Category',
         ),
         ...[...real]
           .sort((a, b) => (a.u < b.u ? -1 : a.u > b.u ? 1 : a.a < b.a ? -1 : 1))
@@ -119,12 +121,12 @@ $('xC').onclick = () => {
               T(U[b.u].n),
               b.a,
               b.b,
-              n(b.q),
-              U[b.u].un,
+              ...(b.t ? ['', ''] : [n(b.q), U[b.u].un]),
               ...(b.f || ['', '', '']).map(n),
               n(b.c),
               n(b.x),
-              b.e ? T('estimated') : T('actual'),
+              b.t ? '' : b.e ? T('estimated') : T('actual'),
+              b.t ? T(CAT[b.t]) : '',
             ].join(';'),
           ),
       ].join('\r\n'),
@@ -156,7 +158,7 @@ $('ff').onchange = async () => {
         return c;
       }),
       good = L.filter(Boolean),
-      key = (b) => [b.h, b.u, b.a, b.b, b.q, b.c].join(),
+      key = (b) => [b.h, b.u, b.t, b.a, b.b, b.q, b.c].join(),
       h = new Set((real || []).map(key));
     const add = good.filter((b) => !h.has(key(b)) && h.add(key(b)));
     if (!good.length) throw 0;
@@ -170,7 +172,11 @@ $('ff').onchange = async () => {
     dataV();
     draw();
     toast(
-      (add.length === 1 ? T('1 bill restored') : T('{0} bills restored', add.length)) +
+      (add.some((b) => b.t)
+        ? T('Items restored: {0}', nItems(add))
+        : add.length === 1
+          ? T('1 bill restored')
+          : T('{0} bills restored', add.length)) +
         (good.length - add.length ? ', ' + T('{0} already in the app', good.length - add.length) : '') +
         (L.length - good.length ? ', ' + T('{0} not valid', L.length - good.length) : '') +
         '.',

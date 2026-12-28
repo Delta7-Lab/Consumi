@@ -26,6 +26,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | bill | one bill from a supplier | invoice |
 | home | one house or apartment of the user | house, property |
 | utility | electricity, gas or water | service |
+| other cost | a cost without a consumption, for example the condominium | extra |
 | consumption | the quantity in kWh, Smc or m³ | usage |
 | cost | the amount in euros, without unrelated items | expense, spend |
 | backup | the JSON file that the user downloads | copy, export |
@@ -38,7 +39,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - The stored codes `luce`, `gas`, `acqua` and `casa`, and the key `consumi.v1.guasto`. They are in the saved data.
 - The labels in `encryption.js`. They are part of the encrypted format.
 - The file pattern `consumi-copia-*.json`. Backups from the Italian version have this name.
-- Italian names without a translation: RAI, POD, PDR, Smc.
+- Italian names without a translation: RAI, TARI, POD, PDR, Smc.
 
 ## Rules that always apply
 1. **The repository is public: all persons can read all of it.** This includes old commits, Issues and pull requests. **Keep private data and keys out.** Do not put real bills, downloaded backups, names or addresses in the repository, commits, pull requests or tests. Use only invented data.
@@ -93,6 +94,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `calculations.js` | division of the bills into months, percentages |
 | `view.js` | summary, charts, table, list |
 | `bill-form.js` | bill dialog |
+| `cost-form.js` | dialog for an other cost |
 | `backup.js` | dialog "Your data" |
 | `homes.js` | dialog "Your homes" |
 | `version.js` | version of the app, which the publication writes |
@@ -108,9 +110,10 @@ The data is in `localStorage`, with the key `consumi.v1`: `{v:2, homes, cur, bk,
 | Bill field | Meaning |
 |---|---|
 | `h` | id of the home |
-| `u` | `luce` (electricity), `gas` or `acqua` (water) |
+| `u` | `luce` (electricity), `gas`, `acqua` (water) or `other` (other costs) |
+| `t` | only for other costs: the category, a code of `CAT` in `base.js` |
 | `a`, `b` | first and last day, included (`YYYY-MM-DD`) |
-| `q` | consumption in kWh, Smc or m³ |
+| `q` | consumption in kWh, Smc or m³, always 0 for other costs |
 | `c` | total in euros |
 | `x` | RAI license fee or other unrelated items, subtracted from the cost |
 | `f` | `[F1, F2, F3]` or `null` |
@@ -151,6 +154,8 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The app divides a bill for more than one month **by the number of days**. Thus, the monthly values are estimates.
 - A month is complete if the bills include all its days, with a maximum of one missing day. **Comparisons use only complete months that are in the two years.**
 - The trend is the total of 12 months, and only if all of them are complete.
+- For other costs, use `costMonths()` and `compareCosts()`. The comparison uses a category only if its month is complete in the two years.
+- The period of an other cost can be in the future. The summary stops at the current month.
 - Show missing data as missing, never as zero.
 - Keep the Italian number format, because the bills use it: `1.234,5`. Thus, `1.234` is one thousand two hundred and thirty-four.
 

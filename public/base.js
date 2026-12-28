@@ -8,6 +8,17 @@ const $ = (i) => document.getElementById(i),
     luce: { n: 'Electricity', un: 'kWh', d: 0, h: 'kWh on the bill for this period' },
     gas: { n: 'Gas', un: 'Smc', d: 0, h: 'Smc on the bill for this period, not the m³ on the meter' },
     acqua: { n: 'Water', un: 'm³', d: 1, h: 'Cubic meters on the bill for this period' },
+    /* Costs without a consumption: q is always 0. s = short name for the tab. */
+    other: { n: 'Other costs', s: 'Other', un: '€', d: 0 },
+  },
+  /* Categories of the other costs. The codes are in the saved data. Do not change them. */
+  CAT = {
+    condominium: 'Condominium',
+    waste: 'Waste tax (TARI)',
+    internet: 'Internet and telephone',
+    heating: 'Other heating',
+    insurance: 'Home insurance',
+    boiler: 'Boiler maintenance',
   };
 const DAY = 864e5,
   num = (s) => {
