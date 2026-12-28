@@ -17,4 +17,5 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright==1.63.0
       - run: npx --yes prettier@3.10.2 --check public firebase.json
+      - run: python3 tests/test_check_pr.py
       - run: python3 tests/test_app.py

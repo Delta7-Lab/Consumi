@@ -76,9 +76,12 @@ public/                  the app
   start.js               app start
   encryption.js          encryption for the future accounts
 tests/
-  test_app.py            all the tests
+  test_app.py            all the tests of the app
+  test_check_pr.py       tests of the pull request check
   encryption-sample.json invented data for the encryption test
 .github/workflows/       automatic checks
+.github/pull_request_template.md  structure of all pull requests
+.claude/                 settings, skills and pull request check for Claude
 firebase.json            hosting configuration and security headers
 CLAUDE.md                rules for work on the project
 PLAN.md                  plan in phases
@@ -171,6 +174,7 @@ Do all the tests:
 
 ```bash
 python3 tests/test_app.py
+python3 tests/test_check_pr.py
 ```
 
 Examine the format of the files:
@@ -187,6 +191,6 @@ The tests start a local server with the same security headers as the site. They 
 3. Make a branch from the latest version of `main`.
 4. Make the change and add a test for it.
 5. Format the files and do all the tests.
-6. Open a pull request. Only the owner of the repository does the merge.
+6. Open a pull request and fill in all the sections of the template. In Claude, use the skill `create-pr`. Only the owner of the repository does the merge.
 
 All the text in this project must obey ASD-STE100 Simplified Technical English. `CLAUDE.md` gives the language rules.

@@ -10,5 +10,18 @@
       "Bash(git push --force:*)",
       "Bash(gh pr merge:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__.*__(create|update)_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/check_pr.py\""
+          }
+        ]
+      }
+    ]
   }
 }
