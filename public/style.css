@@ -674,16 +674,28 @@ dialog {
 dialog::backdrop {
   background: #000a;
 }
+/* A flex column, not a grid: in a grid, the header cannot stay at the top. */
 dialog form,
 .dd {
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 16px;
 }
+/* The title and the button "Close" stay at the top when the user scrolls the dialog. */
 .hd {
+  position: sticky;
+  top: 0;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin: -20px -18px 0;
+  padding: 12px 18px 8px;
+  background: var(--bg);
+}
+.hd button {
+  flex: none;
 }
 .hd button {
   padding: 0 0 0 12px;
@@ -902,9 +914,6 @@ legend {
 }
 #aT:focus {
   outline: none;
-}
-#dA .hd button {
-  flex: none;
 }
 #dA form {
   padding: 0;
