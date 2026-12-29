@@ -324,9 +324,12 @@ with sync_playwright() as pw:
     def saved(page=None): until(page or a, '!sending && !pending()')
     def sign_in(): a.click('#aG'); a.wait_for_selector('#dA[open], #aV:visible')
     def confirm():
-        c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN')
+        c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN'); a.click('#aPa') if a.is_visible('#aPa') else None
         for i in '12': a.fill('#aI' + i, c[int(a.inner_text('#aL' + i).split()[1]) - 1].lower())
-        a.click('#aY'); until(a, 'getAccount().link && code === null'); return '-'.join(c)
+        a.click('#aY'); until(a, "getAccount().link && (code === null || !document.querySelector('[data-step=keep]').hidden)"); a.click('#aFi') if a.is_visible('#aFi') else None; return '-'.join(c)
+    # Record the codes that the app offers to the password manager of the browser.
+    OFFERS = "window.offers = []; navigator.credentials.store = async (c) => { offers.push([c.id, c.password]) }; 0"
+    forms = '''() => [...document.querySelectorAll('#dA form')].filter((f) => f.offsetWidth).map((f) => [f.querySelector('[name=username]')?.value, ...[...f.querySelectorAll('[name=password]')].map((e) => [e.type, e.autocomplete, e.value])])[0]'''
     add_bill(a, '2025-01-01', '2025-01-31', '4321', '98,76'); a.click('#bData')
     ok('the section "Account" is hidden before the privacy page is ready', not a.is_visible('#acc') and not g.sent)
     a.goto('about:blank'); a.goto(PAGE + '#account'); a.click('#bData')
@@ -341,14 +344,19 @@ with sync_playwright() as pw:
     with a.expect_download() as d: a.click('#aF')
     d.value.save_as(OUTPUT / 'code.txt'); first_code = a.evaluate('code')
     ok('the file contains the code and its name is in .gitignore', first_code in (OUTPUT / 'code.txt').read_text() and d.value.suggested_filename.startswith('track-my-bills-code') and 'track-my-bills-code*.txt' in (ROOT / '.gitignore').read_text().split())
-    a.click('#aN'); a.fill('#aI1', 'AAAA'); a.fill('#aI2', 'AAAA'); a.click('#aY')
-    ok('the save does not start with an incorrect code', a.is_visible('#aW') and not g.commits and a.evaluate('!getAccount().link')); a.click('#aC'); a.click('#aC')
+    a.evaluate(OFFERS); v = a.evaluate(forms); ok('a password manager can save the code with the email', v == [g.email, ['password', 'new-password', first_code]], v)
+    a.click('#aN'); v = [a.evaluate('offers'), a.evaluate(forms)]; ok('the app offers the code and lets the password manager fill it in', v == [[[g.email, first_code]], [g.email, ['password', 'current-password', '']]], v)
+    a.click('#aJ2b'); v = a.is_visible('#aJ2e'); a.fill('#aJ2', a.evaluate('Encryption.newCode()')); a.click('#aJ2b'); ok('the app rejects an empty code and a different code', v and a.is_visible('#aJ2e') and not g.commits and a.evaluate('!getAccount().link'))
+    a.click('[data-show=aJ2]'); v = [a.get_attribute('#aJ2', 'type'), a.inner_text('[data-show=aJ2]')]; a.click('[data-show=aJ2]'); ok('the user can see the characters of the code', v == ['text', 'Hide'] and a.get_attribute('#aJ2', 'type') == 'password', v)
+    a.click('#aPa'); a.fill('#aI1', 'AAAA'); a.fill('#aI2', 'AAAA'); a.click('#aY')
+    ok('the save does not start with an incorrect code', a.is_visible('#aW') and not g.commits and a.evaluate('!getAccount().link')); a.click('#aC'); a.click('#aC'); a.click('#aC')
     a.click('#aM'); a.wait_for_selector('#dA[open]'); ok('the app makes a new code each time', a.evaluate('code') != first_code)
     recovery = confirm(); saved()
     kinds = lambda: sorted('/'.join(p.split('/')[::2]) + ('/gone' if 'gone' in d else '') for p, d in g.docs.items())
     ok('the app saves the user, the key, the home and the bill', kinds() == ['homes', 'homes/bills', 'users', 'users/keys'], kinds())
     v = ' '.join(g.sent); ok('the app sends no readable data', not any(x in v for x in ('4321', '98.76', '2025-01', 'luce', '"Home"', 'casa', recovery, recovery.replace('-', ''))))
     v = a.evaluate('JSON.stringify(localStorage)'); ok('the app does not keep the code', recovery not in v and recovery.replace('-', '') not in v and a.evaluate('code') is None)
+    v = a.evaluate("[...document.querySelectorAll('#dA [name=password], #aI1, #aI2')].map((e) => e.value).join('') + document.querySelector('#aK').textContent"); ok('the closed dialog does not contain the code', v == '', v)
     # Open the data of the database only with the code, as a second phone does.
     read = '''async ([code, docs]) => { const plain = (d) => ({ v: 1, iv: d.iv.stringValue, d: d.d.stringValue }), me = await Encryption.keyFromCode(code), r = [];
       for (const [p, d] of Object.entries(docs)) { const [, home, , bill] = p.split('/'); if (!p.startsWith('homes/') || d.gone) continue;
@@ -447,11 +455,13 @@ with sync_playwright() as pw:
     # a new code
     a = A; A.click('#bData') if not A.is_visible('#dD') else None; A.click('#aNw'); A.wait_for_selector('#dA[open]'); v = A.is_visible('#aOld'); B.g.online = False; edit(B, '2025-02-01', 22); until(B, '!sending')
     A.screenshot(path=OUTPUT / 'account-new-code.png'); A.click('#aC'); ok('the user can cancel the new code', v and docs['users/user1']['id'] == {'stringValue': A.evaluate('getAccount().link')})
-    A.click('#aNw'); A.wait_for_selector('#dA[open]'); code2 = confirm(); until(A, "!document.querySelector('#dA').open"); sync(A); ok('the device with the new code continues to work', clean_state(A) and code2 != code1, A.evaluate('problem'))
+    A.evaluate(OFFERS); A.click('#aNw'); A.wait_for_selector('#dA[open]'); v = A.evaluate(forms)[1][2]; A.click('#aN'); ok('the app does not offer a new code before it is active', v == '' and not A.evaluate('offers')); A.click('#aC')
+    code2 = confirm(); v = A.evaluate('offers'); ok('the app offers the new code when it is active', [x[1] for x in v] == [code2], v); until(A, "!document.querySelector('#dA').open"); sync(A); ok('the device with the new code continues to work', clean_state(A) and code2 != code1, A.evaluate('problem'))
     B.g.online = True; n = len(B.g.commits); sync(B); B.click('#bData') if not B.is_visible('#dD') else None; v = B.inner_text('#aS'); ok('the other device asks for the new code and sends nothing', v.startswith('A different device made a new recovery code') and len(B.g.commits) == n and B.is_visible('#aU'), v)
     a = B; B.click('#aU'); B.wait_for_selector('#dA[open]'); write_code(B, code1); ok('the old code is not valid', B.is_visible('#aJe')); write_code(B, code2); until(B, '!sending'); sync(A)
     ok('with the new code, the device sends its changes', clean_state(B) and state(A) == state(B) and 'Home 2025-02-01 22' in state(A)[1], (state(A), state(B)))
-    C = a = device('C'); C.click('#bData'); sign_in(); write_code(C, code2); until(C, '!sending'); ok('a phone without bills opens all the data', state(C) == state(A) and not C.is_visible('#demo'), state(C))
+    C = a = device('C'); C.click('#bData'); sign_in(); C.evaluate(OFFERS); v = C.evaluate(forms); ok('a password manager can fill in the code on a second phone', v == [C.g.email, ['password', 'current-password', '']], v)
+    write_code(C, code2); until(C, '!sending'); ok('a phone without bills opens all the data', state(C) == state(A) and not C.is_visible('#demo'), state(C)); v = C.evaluate('offers'); ok('the second phone offers only a correct code', [x[1] for x in v] == [code2], v)
     before = state(C); C.click('#aX'); C.click('#aO'); C.wait_for_timeout(200); sign_in(); write_code(C, code2); until(C, '!sending'); sync(A); ok('a sign-out and a new sign-in make no duplicates', state(C) == before == state(A), state(C))
 
     # the user lost the code
@@ -459,9 +469,14 @@ with sync_playwright() as pw:
     ok('the user must confirm the deletion of the account data', 'Confirm' in D.inner_text('#aEm') and 'users/user1' in docs); D.click('#aEm'); D.wait_for_selector('[data-step=code]:visible')
     v = [p for p, x in docs.items() if 'd' in x]; ok('the account does not contain encrypted data after the deletion', not v, v)
     sync(A); A.click('#bData') if not A.is_visible('#dD') else None; v = A.inner_text('#aS'); ok('the other devices keep their bills after the deletion', state(A) == before and v.startswith('The account has no data now'), (state(A), v))
-    code3 = confirm(); until(D, '!sending'); sync(A); a = A; A.click('#aU'); A.wait_for_selector('#dA[open]'); write_code(A, code3); until(A, '!sending'); sync(D, A)
+    a.click('#aN'); a.fill('#aJ2', a.evaluate('code').lower().replace('-', ' ')); code3 = a.evaluate('code'); a.click('#aJ2b'); until(a, 'getAccount().link && code === null'); ok('the full code starts the save', a.evaluate('!!connected()')); until(D, '!sending'); sync(A); a = A; A.click('#aU'); A.wait_for_selector('#dA[open]'); write_code(A, code3); until(A, '!sending'); sync(D, A)
     ok('a different device puts its bills into the new account', state(A)[1] == state(D)[1] == before[1] and clean_state(A), (state(A), state(D)))
     for d in (A, B, C, D): d.context.close()
+
+    # The browser tells the app late that a dialog closed. A fast reply must not remove the new code.
+    ac = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); a = ac.new_page(); g = Google(ac, a); a.goto(PAGE + '#account'); a.click('#bData'); sign_in()
+    a.evaluate("window.emptyAccount = async () => {}; window.getDocument = async () => null; openStep('lost'); document.querySelector('#aEm').textContent = T('Confirm: delete all the data of the account'); document.querySelector('#aEm').click()")
+    a.wait_for_selector('[data-step=code]:visible'); a.wait_for_timeout(200); v = a.evaluate("[!!code, document.querySelectorAll('#aK li').length, document.querySelector('#aS1').value === code]"); ok('a new code stays after the user empties the account', v == [True, 7, True], v); ac.close()
 
     # screens of the account
     for lang in ('it-IT', 'en-US'):
@@ -473,8 +488,10 @@ with sync_playwright() as pw:
                     a.set_viewport_size({'width': w, 'height': 760}); a.emulate_media(color_scheme=theme); a.screenshot(path=OUTPUT / f'account-{name}-{lang[:2]}-{w}-{theme}.png')
                 v = a.evaluate("(i) => [document.querySelector(i), ...document.querySelectorAll(i + ' button')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.innerText)", box)
                 ok(f'the account screen "{name}" fits a screen of {w} px, {lang}', not v, v)
-        screens('start', '#dD'); sign_in(); screens('code', '#dA'); a.click('#aN'); a.fill('#aI1', 'x'); a.click('#aY'); screens('confirm', '#dA'); a.click('#aC'); confirm(); saved()
-        a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); ac.close()
+        screens('start', '#dD'); sign_in(); screens('code', '#dA'); a.click('#aN'); screens('check', '#dA'); a.click('#aPa'); a.fill('#aI1', 'x'); a.click('#aY'); screens('confirm', '#dA'); a.click('#aC'); a.click('#aC'); confirm(); saved()
+        a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aNw'); a.wait_for_selector('#dA[open]'); screens('new-code', '#dA'); c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN')
+        for i in '12': a.fill('#aI' + i, c[int(a.inner_text('#aL' + i).split()[1]) - 1])
+        a.click('#aY'); a.wait_for_selector('#aFi:visible'); screens('new-code-active', '#dA'); a.click('#aFi'); saved(); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('open-empty', '#dA'); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('[data-show=aJ]'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); ac.close()
 
     # encryption
     r = p.evaluate('''async () => {

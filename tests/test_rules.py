@@ -65,7 +65,7 @@ with sync_playwright() as pw:
     p.evaluate('''() => { homes = Array.from({ length: 25 }, (_, i) => ({ id: 'h' + i, n: 'Home ' + i })); S.h = 'h0';
       real = demo.flatMap((b) => ['h0', 'h1'].map((h) => ({ ...b, id: nid(), h }))); store() }''')
     p.click('#bData'); p.click('#aG'); p.wait_for_selector('#dA[open]')
-    code = p.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); p.click('#aN')
+    code = p.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); p.click('#aN'); p.click('#aPa')
     for i in '12': p.fill('#aI' + i, code[int(p.inner_text('#aL' + i).split()[1]) - 1])
     p.click('#aY')
     def saved():
@@ -90,7 +90,7 @@ with sync_playwright() as pw:
     q.evaluate("real[0].q = 5; real.pop(); store()"); q.wait_for_function('!sending'); p.evaluate('received = 0; saveAccount()'); v = saved(); ok('the rules let a device get only the new changes', v and count(p) == count(q) and p.evaluate('real.some((b) => b.q === 5)'), (count(p), count(q)))
     p.click('#aNw'); p.wait_for_selector('#dA[open]'); code = p.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); p.click('#aN')
     for i in '12': p.fill('#aI' + i, code[int(p.inner_text('#aL' + i).split()[1]) - 1])
-    p.click('#aY'); p.wait_for_selector('#dA', state='hidden'); p.evaluate('received = 0; saveAccount()'); v = saved(); ok('the rules accept a new code', v, p.evaluate('problem'))
+    p.click('#aY'); p.click('#aFi'); p.wait_for_selector('#dA', state='hidden'); p.evaluate('received = 0; saveAccount()'); v = saved(); ok('the rules accept a new code', v, p.evaluate('problem'))
     q.evaluate('received = 0; saveAccount()'); q.wait_for_function("problem === 'code'"); q.wait_for_selector('#aU:visible'); v = open_with(code); ok('the second device continues with the new code', v and count(p) == count(q), q.evaluate('problem'))
     v = q.evaluate('emptyAccount().then(() => true, (e) => e.status + e.text)'); ok('the rules let the user empty the account', v is True and read('owner', 'users/user1') == 404 and read('user1', 'users/user1') == 404, v)
     b.close()

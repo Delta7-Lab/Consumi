@@ -156,6 +156,8 @@ Decision: with the accounts, the database receives **only bills that the device 
 - If two devices change the same bill, the last save is the valid one. An item that this device did not send yet is never replaced.
 - **In `merge()`, save the data first, then `sent`.** In the opposite sequence, a failure looks like a deletion.
 - `users/{uid}` contains the connection id. A new code changes it. Then the other devices send nothing until the user writes the new code.
+- The forms in the dialog for the code are for password managers: `username` is the email and `password` is the code. Keep the hidden fields.
+- **Do not offer a new code to a password manager before `renewCode()` is complete.** If not, it replaces the code that is still valid.
 - If a home is not in the database and has no `gone` mark, the device sends its copy again. It does not delete its bills.
 - A deleted bill or home stays as `{gone, t}` without data, so that a second phone can delete it too.
 

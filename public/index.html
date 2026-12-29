@@ -311,27 +311,73 @@
           <h2 id="aT" tabindex="-1" autofocus></h2>
           <button id="aC"></button>
         </div>
-        <div data-step="code">
+        <form data-step="code" novalidate>
+          <input class="vh" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+          <input
+            class="vh"
+            id="aS1"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            tabindex="-1"
+            aria-hidden="true"
+          />
           <p>
             This code opens your bills on a different phone. Your phone makes the code. We do not know it, and
             we cannot get it back.
           </p>
           <ol id="aK" class="num"></ol>
           <div class="bt">
-            <button class="sec" id="aCp">Copy</button><button class="sec" id="aF">Download as a file</button>
+            <button type="button" class="sec" id="aCp">Copy</button
+            ><button type="button" class="sec" id="aF">Download as a file</button>
           </div>
           <p id="aH" role="status"></p>
+          <p data-new="no">
+            Tap "Continue". If the browser asks you to save a password, accept. The password is this code.
+          </p>
+          <p data-new="no" class="mut">
+            If the browser does not ask, keep the code in a password manager or on paper, not only on this
+            phone.
+          </p>
+          <p data-new="yes">
+            Copy the code or write it on paper. After the confirmation, you can also save it in the password
+            manager.
+          </p>
           <p class="mut">
-            Keep the code in a place that you can find without this phone: a password manager, or paper at
-            home.
+            With the standard settings, Google has the key of its password manager. For more privacy, use a
+            different manager or paper.
           </p>
           <p><b>If you lose the code and all your devices, you cannot open the bills in the account.</b></p>
-          <p id="aOld" class="mut" hidden>
+          <p id="aOld" class="mut" data-new="yes">
             After you confirm the new code, the old code is not valid. Your other devices will ask for the new
             code.
           </p>
-          <button class="pri" id="aN">The code is in a safe place</button>
-        </div>
+          <button class="pri" id="aN">Continue</button>
+        </form>
+        <form data-step="check" novalidate>
+          <input class="vh" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+          <p>
+            Tap the field and select the saved password. You can also paste or write the code. Thus, we are
+            sure that you have it.
+          </p>
+          <label for="aJ2">Recovery code</label>
+          <div class="pw">
+            <input
+              id="aJ2"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="60"
+            /><button type="button" class="sec" data-show="aJ2">Show</button>
+          </div>
+          <p class="note">Hyphens and spaces are not important.</p>
+          <p id="aJ2e" class="err" role="alert" hidden></p>
+          <button class="pri" id="aJ2b">Start the save</button>
+          <p class="mut">The phone encrypts the data. Then it saves the data in your account.</p>
+          <button type="button" class="sec" id="aPa">The code is on paper</button>
+        </form>
         <form data-step="confirm" novalidate>
           <p>Write two groups of the code that you saved. Thus, we are sure that you have it.</p>
           <div class="g2">
@@ -356,21 +402,45 @@
           </div>
           <p id="aW" class="err" role="alert" hidden></p>
           <button class="pri" id="aY">Start the save</button>
-          <p id="aFirst" class="mut">The phone encrypts the data. Then it saves the data in your account.</p>
+          <p class="mut" data-new="no">
+            The phone encrypts the data. Then it saves the data in your account.
+          </p>
+        </form>
+        <form data-step="keep" novalidate>
+          <input class="vh" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+          <input
+            class="vh"
+            id="aS2"
+            name="password"
+            type="password"
+            autocomplete="new-password"
+            tabindex="-1"
+            aria-hidden="true"
+          />
+          <p>The old code is not valid now. Your other devices will ask for the new code.</p>
+          <p>
+            Tap "Finish". If the browser asks you to update the saved password, accept. If it does not ask,
+            change the password in your password manager.
+          </p>
+          <button class="pri" id="aFi">Finish</button>
         </form>
         <form data-step="open" novalidate>
-          <p>Your account already contains encrypted bills. Write the recovery code to open them here.</p>
-          <label
-            >Recovery code<textarea
+          <input class="vh" name="username" autocomplete="username" tabindex="-1" aria-hidden="true" />
+          <p>Your account already contains encrypted bills. To open them here, you need the recovery code.</p>
+          <p>Tap the field and select the saved password. You can also paste or write the code.</p>
+          <label for="aJ">Recovery code</label>
+          <div class="pw">
+            <input
               id="aJ"
-              rows="2"
-              autocomplete="off"
+              name="password"
+              type="password"
+              autocomplete="current-password"
               autocapitalize="characters"
               spellcheck="false"
               maxlength="60"
-            ></textarea
-            ><small>Hyphens and spaces are not important.</small></label
-          >
+            /><button type="button" class="sec" data-show="aJ">Show</button>
+          </div>
+          <p class="note">Hyphens and spaces are not important.</p>
           <p id="aJe" class="err" role="alert" hidden></p>
           <button class="pri" id="aJb">Open the bills</button>
           <p id="aJn" class="mut"></p>

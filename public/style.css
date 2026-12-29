@@ -951,21 +951,28 @@ legend {
   letter-spacing: 0;
   color: var(--mut);
 }
-#dA textarea {
-  width: 100%;
-  height: 84px;
-  padding: 12px 14px;
-  border: 1.5px solid var(--mut);
-  border-radius: 12px;
-  background: var(--bg);
-  color: inherit;
-  font: inherit;
-  font-size: 17px;
-  resize: none;
+.pw {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin-top: -11px;
 }
-#dA textarea,
-#dA input:not([type]) {
+.pw + .note {
+  margin-top: -8px;
+}
+#dA input:not([type]),
+#dA .pw input[type='text'] {
   text-transform: uppercase;
+}
+/* Only for password managers. The element must stay in the page, or they do not use it. */
+#dA .vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 .err {
   color: var(--err);
