@@ -488,6 +488,11 @@ with sync_playwright() as pw:
     ok('a different device puts its bills into the new account', state(A)[1] == state(D)[1] == before[1] and clean_state(A), (state(A), state(D)))
     for d in (A, B, C, D): d.context.close()
 
+    # The browser tells the app late that a dialog closed. A fast reply must not remove the new code.
+    ac = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); a = ac.new_page(); g = Google(ac, a); a.goto(PAGE + '#account'); a.click('#bData'); sign_in()
+    a.evaluate("window.emptyAccount = async () => {}; window.getDocument = async () => null; openStep('lost'); document.querySelector('#aEm').textContent = T('Confirm: delete all the data of the account'); document.querySelector('#aEm').click()")
+    a.wait_for_selector('[data-step=code]:visible'); a.wait_for_timeout(200); v = a.evaluate("[!!code, document.querySelectorAll('#aK li').length, document.querySelector('#aS1').value === code]"); ok('a new code stays after the user empties the account', v == [True, 7, True], v); ac.close()
+
     # screens of the account
     for lang in ('it-IT', 'en-US'):
         ac = b.new_context(viewport={'width': 375, 'height': 760}, locale=lang); a = ac.new_page(); g = Google(ac, a); a.on('pageerror', lambda e: errors.append(str(e)))
