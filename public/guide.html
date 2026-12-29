@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Track my Bills: guide</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-u="luce" class="guide">
+    <header id="top">
+      <div class="w">
+        <a id="gB" href="./"
+          ><svg viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" /></svg
+          ><span>Back to the app</span></a
+        >
+        <h1>Guide</h1>
+        <p>How to keep your bills safe, and how to find them again.</p>
+      </div>
+    </header>
+    <main class="w">
+      <div class="bt" id="lang" role="group" aria-label="Language">
+        <button class="sec" data-l="en" lang="en">English</button
+        ><button class="sec" data-l="it" lang="it">Italiano</button>
+      </div>
+      <nav aria-label="Subjects">
+        <ul>
+          <li><a href="#where">Where the bills are</a></li>
+          <li data-account><a href="#account">What the account does</a></li>
+          <li data-account><a href="#code">What the recovery code is</a></li>
+          <li data-account><a href="#keep">Where to keep the code</a></li>
+          <li data-account><a href="#lost">If you lose the code</a></li>
+          <li data-account><a href="#device">How to connect a second device</a></li>
+          <li><a href="#screen">The Home screen and the browser</a></li>
+          <li><a href="#who">Who can read your data</a></li>
+          <li><a href="#backup">How to make a backup</a></li>
+        </ul>
+      </nav>
+      <section id="where">
+        <h2>Where the bills are</h2>
+        <p>
+          The app saves the bills in this browser, on this device. If you lose the device or delete the
+          browser data, you lose them.
+        </p>
+      </section>
+      <section id="account" data-account>
+        <h2>What the account does</h2>
+        <p>The account is optional. The app also works without it.</p>
+        <p>
+          With an account, the app also saves an encrypted version of the bills on the internet. Thus, you can
+          open them on a different device.
+        </p>
+        <p>To open them there, you need two items: the access with Google and the recovery code.</p>
+      </section>
+      <section id="code" data-account>
+        <h2>What the recovery code is</h2>
+        <p>The recovery code is the key of your bills. It has 28 characters, in 7 groups of 4.</p>
+        <p>Your device makes the code. We do not know it, and we cannot get it back.</p>
+        <p>It is not the password of your Google account.</p>
+      </section>
+      <section id="keep" data-account>
+        <h2>Where to keep the code</h2>
+        <ul>
+          <li>In a password manager. It saves the code and fills it in on your other devices.</li>
+          <li>On paper, at home.</li>
+          <li>Not only on the phone. If you lose the phone, you also lose the code.</li>
+        </ul>
+        <p>
+          With the standard settings, Google has the key of its password manager. For more privacy, use a
+          different manager or paper.
+        </p>
+      </section>
+      <section id="lost" data-account>
+        <h2>If you lose the code</h2>
+        <ul>
+          <li>
+            If a different device is connected, open "Your data" on it and tap "New recovery code". The old
+            code is not valid then.
+          </li>
+          <li>If you have a backup, you can start again with an empty account. Then restore the backup.</li>
+          <li>
+            If you have neither of them, nobody can open the bills in the account. We cannot do it either.
+          </li>
+        </ul>
+        <p>The bills that are on your devices stay there.</p>
+      </section>
+      <section id="device" data-account>
+        <h2>How to connect a second device</h2>
+        <ol>
+          <li>On the second device, open track-my-energy-bills.web.app.</li>
+          <li>Tap "Your data", then "Sign in with Google".</li>
+          <li>Select the same Google account.</li>
+          <li>
+            Tap the field for the code and select the saved password. You can also paste or write the code.
+          </li>
+          <li>Tap "Open the bills".</li>
+        </ol>
+        <p>If this device already has bills, the app adds them to the account, without duplicates.</p>
+      </section>
+      <section id="screen">
+        <h2>The Home screen and the browser</h2>
+        <p>
+          On an iPhone, the app on the Home screen and the browser can have different data. They do not share
+          the saved bills.
+        </p>
+        <p>Always open the app in the same way.</p>
+        <p>To move the bills, download a backup in one of them. Then restore it in the other one.</p>
+        <p data-account>If you connect the two of them to the same account, they show the same bills.</p>
+      </section>
+      <section id="who">
+        <h2>Who can read your data</h2>
+        <ul>
+          <li>A person who can unlock your device can read the bills on it.</li>
+          <li>The backup is not encrypted. A person who has the file can read it.</li>
+        </ul>
+        <ul data-account>
+          <li>
+            The bills in the account are encrypted. We cannot read the consumption, the amounts or the names
+            of the homes.
+          </li>
+          <li>We can see your email, the number of saved items and the date of each save.</li>
+        </ul>
+      </section>
+      <section id="backup">
+        <h2>How to make a backup</h2>
+        <ol>
+          <li>Tap "Your data".</li>
+          <li>Tap "Download backup".</li>
+          <li>Keep the file in a safe place, not only on this device.</li>
+        </ol>
+        <p>Make a new backup after you add bills.</p>
+        <p>To open a backup, tap "Restore backup" and select the file.</p>
+      </section>
+    </main>
+    <script src="language.js"></script>
+    <script src="guide.js"></script>
+  </body>
+</html>

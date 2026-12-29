@@ -92,6 +92,10 @@ function openStep(step) {
   // A password manager keeps the code with the email of the account.
   for (const e of $('dA').querySelectorAll('[name=username]')) e.value = getAccount()?.email ?? '';
   hideCode();
+  // A new tab, because the code stays only in this page.
+  const subject = { code: 'code', check: 'keep', confirm: 'keep', open: 'device', lost: 'lost' }[step];
+  $('aGu').hidden = !subject;
+  $('aGu').href = 'guide.html?tab#' + subject;
   $('aT').textContent = TITLES[step]();
   const back = { check: 'code', confirm: renew ? 'code' : 'check', lost: 'open' }[step];
   $('aC').textContent = back ? T('Back') : step === 'keep' ? T('Close') : T('Cancel');

@@ -55,6 +55,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Home screen | The app has an icon and opens without the browser bars. |
 | Update | The app shows a message when a new version is available. The button "Update" loads it. |
 | Account | Optional and not visible yet. Encrypted save, and the same data on two or more devices with a recovery code. A password manager can save the code and fill it in. |
+| Guide | A page about the saved data, the recovery code, a second device and the backup |
 | Deletion | Delete one utility, one home or all the data |
 
 ## Tech stack
@@ -94,6 +95,8 @@ public/                  the app
   encryption.js          encryption for the accounts
   account.js             access with Google and save of the encrypted data
   account-view.js        section "Account" and its dialog
+  guide.html             page "Guide"
+  guide.js               language and links of the guide
 tests/
   test_app.py            all the tests of the app
   test_check_pr.py       tests of the pull request check
