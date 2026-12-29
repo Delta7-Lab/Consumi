@@ -384,6 +384,82 @@ const LANG_KEY = 'consumi.lang',
     'New recovery code': 'Nuovo codice di recupero',
     'After you confirm the new code, the old code is not valid. Your other devices will ask for the new code.':
       'Dopo la conferma il vecchio codice non vale più. Gli altri tuoi dispositivi ti chiederanno quello nuovo.',
+
+    // guide
+    'Where the bills are': 'Dove sono le bollette',
+    'The app saves the bills in this browser, on this device. If you lose the device or delete the browser data, you lose them.':
+      'L’app salva le bollette in questo browser, su questo dispositivo. Se perdi il dispositivo o cancelli i dati del browser, le perdi.',
+    'What the account does': 'A cosa serve l’account',
+    'The account is optional. The app also works without it.':
+      'L’account è facoltativo: l’app funziona anche senza.',
+    'With an account, the app also saves an encrypted version of the bills on the internet. Thus, you can open them on a different device.':
+      'Con l’account l’app salva le bollette anche su internet, cifrate. Così puoi aprirle su un altro dispositivo.',
+    'To open them there, you need two items: the access with Google and the recovery code.':
+      'Per aprirle lì servono due cose: l’accesso con Google e il codice di recupero.',
+    'What the recovery code is': 'Che cos’è il codice di recupero',
+    'The recovery code is the key of your bills. It has 28 characters, in 7 groups of 4.':
+      'È la chiave delle tue bollette: 28 caratteri, in 7 gruppi da 4.',
+    'Your device makes the code. We do not know it, and we cannot get it back.':
+      'Lo crea il tuo dispositivo. Noi non lo conosciamo e non possiamo recuperarlo.',
+    'It is not the password of your Google account.': 'Non è la password del tuo account Google.',
+    'Where to keep the code': 'Dove conservare il codice',
+    'In a password manager. It saves the code and fills it in on your other devices.':
+      'In un gestore di password: lo salva e lo inserisce da solo sui tuoi altri dispositivi.',
+    'On paper, at home.': 'Su un foglio, in casa.',
+    'Not only on the phone. If you lose the phone, you also lose the code.':
+      'Non solo sul telefono: se lo perdi, perdi anche il codice.',
+    'If you lose the code': 'Se perdi il codice',
+    'If a different device is connected, open "Your data" on it and tap "New recovery code". The old code is not valid then.':
+      'Se hai un altro dispositivo collegato, lì apri "I tuoi dati" e tocca "Nuovo codice di recupero". Il vecchio codice non vale più.',
+    'If you have a backup, you can start again with an empty account. Then restore the backup.':
+      'Se hai una copia di sicurezza, puoi ricominciare con un account vuoto e poi ripristinarla.',
+    'If you have neither of them, nobody can open the bills in the account. We cannot do it either.':
+      'Se non hai né l’uno né l’altra, le bollette nell’account non si aprono più. Nemmeno noi possiamo farlo.',
+    'The bills that are on your devices stay there.':
+      'Le bollette già presenti sui tuoi dispositivi restano lì.',
+    'How to connect a second device': 'Come collegare un secondo dispositivo',
+    'On the second device, open track-my-energy-bills.web.app.':
+      'Sul secondo dispositivo apri track-my-energy-bills.web.app.',
+    'Tap "Your data", then "Sign in with Google".': 'Tocca "I tuoi dati", poi "Accedi con Google".',
+    'Select the same Google account.': 'Scegli lo stesso account Google.',
+    'Tap the field for the code and select the saved password. You can also paste or write the code.':
+      'Tocca il campo del codice e scegli la password salvata. Puoi anche incollare o scrivere il codice.',
+    'Tap "Open the bills".': 'Tocca "Apri le bollette".',
+    'If this device already has bills, the app adds them to the account, without duplicates.':
+      'Se su quel dispositivo ci sono già delle bollette, l’app le aggiunge all’account, senza doppioni.',
+    'The Home screen and the browser': 'Schermata Home e browser',
+    'On an iPhone, the app on the Home screen and the browser can have different data. They do not share the saved bills.':
+      'Su iPhone l’app nella schermata Home e il browser possono mostrare dati diversi, perché ognuno conserva le proprie bollette.',
+    'Always open the app in the same way.': 'Apri l’app sempre nello stesso modo.',
+    'To move the bills, download a backup in one of them. Then restore it in the other one.':
+      'Per spostare le bollette, scarica la copia di sicurezza da una parte e ripristinala dall’altra.',
+    'If you connect the two of them to the same account, they show the same bills.':
+      'Se li colleghi tutti e due allo stesso account, mostrano le stesse bollette.',
+    'Who can read your data': 'Chi può leggere i tuoi dati',
+    'A person who can unlock your device can read the bills on it.':
+      'Chi può sbloccare il tuo dispositivo può leggere le bollette che ci sono sopra.',
+    'The backup is not encrypted. A person who has the file can read it.':
+      'La copia di sicurezza non è cifrata: chi ha il file può leggerla.',
+    'The bills in the account are encrypted. We cannot read the consumption, the amounts or the names of the homes.':
+      'Le bollette nell’account sono cifrate: noi non possiamo leggere consumi, importi o nomi delle case.',
+    'We can see your email, the number of saved items and the date of each save.':
+      'Possiamo vedere la tua email, quante voci hai salvato e la data di ogni salvataggio.',
+    'How to make a backup': 'Come fare una copia di sicurezza',
+    'Tap "Your data".': 'Tocca "I tuoi dati".',
+    'Tap "Download backup".': 'Tocca "Scarica copia".',
+    'Keep the file in a safe place, not only on this device.':
+      'Conserva il file in un posto sicuro, non solo su questo dispositivo.',
+    'Make a new backup after you add bills.': 'Fai una copia nuova dopo aver aggiunto delle bollette.',
+    'To open a backup, tap "Restore backup" and select the file.':
+      'Per riaprirla, tocca "Ripristina copia" e scegli il file.',
+    'Track my Bills: guide': 'Track my Bills: guida',
+    'Back to the app': 'Torna all’app',
+    Guide: 'Guida',
+    'How to keep your bills safe, and how to find them again.':
+      'Come non perdere le tue bollette e come ritrovarle.',
+    Subjects: 'Argomenti',
+    'Guide: how to keep your bills safe': 'Guida: come non perdere le bollette',
+    'Open the guide': 'Apri la guida',
   };
 
 let LANG, M;

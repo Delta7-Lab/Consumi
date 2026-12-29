@@ -103,6 +103,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `start.js` | app start, always last |
 | `encryption.js` | encryption for the accounts |
 | `account.js` | access with Google, personal key, save of the encrypted data |
+| `guide.html`, `guide.js` | page "Guide", with the translations in `language.js` |
 | `account-view.js` | section "Account", dialog for the recovery code and the sign-out |
 
 The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.

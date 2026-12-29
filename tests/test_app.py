@@ -228,6 +228,18 @@ with sync_playwright() as pw:
 
     # languages
     keys = p.evaluate('[Object.keys(IT), FIXED.map((f) => f[0]).concat(Object.values(U).flatMap((u) => [u.n, u.s, u.h].filter(Boolean)), Object.values(CAT))]')
+    gc = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT'); q = gc.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.on('request', lambda r: external.append(r.url) if not r.url.startswith(PAGE) else None)
+    q.goto(PAGE); q.click('#bData'); q.click('#dD .lk'); q.wait_for_selector('#gB'); keys[1] += q.evaluate('FIXED.map((f) => f[0])')
+    ok('"Your data" opens the guide in the language of the app', q.title() == 'Track my Bills: guida' and q.inner_text('h1') == 'Guida', q.title())
+    v = q.inner_text('body'); ok('without the section "Account", the guide does not show the account', 'account' not in v.lower() and 'Schermata Home' in v, v)
+    q.click('[data-l=en]'); v = [q.title(), q.inner_text('h1')]; q.click('#gB'); q.wait_for_selector('#bData'); ok('the guide changes the language of the app', v == ['Track my Bills: guide', 'Guide'] and q.inner_text('#bData') == 'Your data', v)
+    q.evaluate("localStorage.setItem('consumi.preview', '1')")
+    for lang in ('it', 'en'):
+        q.goto(PAGE + 'guide.html'); q.click(f'[data-l={lang}]'); v = q.evaluate("[...document.querySelectorAll('nav a')].filter((a) => !a.offsetWidth || !document.getElementById(a.hash.slice(1))?.offsetWidth).map((a) => a.hash)"); ok(f'each link of the guide shows its subject, {lang}', not v and q.locator('nav a').count() == 9, v)
+        for w in (320, 375):
+            q.set_viewport_size({'width': w, 'height': 760}); v = q.evaluate("[document.documentElement.scrollWidth, ...[...document.querySelectorAll('nav a, #gB, #lang button')].map((e) => e.offsetHeight >= 44)]"); ok(f'the guide fits a screen of {w} px, {lang}', v[0] <= w and all(v[1:]), v)
+            for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'guide-{lang}-{w}-{theme}.png', full_page=True)
+    gc.close()
     source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills') T('1 cost') T('{0} costs') T('{0} and {1}')"
     used = set(re.findall(r"\bT\(\s*'((?:[^'\\\\]|\\\\.)*)'", source)) | set(keys[1])
     ok('each text has a translation', not used - {'F1', 'F2', 'F3'} - set(keys[0]), used - set(keys[0]))
@@ -348,6 +360,9 @@ with sync_playwright() as pw:
     a.click('#aN'); v = [a.evaluate('offers'), a.evaluate(forms)]; ok('the app offers the code and lets the password manager fill it in', v == [[[g.email, first_code]], [g.email, ['password', 'current-password', '']]], v)
     a.click('#aJ2b'); v = a.is_visible('#aJ2e'); a.fill('#aJ2', a.evaluate('Encryption.newCode()')); a.click('#aJ2b'); ok('the app rejects an empty code and a different code', v and a.is_visible('#aJ2e') and not g.commits and a.evaluate('!getAccount().link'))
     a.click('[data-show=aJ2]'); v = [a.get_attribute('#aJ2', 'type'), a.inner_text('[data-show=aJ2]')]; a.click('[data-show=aJ2]'); ok('the user can see the characters of the code', v == ['text', 'Hide'] and a.get_attribute('#aJ2', 'type') == 'password', v)
+    with ac.expect_page() as x: a.click('#aGu')
+    x = x.value; x.wait_for_load_state(); v = [x.url, x.evaluate("Math.round(document.querySelector('#keep').getBoundingClientRect().top)")]; ok('the dialog opens the guide at the correct subject and keeps the code', v[0].endswith('?tab#keep') and 0 <= v[1] < 400 and a.evaluate('!!code') and a.is_visible('#aJ2'), v)
+    x.on('pageerror', lambda e: errors.append(str(e))); n = len(ac.pages); x.click('#gB'); a.wait_for_timeout(500); ok('the guide closes its tab', len(ac.pages) == n - 1, len(ac.pages))
     a.click('#aPa'); a.fill('#aI1', 'AAAA'); a.fill('#aI2', 'AAAA'); a.click('#aY')
     ok('the save does not start with an incorrect code', a.is_visible('#aW') and not g.commits and a.evaluate('!getAccount().link')); a.click('#aC'); a.click('#aC'); a.click('#aC')
     a.click('#aM'); a.wait_for_selector('#dA[open]'); ok('the app makes a new code each time', a.evaluate('code') != first_code)
