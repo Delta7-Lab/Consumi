@@ -52,7 +52,7 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
   - Let the password manager of the phone or browser save the code and fill it in. The user can still write or paste it.
   - Do not weaken the encryption. The app must not keep the code or send it to the database.
   - The app offers a new code to the password manager only after the new code is active.
-  - [ ] Test this on a real iPhone with Chrome.
+  - [x] The owner did the test on the public site, and it works (December 29, 2026)
 - [x] Guide on the site, in English and Italian, with simple words. "Your data" and the dialog for the code contain a link to it. Subjects:
   - what an account does, and what occurs without an account
   - what the recovery code is, where to keep it, and what to do if it is lost
@@ -62,6 +62,7 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
   - The guide shows the text about the account only if the app shows the section "Account". When the section becomes visible, remove this condition in `guide.js`.
 - [ ] A document of a deleted home or bill (`gone`) contains no data, but it stays. The deletion of the account must also delete it. This needs a change of the rules.
 - [ ] Deletion of the account, privacy page. Then show the section "Account" to all users.
+  - The guide must also contain the deletion of the account and a link to the privacy page.
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
