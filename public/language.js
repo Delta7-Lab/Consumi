@@ -460,6 +460,142 @@ const LANG_KEY = 'consumi.lang',
     Subjects: 'Argomenti',
     'Guide: how to keep your bills safe': 'Guida: come non perdere le bollette',
     'Open the guide': 'Apri la guida',
+
+    // deletion of the account
+    'Delete the account': 'Elimina l’account',
+    'Delete the account?': 'Eliminare l’account?',
+    'The account is deleted': 'Account eliminato',
+    'This account is deleted. The bills on this device stay. Sign out to continue.':
+      'Questo account è stato eliminato. Le bollette su questo dispositivo restano. Esci per continuare.',
+    'The app deletes the encrypted bills, the homes, the keys and your email from the account. You cannot undo this step.':
+      'Verranno cancellate le bollette cifrate, le case, le chiavi e la tua email. Non si può annullare.',
+    'The bills on this device stay. You can also delete them in the next step.':
+      'Le bollette su questo dispositivo restano. Nel passaggio successivo puoi scegliere di cancellare anche quelle.',
+    'Your other devices also keep their bills. But they do not get the changes of this device then.':
+      'Anche gli altri tuoi dispositivi tengono le loro bollette, ma non riceveranno più le modifiche fatte qui.',
+    'First, sign in with Google again. Thus, we are sure that it is you.':
+      'Prima accedi di nuovo con Google: così siamo sicuri che sei tu.',
+    'Continue with Google': 'Continua con Google',
+    'If you select this item and have no backup, you lose the bills.':
+      'Se la selezioni e non hai una copia di sicurezza, perdi le bollette.',
+    'Yes, delete the account': 'Sì, elimina l’account',
+    'Keep the account': 'Tieni l’account',
+    'The app deletes the account now.': 'Eliminazione in corso.',
+    'The access is too old. Sign in again to delete the account.':
+      'È passato troppo tempo dall’accesso. Accedi di nuovo per eliminare l’account.',
+    'The deletion is not complete. Make sure that you are online, then try again.':
+      'L’eliminazione non è completa. Controlla la connessione e riprova.',
+    'The account and its data are not in our database now.':
+      'L’account e i suoi dati non sono più nel nostro database.',
+    'The bills on this device stay. From now, the app saves them only here.':
+      'Le bollette su questo dispositivo restano. Da ora l’app le salva solo qui.',
+    'If you saved the recovery code, you can delete it. It does not open any data now.':
+      'Se avevi conservato il codice di recupero, puoi buttarlo: non apre più nulla.',
+    'Privacy: which data the app uses': 'Privacy: quali dati usa l’app',
+    'How to delete the account': 'Come eliminare l’account',
+    'Tap "Your data", then "Delete the account".': 'Tocca "I tuoi dati", poi "Elimina l’account".',
+    'Sign in with Google again.': 'Accedi di nuovo con Google.',
+    'Tap "Yes, delete the account".': 'Tocca "Sì, elimina l’account".',
+    'The app deletes your email and all the data of the account, also the marks of the bills and homes that you deleted before.':
+      'L’app cancella la tua email e tutti i dati dell’account, compresi i segni delle bollette e delle case che avevi già cancellato.',
+    'The bills on your devices stay, unless you select their deletion.':
+      'Le bollette sui tuoi dispositivi restano, a meno che tu non scelga di cancellarle.',
+    'You can delete the account also if you lost the recovery code.':
+      'Puoi eliminare l’account anche se hai perso il codice di recupero.',
+    'Read the privacy page': 'Leggi la pagina privacy',
+
+    'Your Google account does not change.': 'Il tuo account Google non cambia.',
+
+    // privacy page
+    'Track my Bills: privacy': 'Track my Bills: privacy',
+    Privacy: 'Privacy',
+    'Which data the app uses, where the data is, and how to delete it.':
+      'Quali dati usa l’app, dove si trovano e come cancellarli.',
+    'In short': 'In breve',
+    'Without an account, your bills stay on your device. We do not receive them.':
+      'Senza account le bollette restano sul tuo dispositivo: noi non le riceviamo.',
+    'With an account, we keep your email and an encrypted version of the bills. We cannot read them.':
+      'Con l’account conserviamo la tua email e le bollette cifrate, che non possiamo leggere.',
+    'There are no advertisements and no statistics about you. We do not sell data.':
+      'Niente pubblicità e niente statistiche su di te. Non vendiamo dati.',
+    'You can delete the account and all its data from the app at any time.':
+      'Puoi eliminare l’account e tutti i suoi dati dall’app, in qualsiasi momento.',
+    'Who is responsible for the data': 'Chi è responsabile dei dati',
+    'The data controller is Alessandro - Delta7 LAB. For all questions about your data, write to this address:':
+      'Il titolare del trattamento è Alessandro - Delta7 LAB. Per qualsiasi domanda sui tuoi dati scrivi a:',
+    'delta7lab@gmail.com': 'delta7lab@gmail.com',
+    'If you write to us, we use your message and your address only to reply.':
+      'Se ci scrivi, usiamo il messaggio e il tuo indirizzo solo per risponderti.',
+    'Data on your device': 'Dati sul tuo dispositivo',
+    'The app saves the bills, the names of the homes and the language in this browser. The app needs this data to operate.':
+      'L’app salva in questo browser le bollette, i nomi delle case e la lingua. Sono dati necessari per funzionare.',
+    'The app uses no cookies. It does not ask for your address, POD, PDR or customer code.':
+      'L’app non usa cookie. Non ti chiede indirizzo, POD, PDR o codice cliente.',
+    'Data in the account': 'Dati nell’account',
+    'The account is optional. If you make one, our database on Google Firebase contains:':
+      'L’account è facoltativo. Se lo crei, il nostro database su Google Firebase contiene:',
+    'your email, the identifier of your Google account and the dates of the access':
+      'la tua email, l’identificativo del tuo account Google e le date di accesso',
+    'the bills, the other costs, the names of the homes and their keys, which your device encrypts first':
+      'le bollette, le altre spese, i nomi delle case e le loro chiavi, che il tuo dispositivo cifra prima dell’invio',
+    'the number of saved items, their random identifiers and the date of each save':
+      'il numero di voci salvate, i loro identificativi casuali e la data di ogni salvataggio',
+    'We can see the first and the last item of this list. We cannot read the encrypted data, because only you have the recovery code.':
+      'Noi possiamo vedere il primo e l’ultimo punto di questo elenco. I dati cifrati non possiamo leggerli, perché il codice di recupero lo hai solo tu.',
+    'We do not receive the password of your Google account or the recovery code.':
+      'Non riceviamo né la password del tuo account Google né il codice di recupero.',
+    'Why we use the data': 'Perché usiamo i dati',
+    'We use the data of the account to save your bills and to show them on your devices. You ask for this service when you make the account (GDPR, article 6.1.b).':
+      'Usiamo i dati dell’account per salvare le tue bollette e mostrarle sui tuoi dispositivi. È il servizio che ci chiedi creando l’account (GDPR, articolo 6.1.b).',
+    'Google uses the IP address and the type of browser for security and to prevent abuse. This is a legitimate interest (GDPR, article 6.1.f).':
+      'Google usa l’indirizzo IP e il tipo di browser per la sicurezza e per prevenire gli abusi. È un legittimo interesse (GDPR, articolo 6.1.f).',
+    'Without the email, we cannot give you an account. The app also works without an account.':
+      'Senza l’email non possiamo darti un account. L’app funziona anche senza.',
+    'We make no automatic decisions about you and no profiles.':
+      'Non prendiamo decisioni automatiche su di te e non facciamo profilazione.',
+    'The services of Google': 'I servizi di Google',
+    'The site, the access and the database use Google Firebase. Google processes this data for us, as a data processor. We do not give the data to other companies.':
+      'Il sito, l’accesso e il database usano Google Firebase. Google tratta questi dati per nostro conto, come responsabile del trattamento. Non diamo i dati ad altre aziende.',
+    'When you open the site, Google receives your IP address, also if you have no account.':
+      'Quando apri il sito, Google riceve il tuo indirizzo IP, anche se non hai un account.',
+    'Google can process data out of the European Union, also in the United States. For this, it uses the EU-U.S. Data Privacy Framework and the standard contractual clauses of the European Commission.':
+      'Google può trattare i dati anche fuori dall’Unione europea, Stati Uniti compresi. Per farlo si basa sul Data Privacy Framework UE-USA e sulle clausole contrattuali tipo della Commissione europea.',
+    'For the page where you sign in, the privacy policy of Google applies.':
+      'Per la pagina in cui fai l’accesso vale l’informativa di Google.',
+    'Privacy information of Firebase': 'Informazioni sulla privacy di Firebase',
+    'Privacy policy of Google': 'Informativa sulla privacy di Google',
+    'How long the data stays': 'Per quanto tempo restano i dati',
+    'The data on your device stays until you delete it.':
+      'I dati sul tuo dispositivo restano finché non li cancelli.',
+    'The data of the account stays until you delete the account.':
+      'I dati dell’account restano finché non elimini l’account.',
+    'If you delete one bill or one home, a mark without its contents stays. Thus, your other devices can delete it too. The deletion of the account also deletes the marks.':
+      'Se cancelli una bolletta o una casa, resta un segno senza il suo contenuto, che serve a cancellarla anche sugli altri tuoi dispositivi. Eliminando l’account spariscono anche i segni.',
+    'After the deletion of the account, Google can keep the data of the access in its backups for a maximum of 180 days.':
+      'Dopo l’eliminazione dell’account, Google può tenere i dati di accesso nelle sue copie di riserva per 180 giorni al massimo.',
+    'Google keeps the IP addresses for some weeks for the access, and some months for the site.':
+      'Google conserva gli indirizzi IP per alcune settimane per l’accesso e per alcuni mesi per il sito.',
+    'How to delete the data': 'Come cancellare i dati',
+    'To delete the account, tap "Your data", then "Delete the account".':
+      'Per eliminare l’account tocca "I tuoi dati", poi "Elimina l’account".',
+    'To delete the bills from the device, tap "Your data", then "All data".':
+      'Per cancellare le bollette dal dispositivo tocca "I tuoi dati", poi "Tutti i dati".',
+    'To remove the app from the list in your Google account, open the page of Google with the connected apps.':
+      'Per togliere l’app dall’elenco del tuo account Google, apri la pagina di Google con le app collegate.',
+    'Connected apps in your Google account': 'App collegate al tuo account Google',
+    'If you cannot use the app, write to us from the email of the account. We will delete the account.':
+      'Se non riesci a usare l’app, scrivici dall’email dell’account: lo elimineremo noi.',
+    'Your rights': 'I tuoi diritti',
+    'You can ask us to see, correct, delete, limit or move your data. You can also object to its use. Write to delta7lab@gmail.com. We will reply in one month.':
+      'Puoi chiederci di vedere, correggere, cancellare, limitare o trasferire i tuoi dati, e puoi opporti al loro uso. Scrivi a delta7lab@gmail.com: rispondiamo entro un mese.',
+    'We cannot open the encrypted data for you. To get a readable file, tap "Your data", then "Download backup".':
+      'Noi non possiamo aprire i dati cifrati. Per avere un file leggibile tocca "I tuoi dati", poi "Scarica copia".',
+    'You can also make a complaint to the Italian data protection authority.':
+      'Puoi anche presentare un reclamo all’autorità italiana per la protezione dei dati.',
+    'Garante per la protezione dei dati personali': 'Garante per la protezione dei dati personali',
+    'Changes to this page': 'Modifiche a questa pagina',
+    'If this page changes, we will change the date here. Last change: December 29, 2026.':
+      'Se questa pagina cambia, aggiorneremo la data qui. Ultima modifica: 29 dicembre 2026.',
   };
 
 let LANG, M;

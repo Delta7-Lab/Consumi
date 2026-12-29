@@ -1,4 +1,4 @@
-/* Section "Account" in the dialog "Your data", and the dialog for the recovery code and the sign-out. */
+/* Section "Account" in the dialog "Your data", and the dialog for the recovery code, the sign-out and the deletion. */
 'use strict';
 
 let code = null,
@@ -18,18 +18,8 @@ const tell = (e) => {
   $('aV').hidden = false;
 };
 
-/* Until the privacy page is ready, only a person who opens the address with "#account" sees this section. */
-const accountVisible = () => {
-  if (!GOOGLE_ID) return false;
-  try {
-    return !!(getAccount() || localStorage.getItem(PREVIEW_KEY));
-  } catch (e) {
-    return false;
-  }
-};
 function showAccount() {
-  $('acc').hidden = !accountVisible();
-  if ($('acc').hidden) return;
+  $('acc').hidden = !GOOGLE_ID;
   const a = getAccount(),
     on = !!connected(),
     n = on ? pending() : 0,
@@ -42,38 +32,41 @@ function showAccount() {
   $('aM').hidden = !!a.link;
   $('aU').hidden = !(on && problem === 'code');
   $('aNw').hidden = !(on && a.made && !a.again && !problem);
-  $('aR').hidden = !(on && a.again);
+  $('aR').hidden = !(on && a.again && a.again !== 'deleted');
+  $('aDl').hidden = a.again === 'deleted';
   $('aP').hidden = !n;
   $('aP').textContent = n === 1 ? T('1 change to save') : T('{0} changes to save', n);
   $('aS').textContent = !a.link
     ? T('The save is not active. First, make the recovery code.')
     : !on
       ? T('This device is not connected to the account now. Sign out, then sign in again.')
-      : a.again
-        ? T('The access is not valid now. Sign in again to save.')
-        : problem === 'key'
-          ? T('The personal key is not on this device. Sign out, then sign in again.')
-          : problem === 'code'
-            ? T('A different device made a new recovery code. Write the new code to continue.')
-            : problem === 'empty'
-              ? T('The account has no data now. Sign out, then sign in again.')
-              : problem === 'other'
-                ? T(
-                    'A different device started this account with a different code. Sign out, then sign in again.',
-                  )
-                : problem === 'net'
+      : a.again === 'deleted'
+        ? T('This account is deleted. The bills on this device stay. Sign out to continue.')
+        : a.again
+          ? T('The access is not valid now. Sign in again to save.')
+          : problem === 'key'
+            ? T('The personal key is not on this device. Sign out, then sign in again.')
+            : problem === 'code'
+              ? T('A different device made a new recovery code. Write the new code to continue.')
+              : problem === 'empty'
+                ? T('The account has no data now. Sign out, then sign in again.')
+                : problem === 'other'
                   ? T(
-                      'The app saves the changes when the connection is back. You can continue to use the app.',
+                      'A different device started this account with a different code. Sign out, then sign in again.',
                     )
-                  : problem
-                    ? T('The account does not reply. The app tries again automatically.')
-                    : sending || n || !at
-                      ? T('The app saves the data now.')
-                      : T(
-                          'All data is saved, {0} at {1}',
-                          dt([at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-')),
-                          two(at.getHours()) + ':' + two(at.getMinutes()),
-                        );
+                  : problem === 'net'
+                    ? T(
+                        'The app saves the changes when the connection is back. You can continue to use the app.',
+                      )
+                    : problem
+                      ? T('The account does not reply. The app tries again automatically.')
+                      : sending || n || !at
+                        ? T('The app saves the data now.')
+                        : T(
+                            'All data is saved, {0} at {1}',
+                            dt([at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-')),
+                            two(at.getHours()) + ':' + two(at.getMinutes()),
+                          );
 }
 
 /* One step of the dialog */
@@ -85,6 +78,9 @@ const TITLES = {
   open: () => T('Open your bills'),
   lost: () => T('You cannot find the code?'),
   out: () => T('Sign out?'),
+  remove: () => T('Delete the account?'),
+  sure: () => T('Delete the account?'),
+  removed: () => T('The account is deleted'),
 };
 function openStep(step) {
   for (const e of $('dA').querySelectorAll('[data-step]')) e.hidden = e.dataset.step !== step;
@@ -93,12 +89,19 @@ function openStep(step) {
   for (const e of $('dA').querySelectorAll('[name=username]')) e.value = getAccount()?.email ?? '';
   hideCode();
   // A new tab, because the code stays only in this page.
-  const subject = { code: 'code', check: 'keep', confirm: 'keep', open: 'device', lost: 'lost' }[step];
+  const subject = {
+    code: 'code',
+    check: 'keep',
+    confirm: 'keep',
+    open: 'device',
+    lost: 'lost',
+    remove: 'delete',
+  }[step];
   $('aGu').hidden = !subject;
   $('aGu').href = 'guide.html?tab#' + subject;
   $('aT').textContent = TITLES[step]();
   const back = { check: 'code', confirm: renew ? 'code' : 'check', lost: 'open' }[step];
-  $('aC').textContent = back ? T('Back') : step === 'keep' ? T('Close') : T('Cancel');
+  $('aC').textContent = back ? T('Back') : step === 'keep' || step === 'removed' ? T('Close') : T('Cancel');
   $('aC').onclick = () => (back ? openStep(back) : $('dA').close());
   if (!$('dA').open) $('dA').showModal();
   $('aT').focus();
@@ -168,13 +171,15 @@ async function startCode() {
     showAccount();
   }
 }
-$('aG').onclick = $('aR').onclick = () => {
+const goToGoogle = (remove) => {
   try {
-    signIn();
+    signIn(remove);
   } catch (e) {
+    $('dA').close();
     tell(Problem('key'));
   }
 };
+$('aG').onclick = $('aR').onclick = () => goToGoogle(false);
 $('aM').onclick = $('aU').onclick = startCode;
 $('aNw').onclick = () => {
   renew = true;
@@ -332,21 +337,66 @@ async function leave() {
 $('aO').onclick = leave;
 $('aB2').onclick = () => $('dA').close();
 
+/* Deletion of the account: explanation, new access with Google, then the confirmation. */
+$('aDl').onclick = () => {
+  $('aV').hidden = true;
+  openStep('remove');
+};
+$('aDg').onclick = () => goToGoogle(true);
+$('aDn').onclick = () => $('dA').close();
+function askRemove() {
+  $('aD3').checked = false;
+  $('aDe').hidden = true;
+  $('aDy').textContent = T('Yes, delete the account');
+  openStep('sure');
+}
+$('aDy').onclick = async () => {
+  const buttons = [$('aDy'), $('aDn'), $('aC'), $('aD3')],
+    clear = $('aD3').checked;
+  $('aDe').hidden = true;
+  $('aDy').textContent = T('The app deletes the account now.');
+  for (const b of buttons) b.disabled = true;
+  let done = false;
+  try {
+    await deleteAccount();
+    done = true;
+  } catch (e) {
+    $('aDe').textContent =
+      e.kind === 'old'
+        ? T('The access is too old. Sign in again to delete the account.')
+        : T('The deletion is not complete. Make sure that you are online, then try again.');
+    $('aDe').hidden = false;
+  }
+  for (const b of buttons) b.disabled = false;
+  $('aDy').textContent = T('Yes, delete the account');
+  if (!done) return showAccount();
+  if (clear) {
+    pend = 'all';
+    $('cy').onclick();
+  }
+  $('aDk').hidden = clear || !real?.length;
+  dataV();
+  draw();
+  openStep('removed');
+};
+$('aDf').onclick = () => $('dA').close();
+
 /* App start: read the reply of Google and remove it from the address immediately. */
 async function startAccount() {
   const h = location.hash.slice(1),
     reply = new URLSearchParams(h);
   try {
-    if (h === 'account') localStorage.setItem(PREVIEW_KEY, '1');
+    localStorage.removeItem('consumi.preview'); // from the versions that did not show the account to all users
   } catch (e) {}
   if (h === 'account' || reply.has('state')) history.replaceState(null, '', location.pathname);
   showAccount();
   if (GOOGLE_ID && reply.has('state')) {
     $('bData').click();
     try {
-      await finishSignIn(reply);
+      const remove = await finishSignIn(reply);
       showAccount();
-      if (!getAccount().link) await startCode();
+      if (remove) askRemove();
+      else if (!getAccount().link) await startCode();
     } catch (e) {
       tell(e);
     }

@@ -231,16 +231,22 @@ with sync_playwright() as pw:
     gc = b.new_context(viewport={'width': 375, 'height': 760}, locale='it-IT'); q = gc.new_page(); q.on('pageerror', lambda e: errors.append(str(e))); q.on('request', lambda r: external.append(r.url) if not r.url.startswith(PAGE) else None)
     q.goto(PAGE); q.click('#bData'); q.click('#dD .lk'); q.wait_for_selector('#gB'); keys[1] += q.evaluate('FIXED.map((f) => f[0])')
     ok('"Your data" opens the guide in the language of the app', q.title() == 'Track my Bills: guida' and q.inner_text('h1') == 'Guida', q.title())
-    v = q.inner_text('body'); ok('without the section "Account", the guide does not show the account', 'account' not in v.lower() and 'Schermata Home' in v, v)
+    v = q.inner_text('body'); ok('the guide shows the account and its deletion to all users', 'Come eliminare l’account' in v and 'Schermata Home' in v, v)
     q.click('[data-l=en]'); v = [q.title(), q.inner_text('h1')]; q.click('#gB'); q.wait_for_selector('#bData'); ok('the guide changes the language of the app', v == ['Track my Bills: guide', 'Guide'] and q.inner_text('#bData') == 'Your data', v)
-    q.evaluate("localStorage.setItem('consumi.preview', '1')")
     for lang in ('it', 'en'):
-        q.goto(PAGE + 'guide.html'); q.click(f'[data-l={lang}]'); v = q.evaluate("[...document.querySelectorAll('nav a')].filter((a) => !a.offsetWidth || !document.getElementById(a.hash.slice(1))?.offsetWidth).map((a) => a.hash)"); ok(f'each link of the guide shows its subject, {lang}', not v and q.locator('nav a').count() == 9, v)
+        q.goto(PAGE + 'guide.html'); q.click(f'[data-l={lang}]'); v = q.evaluate("[...document.querySelectorAll('nav a')].filter((a) => !a.offsetWidth || !document.getElementById(a.hash.slice(1))?.offsetWidth).map((a) => a.hash)"); ok(f'each link of the guide shows its subject, {lang}', not v and q.locator('nav a').count() == 10, v)
         for w in (320, 375):
             q.set_viewport_size({'width': w, 'height': 760}); v = q.evaluate("[document.documentElement.scrollWidth, ...[...document.querySelectorAll('nav a, #gB, #lang button')].map((e) => e.offsetHeight >= 44)]"); ok(f'the guide fits a screen of {w} px, {lang}', v[0] <= w and all(v[1:]), v)
             for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'guide-{lang}-{w}-{theme}.png', full_page=True)
+    q.goto(PAGE); q.click('#bData'); q.click('#dD section a[href="privacy.html"] >> nth=0'); q.wait_for_selector('#rights'); keys[1] += q.evaluate('FIXED.map((f) => f[0])')
+    for lang, words in (('it', ('titolare del trattamento', '180 giorni', 'Garante')), ('en', ('data controller', '180 days', 'complaint'))):
+        q.click(f'[data-l={lang}]'); v = q.inner_text('body'); ok(f'the privacy page contains the necessary information, {lang}', all(x in v for x in words) and 'Alessandro - Delta7 LAB' in v and 'delta7lab@gmail.com' in v and q.title() == 'Track my Bills: privacy' and q.get_attribute('html', 'lang') == lang, v)
+        for w in (320, 375):
+            q.set_viewport_size({'width': w, 'height': 760}); v = q.evaluate("[document.documentElement.scrollWidth, ...[...document.querySelectorAll('.lk, #gB, #lang button')].map((e) => e.offsetHeight >= 44)]"); ok(f'the privacy page fits a screen of {w} px, {lang}', v[0] <= w and all(v[1:]), v)
+            for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'privacy-{lang}-{w}-{theme}.png', full_page=True)
+    q.click('#gB'); q.wait_for_selector('#bData'); ok('the privacy page goes back to the app', q.url.rstrip('/') == PAGE.rstrip('/'), q.url)
     gc.close()
-    source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills') T('1 cost') T('{0} costs') T('{0} and {1}')"
+    source = ''.join(f.read_text() for f in (ROOT / 'public').glob('*.js') if f.name != 'language.js') + "T('1 bill') T('{0} bills') T('1 cost') T('{0} costs') T('{0} and {1}') T('Track my Bills: guide') T('Track my Bills: privacy')"
     used = set(re.findall(r"\bT\(\s*'((?:[^'\\\\]|\\\\.)*)'", source)) | set(keys[1])
     ok('each text has a translation', not used - {'F1', 'F2', 'F3'} - set(keys[0]), used - set(keys[0]))
     ok('each translation is in use', not set(keys[0]) - used, set(keys[0]) - used)
@@ -343,9 +349,9 @@ with sync_playwright() as pw:
     OFFERS = "window.offers = []; navigator.credentials.store = async (c) => { offers.push([c.id, c.password]) }; 0"
     forms = '''() => [...document.querySelectorAll('#dA form')].filter((f) => f.offsetWidth).map((f) => [f.querySelector('[name=username]')?.value, ...[...f.querySelectorAll('[name=password]')].map((e) => [e.type, e.autocomplete, e.value])])[0]'''
     add_bill(a, '2025-01-01', '2025-01-31', '4321', '98,76'); a.click('#bData')
-    ok('the section "Account" is hidden before the privacy page is ready', not a.is_visible('#acc') and not g.sent)
-    a.goto('about:blank'); a.goto(PAGE + '#account'); a.click('#bData')
-    ok('a special address shows the section "Account"', a.is_visible('#aG') and a.evaluate('location.hash') == '')
+    ok('all users see the section "Account" and its privacy link, and the app sends nothing', a.is_visible('#aG') and a.is_visible('#dD [href="privacy.html"]') and not g.sent)
+    a.evaluate("localStorage.setItem('consumi.preview', '1')"); a.goto('about:blank'); a.goto(PAGE + '#account'); a.click('#bData')
+    ok('the old special address continues to work and its mark goes away', a.is_visible('#aG') and a.evaluate('location.hash') == '' and a.evaluate("localStorage.getItem('consumi.preview')") is None)
     g.reply = {'error': 'access_denied', 'id_token': None}; sign_in(); v = a.inner_text('#aV'); ok('the user can cancel the access', v == 'You canceled the access.' and a.is_visible('#aG'), v)
     g.reply = {'state': 'wrong'}; sign_in(); v = a.inner_text('#aV'); ok('the app rejects a reply that it did not ask for', v.startswith('The access did not work') and not g.sent, v)
     g.reply = {'id_token': google_token({'aud': GOOGLE_ID, 'nonce': 'wrong'})}; sign_in(); ok('the app rejects a token for a different request', a.is_visible('#aG') and not g.sent)
@@ -362,7 +368,7 @@ with sync_playwright() as pw:
     a.click('[data-show=aJ2]'); v = [a.get_attribute('#aJ2', 'type'), a.inner_text('[data-show=aJ2]')]; a.click('[data-show=aJ2]'); ok('the user can see the characters of the code', v == ['text', 'Hide'] and a.get_attribute('#aJ2', 'type') == 'password', v)
     with ac.expect_page() as x: a.click('#aGu')
     x = x.value; x.wait_for_load_state(); v = [x.url, x.evaluate("Math.round(document.querySelector('#keep').getBoundingClientRect().top)")]; ok('the dialog opens the guide at the correct subject and keeps the code', v[0].endswith('?tab#keep') and 0 <= v[1] < 400 and a.evaluate('!!code') and a.is_visible('#aJ2'), v)
-    x.on('pageerror', lambda e: errors.append(str(e))); n = len(ac.pages); x.click('#gB'); a.wait_for_timeout(500); ok('the guide closes its tab', len(ac.pages) == n - 1, len(ac.pages))
+    x.on('pageerror', lambda e: errors.append(str(e))); n = len(ac.pages); x.evaluate("setTimeout(() => document.querySelector('#gB').click())"); a.wait_for_timeout(800); ok('the guide closes its tab', len(ac.pages) == n - 1, len(ac.pages))
     a.click('#aPa'); a.fill('#aI1', 'AAAA'); a.fill('#aI2', 'AAAA'); a.click('#aY')
     ok('the save does not start with an incorrect code', a.is_visible('#aW') and not g.commits and a.evaluate('!getAccount().link')); a.click('#aC'); a.click('#aC'); a.click('#aC')
     a.click('#aM'); a.wait_for_selector('#dA[open]'); ok('the app makes a new code each time', a.evaluate('code') != first_code)
@@ -410,7 +416,7 @@ with sync_playwright() as pw:
 
     # sign out, then an account that has data
     a.click('#aX'); a.check('#aD2'); a.click('#aO'); a.wait_for_timeout(200)
-    v = a.evaluate("[Object.keys(localStorage), real]"); ok('the sign-out can delete all data from the device', v == [['consumi.preview'], None], v)
+    v = a.evaluate("[Object.keys(localStorage), real]"); ok('the sign-out can delete all data from the device', v == [[], None], v)
     v = a.evaluate("keyBox('readonly', (s) => s.count())"); ok('the sign-out deletes the personal key', v == 0, v)
     ok('the sign-out does not delete the data of the account', len([1 for x in content() if x[0] == 'bill']) == 3)
     n = len(g.commits); sign_in(); ok('the app does not replace the data of a different device', a.inner_text('#aT') == 'Open your bills' and len(g.commits) == n); a.click('#aC'); a.click('#aX'); a.wait_for_timeout(200)
@@ -481,12 +487,37 @@ with sync_playwright() as pw:
 
     # the user lost the code
     D = a = device('D'); D.click('#bData'); sign_in(); D.click('#aLo'); D.click('#aC'); ok('the user can go back to the code', D.is_visible('#aJ')); D.click('#aLo'); D.click('#aEm')
+    ok('the database contains marks of deleted homes', any('gone' in x for p, x in docs.items() if p.count('/') == 1))
     ok('the user must confirm the deletion of the account data', 'Confirm' in D.inner_text('#aEm') and 'users/user1' in docs); D.click('#aEm'); D.wait_for_selector('[data-step=code]:visible')
-    v = [p for p, x in docs.items() if 'd' in x]; ok('the account does not contain encrypted data after the deletion', not v, v)
+    ok('the empty account contains no data and no marks', not docs, list(docs))
     sync(A); A.click('#bData') if not A.is_visible('#dD') else None; v = A.inner_text('#aS'); ok('the other devices keep their bills after the deletion', state(A) == before and v.startswith('The account has no data now'), (state(A), v))
     a.click('#aN'); a.fill('#aJ2', a.evaluate('code').lower().replace('-', ' ')); code3 = a.evaluate('code'); a.click('#aJ2b'); until(a, 'getAccount().link && code === null'); ok('the full code starts the save', a.evaluate('!!connected()')); until(D, '!sending'); sync(A); a = A; A.click('#aU'); A.wait_for_selector('#dA[open]'); write_code(A, code3); until(A, '!sending'); sync(D, A)
     ok('a different device puts its bills into the new account', state(A)[1] == state(D)[1] == before[1] and clean_state(A), (state(A), state(D)))
     for d in (A, B, C, D): d.context.close()
+
+    # deletion of the account
+    docs = {}; A = a = device('A'); add_bill(A, '2025-01-01', '2025-01-31', '10', '1'); add_bill(A, '2025-02-01', '2025-02-28', '20', '2'); A.click('#bData'); sign_in(); code = confirm(); saved()
+    A.evaluate("homes.push({ id: 'x1', n: 'Lake' }); real.push({ ...real[0], id: 'lake1', h: 'x1' }); store()"); saved(); A.evaluate("homes.pop(); real.pop(); real.pop(); store()"); saved()
+    docs['homes/other'] = {'members': {'arrayValue': {'values': [{'stringValue': 'user2'}]}}, 't': {'timestampValue': 'x'}}
+    B = a = device('B'); B.click('#bData'); sign_in(); write_code(B, code); until(B, '!sending'); before = state(B)
+    n = [len([1 for x in docs.values() if 'gone' in x]), len(docs)]; a = A; A.click('#bData') if not A.is_visible('#dD') else None
+    A.click('#aDl'); v = A.is_visible('#aDy'); A.click('#aC'); ok('the first step deletes nothing and asks for a new access', not v and len(docs) == n[1] and n[0] == 3, n)
+    def again(): A.click('#aDl'); A.click('#aDg'); A.wait_for_selector('#aDy:visible, #aV:visible')
+    A.g.uid = 'user2'; again(); v = A.inner_text('#aV'); ok('a different account cannot start the deletion, and the app does not keep it', v.startswith('This device uses a different account') and 'user2' not in A.g.users and len(docs) == n[1], v); A.g.uid = 'user1'
+    A.g.reply = {'error': 'access_denied', 'id_token': None}; again(); ok('the user can cancel the access before the deletion', A.inner_text('#aV') == 'You canceled the access.' and len(docs) == n[1]); A.g.reply = {}
+    again(); ok('Google receives the email of the account for the new access', A.g.query.get('login_hint') == A.g.email); A.click('#aDn'); ok('the user can keep the account', not A.is_visible('#dA') and len(docs) == n[1])
+    again(); A.evaluate('token.at -= 5 * 60e3'); A.click('#aDy'); A.wait_for_selector('#aDe:visible'); ok('with an old access, the app deletes nothing', A.inner_text('#aDe').startswith('The access is too old') and len(docs) == n[1] and A.is_enabled('#aDy')); A.click('#aC')
+    again(); A.g.online = False; A.click('#aDy'); A.wait_for_selector('#aDe:visible'); ok('without a connection, the deletion is not complete', A.inner_text('#aDe').startswith('The deletion is not complete') and A.evaluate('!!connected()')); A.g.online = True
+    A.g.old = True; A.click('#aDy'); A.wait_for_selector('#aDe:visible'); n = len(A.g.commits); sync(A); ok('if Google keeps the access, the app sends no bills again', len(A.g.commits) == n and list(docs) == ['homes/other'] and 'user1' in A.g.users, list(docs)); A.g.old = False
+    A.click('#aDy'); A.wait_for_selector('#aDf:visible'); ok('the deletion removes the data, all the marks and the access, but not the homes of other persons', list(docs) == ['homes/other'] and 'user1' not in A.g.users, list(docs))
+    A.click('#aDf'); v = A.evaluate("keyBox('readonly', (s) => s.count())"); ok('after the deletion, the bills stay on the device without a connection', state(A) == before and A.is_visible('#aG') and v == 0 and A.evaluate("[getAccount(), JSON.parse(localStorage['consumi.v1']).ac ?? null]") == [None, None], state(A))
+    a = B; sync(B); B.click('#bData') if not B.is_visible('#dD') else None; v = B.inner_text('#aS'); ok('the other device keeps its bills and sends nothing', v.startswith('The account has no data now') and state(B) == before and list(docs) == ['homes/other'], v)
+    B.g.users.clear(); B.evaluate('token = null'); sync(B); v = B.inner_text('#aS'); ok('the other device tells that the account is deleted', v.startswith('This account is deleted') and not B.is_visible('#aR') and not B.is_visible('#aDl') and B.is_visible('#aX'), v)
+    B.click('#aX'); B.click('#aO'); B.wait_for_timeout(200); ok('after the sign-out, the bills stay', state(B) == before and B.is_visible('#aG'))
+    docs.clear(); a = A; sign_in(); confirm(); saved(); A.click('#aDl'); A.click('#aDg'); A.wait_for_selector('#aDy:visible'); A.check('#aD3'); A.click('#aDy'); A.wait_for_selector('#aDf:visible'); v = A.evaluate('[Object.keys(localStorage), real]')
+    ok('the user can delete the account and also the bills of the device', v == [[], None] and not docs and not A.is_visible('#aDk'), (v, list(docs)))
+    A.click('#aDf'); A.g.uid = 'user3'; sign_in(); ok('a user without a code can start the deletion', A.is_visible('#aK')); A.click('#aC'); again(); A.click('#aDy'); A.wait_for_selector('#aDf:visible'); ok('a user without a code can delete the account', 'user3' not in A.g.users and A.evaluate('getAccount()') is None)
+    for d in (A, B): d.context.close()
 
     # The browser tells the app late that a dialog closed. A fast reply must not remove the new code.
     ac = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); a = ac.new_page(); g = Google(ac, a); a.goto(PAGE + '#account'); a.click('#bData'); sign_in()
@@ -506,7 +537,7 @@ with sync_playwright() as pw:
         screens('start', '#dD'); sign_in(); screens('code', '#dA'); a.click('#aN'); screens('check', '#dA'); a.click('#aPa'); a.fill('#aI1', 'x'); a.click('#aY'); screens('confirm', '#dA'); a.click('#aC'); a.click('#aC'); confirm(); saved()
         a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aNw'); a.wait_for_selector('#dA[open]'); screens('new-code', '#dA'); c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN')
         for i in '12': a.fill('#aI' + i, c[int(a.inner_text('#aL' + i).split()[1]) - 1])
-        a.click('#aY'); a.wait_for_selector('#aFi:visible'); screens('new-code-active', '#dA'); a.click('#aFi'); saved(); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('open-empty', '#dA'); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('[data-show=aJ]'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); ac.close()
+        a.click('#aY'); a.wait_for_selector('#aFi:visible'); screens('new-code-active', '#dA'); a.click('#aFi'); saved(); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('open-empty', '#dA'); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('[data-show=aJ]'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); a.click('#aC'); a.click('#aC'); a.click('#aDl'); screens('delete', '#dA'); a.click('#aDg'); a.wait_for_selector('#aDy:visible'); screens('delete-confirm', '#dA'); a.click('#aDy'); a.wait_for_selector('#aDf:visible'); a.mouse.move(0, 0); screens('deleted', '#dA'); ac.close()
 
     # encryption
     r = p.evaluate('''async () => {

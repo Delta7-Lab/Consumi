@@ -1,5 +1,5 @@
 # Plan and items to remember
-Updated on December 28, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
+Updated on December 29, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
 
 ## Phase 1: base
 - [x] Electricity, gas and water, more than one home, comparisons between years, trend
@@ -52,16 +52,18 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
   - Let the password manager of the phone or browser save the code and fill it in. The user can still write or paste it.
   - Do not weaken the encryption. The app must not keep the code or send it to the database.
   - The app offers a new code to the password manager only after the new code is active.
-  - [ ] Test this on a real iPhone with Chrome.
+  - [x] The owner did the test on the public site, and it works (December 29, 2026)
 - [x] Guide on the site, in English and Italian, with simple words. "Your data" and the dialog for the code contain a link to it. Subjects:
   - what an account does, and what occurs without an account
   - what the recovery code is, where to keep it, and what to do if it is lost
   - how to connect a second device
   - why the Home screen app and the browser can show different data
   - who can read the data, and how to make a backup
-  - The guide shows the text about the account only if the app shows the section "Account". When the section becomes visible, remove this condition in `guide.js`.
-- [ ] A document of a deleted home or bill (`gone`) contains no data, but it stays. The deletion of the account must also delete it. This needs a change of the rules.
-- [ ] Deletion of the account, privacy page. Then show the section "Account" to all users.
+- [x] A document of a deleted home or bill (`gone`) contains no data, but it stays. The deletion of the account must also delete it. This needs a change of the rules.
+- [x] Deletion of the account, privacy page. Then show the section "Account" to all users.
+  - The guide also contains the deletion of the account and a link to the privacy page.
+  - [x] The owner copied the new rules to Firebase before the merge (December 29, 2026)
+  - [ ] The owner does the test of the deletion on the public site, with a Google account that has no real bills
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
@@ -80,6 +82,7 @@ Done when: the app reads the bills of the first suppliers correctly, and does no
 ## Phase 7: shared homes
 - [ ] Invitation for only one home, valid one time and for 7 days
 - [ ] A person leaves or is removed, with a new key
+- [ ] The deletion of an account must not delete a home that other persons share. Now `emptyAccount()` deletes all the homes of the person.
 
 Done when: an invited person sees only that home, and a person who left cannot read the new bills.
 
@@ -106,7 +109,7 @@ Limits:
 - Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
 - The sequence is: phase 5, phase 6, phase 4, phase 7. The owner already has the PDF files of the bills since 2023, but no file from "Portale Consumi".
 - Phase 5 comes before phase 4. Phase 4 adds a method to enter the bills and does not change the data format.
-- The section "Account" stays hidden until the privacy page and the deletion of the account are ready.
+- The user signs in with Google again before the deletion of the account. The bills on the device stay, unless the user selects their deletion.
 - The app asks Google only for the email. It does not use the Firebase library.
 - The app never saves the PDF file of a bill. It keeps only the numbers.
 - The app does not record rent, mortgage or television subscriptions. It is not an app for the full family budget.

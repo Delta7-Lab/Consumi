@@ -104,7 +104,8 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `encryption.js` | encryption for the accounts |
 | `account.js` | access with Google, personal key, save of the encrypted data |
 | `guide.html`, `guide.js` | page "Guide", with the translations in `language.js` |
-| `account-view.js` | section "Account", dialog for the recovery code and the sign-out |
+| `privacy.html` | page "Privacy", which also uses `guide.js` |
+| `account-view.js` | section "Account", dialog for the recovery code, the sign-out and the deletion |
 
 The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.
 
@@ -147,7 +148,9 @@ Decision: with the accounts, the database receives **only bills that the device 
 8. Encryption does not protect against malicious code on the site. Examine each change before the merge. Do not change `encryption.js` without tests, and write the change at the top of the pull request.
 
 ## Account
-- The section "Account" stays hidden until the privacy page is ready. To see it, open the site with `#account` at the end of the address.
+- The section "Account" is visible to all users. If the app sends or keeps new data, change `privacy.html` and its date in the same pull request.
+- `deleteAccount()` deletes the data first, then the access. Google accepts this only a short time after the access. Thus, the user signs in again before the confirmation.
+- `getHomes()` finds all the homes of a person, also the deleted ones. Do not add `orderBy` to it: the real database then needs an index.
 - `account.js` uses the web addresses of Google and Firebase directly. Thus, the app loads no script from other sites. Do not add the Firebase library.
 - `GOOGLE_ID` in `account.js` is public, not a key. The site supplies the other settings at `/__/firebase/init.json`.
 - `store()` starts the exchange. `store(true)` only saves on the device. The app compares the saved data with `sent`, the list of the items that the database has. It sends only the differences.
@@ -160,7 +163,7 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The forms in the dialog for the code are for password managers: `username` is the email and `password` is the code. Keep the hidden fields.
 - **Do not offer a new code to a password manager before `renewCode()` is complete.** If not, it replaces the code that is still valid.
 - If a home is not in the database and has no `gone` mark, the device sends its copy again. It does not delete its bills.
-- A deleted bill or home stays as `{gone, t}` without data, so that a second phone can delete it too.
+- A deleted bill or home stays as `{gone, t}` without data, so that a second phone can delete it too. Only the deletion of the account removes it.
 
 | Document | Contents |
 |---|---|

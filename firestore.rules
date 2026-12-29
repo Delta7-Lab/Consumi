@@ -33,7 +33,8 @@ service cloud.firestore {
     }
 
     match /homes/{home} {
-      allow get, delete: if isMember(resource);
+      // A list must contain only the homes of the person. The deletion of the account finds the deleted homes with it.
+      allow read, delete: if isMember(resource);
       allow create: if signedIn() && request.resource.data.members == [request.auth.uid]
         && onlyFields(['members', 'v', 'iv', 'd', 't']) && locked(1000);
       allow update: if isMember(resource) && request.resource.data.members == resource.data.members

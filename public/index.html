@@ -217,6 +217,7 @@
             period, the consumption, the amount, the type of reading and the name of the home.
           </p>
           <a class="lk" href="guide.html">Guide: how to keep your bills safe</a>
+          <a class="lk" href="privacy.html">Privacy: which data the app uses</a>
         </section>
         <section id="acc" hidden>
           <h3>Account</h3>
@@ -237,7 +238,8 @@
               ><button class="pri" id="aR">Sign in again</button
               ><button class="pri" id="aU">Write the new code</button
               ><button class="sec" id="aNw">New recovery code</button
-              ><button class="sec" id="aX">Sign out</button>
+              ><button class="sec" id="aX">Sign out</button
+              ><button class="dng" id="aDl">Delete the account</button>
             </div>
           </div>
           <p id="aV" class="err" role="alert" hidden></p>
@@ -476,6 +478,37 @@
           <p class="mut">Select this item if the device is not yours.</p>
           <button class="pri" id="aO">Sign out</button>
           <button class="sec" id="aB2">Stay signed in</button>
+        </div>
+        <div data-step="remove">
+          <p>
+            The app deletes the encrypted bills, the homes, the keys and your email from the account. You
+            cannot undo this step.
+          </p>
+          <p>Your Google account does not change.</p>
+          <p>The bills on this device stay. You can also delete them in the next step.</p>
+          <p class="mut">
+            Your other devices also keep their bills. But they do not get the changes of this device then.
+          </p>
+          <p>First, sign in with Google again. Thus, we are sure that it is you.</p>
+          <button class="pri" id="aDg">Continue with Google</button>
+        </div>
+        <div data-step="sure">
+          <p>
+            The app deletes the encrypted bills, the homes, the keys and your email from the account. You
+            cannot undo this step.
+          </p>
+          <p>Your Google account does not change.</p>
+          <label class="ck"><input type="checkbox" id="aD3" />Also delete the bills from this device</label>
+          <p class="mut">If you select this item and have no backup, you lose the bills.</p>
+          <p id="aDe" class="err" role="alert" hidden></p>
+          <button class="dng" id="aDy"></button>
+          <button class="sec" id="aDn">Keep the account</button>
+        </div>
+        <div data-step="removed">
+          <p>The account and its data are not in our database now.</p>
+          <p id="aDk">The bills on this device stay. From now, the app saves them only here.</p>
+          <p class="mut">If you saved the recovery code, you can delete it. It does not open any data now.</p>
+          <button class="pri" id="aDf">Finish</button>
         </div>
         <a class="lk" id="aGu" target="_blank" rel="noopener">Open the guide</a>
       </div>

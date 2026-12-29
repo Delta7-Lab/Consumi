@@ -20,7 +20,7 @@ class Google:
     Two contexts with the same "docs" are two devices with one account."""
     def __init__(self, context, page, emulator=None, docs=None):
         self.page, self.emulator, self.docs, self.commits, self.sent = page, emulator, {} if docs is None else docs, [], []
-        self.uid, self.email, self.online, self.expired, self.reply, self.lost = 'user1', 'mario.rossi@example.com', True, False, {}, False
+        self.uid, self.email, self.online, self.expired, self.reply, self.lost, self.users, self.old = 'user1', 'mario.rossi@example.com', True, False, {}, False, {'user1'}, False
         context.route('**/__/firebase/init.json', lambda r: r.fulfill(json={'apiKey': 'test-key', 'projectId': PROJECT}))
         context.route('**/account.js', self.with_id)
         context.route('https://accounts.google.com/**', self.sign_in)
@@ -46,8 +46,15 @@ class Google:
 
     def access(self, q):
         if self.expired: return 400, {'error': {'message': 'TOKEN_EXPIRED'}}
-        if 'securetoken' in q.url: return 200, {'id_token': access_token(self.uid), 'refresh_token': 'refresh2', 'expires_in': '3600'}
-        return 200, {'localId': self.uid, 'email': self.email, 'idToken': access_token(self.uid), 'refreshToken': 'refresh1', 'expiresIn': '3600'}
+        if 'accounts:delete' in q.url:
+            if self.old: return 400, {'error': {'message': 'CREDENTIAL_TOO_OLD_LOGIN_AGAIN'}}
+            part = json.loads(q.post_data)['idToken'].split('.')[1]; self.users.discard(json.loads(base64.urlsafe_b64decode(part + '=='))['sub']); return 200, {}
+        if 'securetoken' in q.url:
+            uid = dict(urllib.parse.parse_qsl(q.post_data))['refresh_token'].split('-')[1]
+            if uid not in self.users: return 400, {'error': {'message': 'USER_NOT_FOUND'}}
+            return 200, {'id_token': access_token(uid), 'refresh_token': 'refresh2-' + uid, 'expires_in': '3600'}
+        new = self.uid not in self.users; self.users.add(self.uid)
+        return 200, {'isNewUser': new, 'localId': self.uid, 'email': self.email, 'idToken': access_token(self.uid), 'refreshToken': 'refresh1-' + self.uid, 'expiresIn': '3600'}
 
     def database(self, q):
         if self.emulator:
@@ -61,7 +68,13 @@ class Google:
         if q.method == 'GET': return (200, out(path(q.url))) if path(q.url) in self.docs else (404, {'error': {'message': 'NOT_FOUND'}})
         body = json.loads(q.post_data)
         if q.url.endswith(':runQuery'):
-            s = body['structuredQuery']; at = path(q.url[:-9]) + '/' + s['from'][0]['collectionId'] + '/'
+            s = body['structuredQuery']
+            if s['from'][0]['collectionId'] == 'homes':
+                # The real database needs an index for a list of members with a sequence.
+                if 'orderBy' in s: return 400, {'error': {'message': 'FAILED_PRECONDITION'}}
+                who = s['where']['fieldFilter']['value']
+                return 200, [{'document': out(p)} for p, d in list(self.docs.items()) if who in d.get('members', {}).get('arrayValue', {}).get('values', [])] or [{'readTime': 'now'}]
+            at = path(q.url[:-9]) + '/' + s['from'][0]['collectionId'] + '/'
             after = s['where']['fieldFilter']['value']['timestampValue'] if 'where' in s else ''
             return 200, [{'document': out(p)} for p, d in list(self.docs.items()) if p.startswith(at) and d['t']['timestampValue'] > after] + [{'readTime': 'now'}]
         writes = body['writes']; self.commits.append((200, writes, {}))

@@ -27,11 +27,12 @@
       <nav aria-label="Subjects">
         <ul>
           <li><a href="#where">Where the bills are</a></li>
-          <li data-account><a href="#account">What the account does</a></li>
-          <li data-account><a href="#code">What the recovery code is</a></li>
-          <li data-account><a href="#keep">Where to keep the code</a></li>
-          <li data-account><a href="#lost">If you lose the code</a></li>
-          <li data-account><a href="#device">How to connect a second device</a></li>
+          <li><a href="#account">What the account does</a></li>
+          <li><a href="#code">What the recovery code is</a></li>
+          <li><a href="#keep">Where to keep the code</a></li>
+          <li><a href="#lost">If you lose the code</a></li>
+          <li><a href="#device">How to connect a second device</a></li>
+          <li><a href="#delete">How to delete the account</a></li>
           <li><a href="#screen">The Home screen and the browser</a></li>
           <li><a href="#who">Who can read your data</a></li>
           <li><a href="#backup">How to make a backup</a></li>
@@ -44,7 +45,7 @@
           browser data, you lose them.
         </p>
       </section>
-      <section id="account" data-account>
+      <section id="account">
         <h2>What the account does</h2>
         <p>The account is optional. The app also works without it.</p>
         <p>
@@ -53,13 +54,13 @@
         </p>
         <p>To open them there, you need two items: the access with Google and the recovery code.</p>
       </section>
-      <section id="code" data-account>
+      <section id="code">
         <h2>What the recovery code is</h2>
         <p>The recovery code is the key of your bills. It has 28 characters, in 7 groups of 4.</p>
         <p>Your device makes the code. We do not know it, and we cannot get it back.</p>
         <p>It is not the password of your Google account.</p>
       </section>
-      <section id="keep" data-account>
+      <section id="keep">
         <h2>Where to keep the code</h2>
         <ul>
           <li>In a password manager. It saves the code and fills it in on your other devices.</li>
@@ -71,7 +72,7 @@
           different manager or paper.
         </p>
       </section>
-      <section id="lost" data-account>
+      <section id="lost">
         <h2>If you lose the code</h2>
         <ul>
           <li>
@@ -85,7 +86,7 @@
         </ul>
         <p>The bills that are on your devices stay there.</p>
       </section>
-      <section id="device" data-account>
+      <section id="device">
         <h2>How to connect a second device</h2>
         <ol>
           <li>On the second device, open track-my-energy-bills.web.app.</li>
@@ -98,6 +99,20 @@
         </ol>
         <p>If this device already has bills, the app adds them to the account, without duplicates.</p>
       </section>
+      <section id="delete">
+        <h2>How to delete the account</h2>
+        <ol>
+          <li>Tap "Your data", then "Delete the account".</li>
+          <li>Sign in with Google again.</li>
+          <li>Tap "Yes, delete the account".</li>
+        </ol>
+        <p>
+          The app deletes your email and all the data of the account, also the marks of the bills and homes
+          that you deleted before.
+        </p>
+        <p>The bills on your devices stay, unless you select their deletion.</p>
+        <p>You can delete the account also if you lost the recovery code.</p>
+      </section>
       <section id="screen">
         <h2>The Home screen and the browser</h2>
         <p>
@@ -106,7 +121,7 @@
         </p>
         <p>Always open the app in the same way.</p>
         <p>To move the bills, download a backup in one of them. Then restore it in the other one.</p>
-        <p data-account>If you connect the two of them to the same account, they show the same bills.</p>
+        <p>If you connect the two of them to the same account, they show the same bills.</p>
       </section>
       <section id="who">
         <h2>Who can read your data</h2>
@@ -114,13 +129,14 @@
           <li>A person who can unlock your device can read the bills on it.</li>
           <li>The backup is not encrypted. A person who has the file can read it.</li>
         </ul>
-        <ul data-account>
+        <ul>
           <li>
             The bills in the account are encrypted. We cannot read the consumption, the amounts or the names
             of the homes.
           </li>
           <li>We can see your email, the number of saved items and the date of each save.</li>
         </ul>
+        <a class="lk" href="privacy.html">Read the privacy page</a>
       </section>
       <section id="backup">
         <h2>How to make a backup</h2>
