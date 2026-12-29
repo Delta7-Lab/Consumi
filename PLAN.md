@@ -47,6 +47,9 @@ Done when: the database shows no readable consumption or amount, and a second ph
 ## Phase 6: bills from PDF files
 - [ ] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
 - [ ] The app keeps only the dates, the consumption, the time bands and the amount
+- [ ] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
+- [ ] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
+- [ ] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
 - [ ] The user examines the values before the app saves them
 - [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
 - [ ] If the app does not know the supplier, the user writes the values by hand
