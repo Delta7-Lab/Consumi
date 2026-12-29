@@ -54,6 +54,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Excel | Download a CSV file |
 | Home screen | The app has an icon and opens without the browser bars. |
 | Update | The app shows a message when a new version is available. The button "Update" loads it. |
+| Account | Optional and not visible yet. Encrypted save, and the same data on two or more devices with a recovery code. |
 | Deletion | Delete one utility, one home or all the data |
 
 ## Tech stack
@@ -115,7 +116,7 @@ When the user changes data, the app does these steps:
 1. It updates the state in memory.
 2. It saves all the data in `localStorage`.
 3. It calculates the values again and draws the page.
-4. If the user has an account, it encrypts the differences and sends them.
+4. If the user has an account, it gets the changes of the other devices. Then it encrypts its own changes and sends them.
 
 If a different tab saves data, the app loads that data immediately.
 

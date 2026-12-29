@@ -1,5 +1,5 @@
 """Replies of Google and Firebase for the tests, with invented data. The tests do not use the real services."""
-import base64, http.client, json, re, time, urllib.parse
+import base64, datetime, http.client, json, re, time, urllib.parse
 
 PROJECT = 'demo-bills'
 GOOGLE_ID = 'test-app.apps.googleusercontent.com'
@@ -16,9 +16,10 @@ def access_token(uid, provider='google.com'):
                   'auth_time': now, 'exp': now + 3600, 'firebase': {'sign_in_provider': provider, 'identities': {}}})
 
 class Google:
-    """Connect it to a browser context. If "emulator" is a port, the database requests go to the Firestore emulator."""
-    def __init__(self, context, page, emulator=None):
-        self.page, self.emulator, self.docs, self.commits, self.sent = page, emulator, {}, [], []
+    """Connect it to a browser context. If "emulator" is a port, the database requests go to the Firestore emulator.
+    Two contexts with the same "docs" are two devices with one account."""
+    def __init__(self, context, page, emulator=None, docs=None):
+        self.page, self.emulator, self.docs, self.commits, self.sent = page, emulator, {} if docs is None else docs, [], []
         self.uid, self.email, self.online, self.expired, self.reply, self.lost = 'user1', 'mario.rossi@example.com', True, False, {}, False
         context.route('**/__/firebase/init.json', lambda r: r.fulfill(json={'apiKey': 'test-key', 'projectId': PROJECT}))
         context.route('**/account.js', self.with_id)
@@ -53,16 +54,25 @@ class Google:
             c = http.client.HTTPConnection('127.0.0.1', self.emulator)
             c.request(q.method, urllib.parse.urlparse(q.url).path, q.post_data, {'Content-Type': 'application/json', 'Authorization': q.headers['authorization']})
             r = c.getresponse(); body = json.loads(r.read())
-            if q.method == 'POST': self.commits.append((r.status, json.loads(q.post_data)['writes'], body))
+            if q.url.endswith(':commit'): self.commits.append((r.status, json.loads(q.post_data)['writes'], body))
             return r.status, body
-        path = lambda name: name.split('/documents/')[1]
-        if q.method == 'GET':
-            d = self.docs.get(path(q.url)); return (200, {'fields': d}) if d else (404, {'error': {'message': 'NOT_FOUND'}})
-        writes = json.loads(q.post_data)['writes']; self.commits.append((200, writes, {}))
-        if any(w.get('currentDocument') == {'exists': False} and path(w['update']['name']) in self.docs for w in writes): return 409, {'error': {'message': 'ALREADY_EXISTS'}}
+        path = lambda name: urllib.parse.unquote(name.split('/documents/')[1])
+        out = lambda p: {'name': f'projects/{PROJECT}/databases/(default)/documents/{p}', 'fields': self.docs[p], 'updateTime': self.docs[p]['t']['timestampValue']}
+        if q.method == 'GET': return (200, out(path(q.url))) if path(q.url) in self.docs else (404, {'error': {'message': 'NOT_FOUND'}})
+        body = json.loads(q.post_data)
+        if q.url.endswith(':runQuery'):
+            s = body['structuredQuery']; at = path(q.url[:-9]) + '/' + s['from'][0]['collectionId'] + '/'
+            after = s['where']['fieldFilter']['value']['timestampValue'] if 'where' in s else ''
+            return 200, [{'document': out(p)} for p, d in list(self.docs.items()) if p.startswith(at) and d['t']['timestampValue'] > after] + [{'readTime': 'now'}]
+        writes = body['writes']; self.commits.append((200, writes, {}))
+        for w in writes:
+            c, p = w.get('currentDocument', {}), path(w.get('delete') or w['update']['name'])
+            if c.get('exists') is False and p in self.docs: return 409, {'error': {'message': 'ALREADY_EXISTS'}}
+            if 'updateTime' in c and c['updateTime'] != self.docs.get(p, {}).get('t', {}).get('timestampValue'): return 400, {'error': {'message': 'FAILED_PRECONDITION'}}
+        t = {'timestampValue': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.%fZ')}
         for w in writes:
             if 'delete' in w: self.docs.pop(path(w['delete']), None); continue
             p, f, mask = path(w['update']['name']), w['update']['fields'], w.get('updateMask')
             old = {k: v for k, v in self.docs.get(p, {}).items() if k not in mask['fieldPaths']} if mask else {}
-            self.docs[p] = {**old, **f}
+            self.docs[p] = {**old, **f, 't': t}
         return 200, {}

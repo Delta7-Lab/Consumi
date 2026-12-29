@@ -39,7 +39,16 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 - [x] Optional access with Google: without access, the data stays on the device
 - [x] Recovery code made and confirmed before the save
 - [x] Save of the encrypted bills, protection rules with their tests
-- [ ] A second phone opens the data with the code. The user can make a new code.
+- [x] A second phone opens the data with the code. The user can make a new code.
+  - Use the approved texts of the screens "Second phone" and "Lost code": "Open your bills" and "You cannot find the code?".
+  - Examine the code with the locked `id` in `users/{uid}`, then open the keys and the homes. Add the bills that are already on the phone, without duplicates.
+  - Get the changes of the other phone when the app opens. If two phones change the same bill, the last change is the valid one. A document with `gone` deletes the bill on the other phone.
+  - The user can make a new code only on a connected device. The new code locks the keys again, and the old code is not valid.
+  - [x] With an account and no bills, the app shows an empty home, not the example data
+  - [x] The access with a real Google account works on the public site (December 29, 2026)
+  - [x] The owner added a bill on the phone (December 29, 2026)
+  - [ ] The owner opens the data on a second device
+- [ ] A document of a deleted home or bill (`gone`) contains no data, but it stays. The deletion of the account must also delete it. This needs a change of the rules.
 - [ ] Deletion of the account, privacy page. Then show the section "Account" to all users.
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
@@ -47,6 +56,9 @@ Done when: the database shows no readable consumption or amount, and a second ph
 ## Phase 6: bills from PDF files
 - [ ] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
 - [ ] The app keeps only the dates, the consumption, the time bands and the amount
+- [ ] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
+- [ ] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
+- [ ] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
 - [ ] The user examines the values before the app saves them
 - [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
 - [ ] If the app does not know the supplier, the user writes the values by hand
@@ -80,6 +92,7 @@ Limits:
 - For other costs, the comparison between years includes only the categories that are in the two years.
 - For other costs, the app shows the overlap warning only if the category is the same.
 - Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
+- The sequence is: phase 5, phase 6, phase 4, phase 7. The owner already has the PDF files of the bills since 2023, but no file from "Portale Consumi".
 - Phase 5 comes before phase 4. Phase 4 adds a method to enter the bills and does not change the data format.
 - The section "Account" stays hidden until the privacy page and the deletion of the account are ready.
 - The app asks Google only for the email. It does not use the Firebase library.

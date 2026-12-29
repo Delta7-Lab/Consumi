@@ -149,9 +149,14 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The section "Account" stays hidden until the privacy page is ready. To see it, open the site with `#account` at the end of the address.
 - `account.js` uses the web addresses of Google and Firebase directly. Thus, the app loads no script from other sites. Do not add the Firebase library.
 - `GOOGLE_ID` in `account.js` is public, not a key. The site supplies the other settings at `/__/firebase/init.json`.
-- `store()` starts the save. The app compares the saved data with `sent`, the list of the items that the database has. It sends only the differences.
+- `store()` starts the exchange. `store(true)` only saves on the device. The app compares the saved data with `sent`, the list of the items that the database has. It sends only the differences.
 - **`ac` in the saved data must be the same as `link` in `consumi.account`.** If not, the app sends nothing. Thus, damaged or deleted data on the device does not delete the bills of the account. Do not remove this.
 - The first home is `casa` on all devices. Thus, each home has a different random id in the database (`ids`).
+- Each exchange has two steps: `receive()` gets the changes of the other devices, then the app sends its own changes. `merge()` puts the changes into the saved data.
+- If two devices change the same bill, the last save is the valid one. An item that this device did not send yet is never replaced.
+- **In `merge()`, save the data first, then `sent`.** In the opposite sequence, a failure looks like a deletion.
+- `users/{uid}` contains the connection id. A new code changes it. Then the other devices send nothing until the user writes the new code.
+- If a home is not in the database and has no `gone` mark, the device sends its copy again. It does not delete its bills.
 - A deleted bill or home stays as `{gone, t}` without data, so that a second phone can delete it too.
 
 | Document | Contents |

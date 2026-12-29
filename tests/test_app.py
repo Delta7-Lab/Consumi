@@ -366,7 +366,7 @@ with sync_playwright() as pw:
     a.screenshot(path=OUTPUT / 'account-offline.png'); a.click('#aX'); ok('the sign-out shows a warning for the changes', a.inner_text('#aQ') == '1 change is not in your account yet.'); a.click('#aB2')
     g.online = True; a.evaluate("dispatchEvent(new Event('online'))"); saved(); ok('the app saves the changes when the connection is back', len([1 for x in content() if x[0] == 'bill']) == 2)
     a.click('#dX'); a.locator('#list button').first.click(); a.fill('#iq', '78'); a.click('#fS'); saved(); ok('the app saves a changed bill', 78 in [x[1].get('q') for x in content() if x[0] == 'bill'])
-    a.locator('#list button').first.click(); a.click('#fD'); a.click('#fD'); saved(); ok('the app marks a deleted bill and removes its data', kinds().count('homes/bills/gone') == 1 and [set(d) for d in g.docs.values() if 'gone' in d] == [{'gone'}], kinds())
+    a.locator('#list button').first.click(); a.click('#fD'); a.click('#fD'); saved(); ok('the app marks a deleted bill and removes its data', kinds().count('homes/bills/gone') == 1 and [set(d) for d in g.docs.values() if 'gone' in d] == [{'gone', 't'}], kinds())
     add_home(a, 'Beach'); add_bill(a, '2025-01-01', '2025-01-31', '5', '9'); saved(); v = kinds(); ok('a new home gets its own key', v.count('users/keys') == 2 and v.count('homes') == 2, v)
     a.click('#bHome'); a.locator('.ed').nth(1).click(); a.click('#hD'); a.click('#hD'); a.click('#hX'); saved(); v = kinds()
     ok('a deleted home loses its key and its data', v.count('users/keys') == 1 and v.count('homes/gone') == 1 and v.count('homes/bills/gone') == 2 and len(a.evaluate('Object.keys(getAccount().ids)')) == 1, v)
@@ -390,13 +390,78 @@ with sync_playwright() as pw:
     v = a.evaluate("[Object.keys(localStorage), real]"); ok('the sign-out can delete all data from the device', v == [['consumi.preview'], None], v)
     v = a.evaluate("keyBox('readonly', (s) => s.count())"); ok('the sign-out deletes the personal key', v == 0, v)
     ok('the sign-out does not delete the data of the account', len([1 for x in content() if x[0] == 'bill']) == 3)
-    n = len(g.commits); sign_in(); ok('the app does not replace the data of a different device', a.inner_text('#aT') == 'This account has data' and len(g.commits) == n); a.click('#aZ'); a.wait_for_timeout(200)
-    ok('the user can sign out from this message', a.is_visible('#aG') and a.evaluate('getAccount()') is None)
+    n = len(g.commits); sign_in(); ok('the app does not replace the data of a different device', a.inner_text('#aT') == 'Open your bills' and len(g.commits) == n); a.click('#aC'); a.click('#aX'); a.wait_for_timeout(200)
+    ok('the user can sign out without the code', a.is_visible('#aG') and a.evaluate('getAccount()') is None)
 
     # the reply to the first save is lost, or a different device was first
     g.docs.clear(); sign_in(); g.lost = True; confirm(); until(a, '!sending'); a.evaluate('saveAccount()'); saved(); ok('the first save continues after a lost reply', kinds() == ['homes', 'users', 'users/keys'], kinds())
-    a.click('#aX'); a.click('#aO'); a.wait_for_timeout(200); g.docs.clear(); sign_in(); g.docs['users/user1'] = {'id': {'stringValue': 'other'}}; confirm(); until(a, '!sending'); a.click('#bData', force=True) if not a.is_visible('#dD') else None
+    a.click('#aX'); a.click('#aO'); a.wait_for_timeout(200); g.docs.clear(); sign_in(); g.docs['users/user1'] = {'id': {'stringValue': 'other'}, 't': {'timestampValue': 'x'}}; confirm(); until(a, '!sending'); a.click('#bData', force=True) if not a.is_visible('#dD') else None
     v = a.inner_text('#aS'); ok('the first save does not replace a different device', v.startswith('A different device started') and len(g.docs) == 1, v); ac.close()
+
+    # a second phone: two devices with one account
+    docs = {}
+    def device(name):
+        c2 = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); d = c2.new_page(); d.g = Google(c2, d, docs=docs)
+        d.on('pageerror', lambda e: errors.append(name + ': ' + str(e))); d.goto(PAGE + '#account'); return d
+    def sync(*devices):
+        for d in devices: d.evaluate('received = 0; saveAccount()'); until(d, '!sending')
+    def write_code(d, c): d.fill('#aJ', c); d.click('#aJb'); until(d, "!document.querySelector('#aJb').disabled")
+    state = lambda d: d.evaluate("[homes.map((h) => h.n).sort(), (real ?? []).map((b) => homes.find((h) => h.id === b.h).n + ' ' + b.a + ' ' + b.q).sort()]")
+    clean_state = lambda d: d.evaluate('[pending(), problem]') == [0, None]
+    A = a = device('A'); add_bill(A, '2025-01-01', '2025-01-31', '10', '1'); add_bill(A, '2025-02-01', '2025-02-28', '20', '2'); A.click('#bData'); sign_in(); code1 = confirm(); saved()
+    ok('with an account, the app shows no example data', not A.is_visible('#demo'))
+    B = a = device('B'); add_bill(B, '2025-02-01', '2025-02-28', '20', '2'); add_bill(B, '2025-03-01', '2025-03-31', '30', '3'); B.click('#bData'); n = len(B.g.commits); sign_in()
+    ok('the app asks for the code if the account has data', B.inner_text('#aT') == 'Open your bills' and '2 bills' in B.inner_text('#aJn'))
+    write_code(B, code1[:-1] + ('2' if code1[-1] != '2' else '3')); v = B.inner_text('#aJe'); ok('the app finds a typing error in the code', v.startswith('The code is not correct'), v)
+    other = B.evaluate('Encryption.newCode()'); write_code(B, other); v = B.inner_text('#aJe'); ok('the app rejects the code of a different account', v.startswith('This code is not for this account') and not B.evaluate('getAccount().link'), v)
+    ok('without the correct code, the app sends no data', len(B.g.commits) == n)
+    B.evaluate("window.realFetch = fetch; let n = 0; window.fetch = (u, o) => (String(u).includes('runQuery') && n++ > 0 ? Promise.reject(Error('x')) : realFetch(u, o))")
+    write_code(B, ' ' + code1.lower().replace('-', ' ')); until(B, '!sending')
+    ok('if the first exchange fails, the app deletes and sends nothing', len(B.g.commits) == n and len(state(B)[1]) == 2 and B.evaluate('getAccount().fresh'), state(B))
+    B.evaluate('window.fetch = realFetch'); sync(B, A); want = [['Home'], ['Home 2025-01-01 10', 'Home 2025-02-01 20', 'Home 2025-03-01 30']]
+    ok('the second phone opens the data and adds its bills without duplicates', state(A) == state(B) == want and clean_state(A) and clean_state(B), (state(A), state(B)))
+    ok('the page of the second phone shows the bills', B.locator('#list button').count() == 3)
+    n = len(A.g.commits) + len(B.g.commits); sync(A, B, A, B); ok('without changes, the devices send nothing', len(A.g.commits) + len(B.g.commits) == n)
+    edit = lambda d, day, q: d.evaluate("([day, q]) => { real = real.map((b) => (b.a === day ? { ...b, q } : b)); store() }", [day, q])
+    remove = lambda d, day: d.evaluate("(day) => { real = real.filter((b) => b.a !== day); store() }", day)
+    edit(B, '2025-01-01', 11); until(B, '!sending'); sync(A); ok('a change goes to the other device', 'Home 2025-01-01 11' in state(A)[1], state(A))
+    remove(A, '2025-03-01'); until(A, '!sending'); sync(B); ok('a deletion goes to the other device', state(B)[1] == state(A)[1] == ['Home 2025-01-01 11', 'Home 2025-02-01 20'], state(B))
+    B.click('#dX') if B.is_visible('#dD') else None
+    B.evaluate("Object.defineProperty(document, 'hidden', { value: false, configurable: true })"); edit(A, '2025-02-01', 21); until(A, '!sending'); B.evaluate("received = 0; document.dispatchEvent(new Event('visibilitychange'))"); until(B, '!sending')
+    ok('the app gets the changes when the user opens it again', '21' in B.inner_text('#list'), B.inner_text('#list'))
+    A.g.online = False; edit(A, '2025-01-01', 12); until(A, '!sending'); edit(B, '2025-01-01', 13); until(B, '!sending'); A.g.online = True; sync(A, B, A)
+    ok('if two devices change the same bill, the last save is the valid one', state(A) == state(B) and 'Home 2025-01-01 12' in state(A)[1], (state(A), state(B)))
+    A.g.online = False; edit(A, '2025-01-01', 14); until(A, '!sending'); remove(B, '2025-01-01'); until(B, '!sending'); A.g.online = True; sync(A, B)
+    ok('a change that was not sent stays, although the other device deleted the bill', state(A) == state(B) and 'Home 2025-01-01 14' in state(A)[1], (state(A), state(B)))
+
+    # homes
+    B.evaluate("homes.push({ id: 'b1', n: 'Beach', off: ['gas'] }); real.push({ ...real[0], id: 'beach1', h: 'b1', q: 50 }); store()"); until(B, '!sending'); sync(A)
+    ok('a new home goes to the other device with its hidden sections', state(A) == state(B) and A.evaluate("homes.find((h) => h.n === 'Beach').off") == ['gas'], state(A))
+    A.evaluate("homes.find((h) => h.n === 'Beach').n = 'Lake'; store()"); until(A, '!sending'); sync(B); ok('a new name goes to the other device', state(B)[0] == ['Home', 'Lake'], state(B))
+    drop = "homes = homes.filter((h) => h.n !== 'Lake'); real = real.filter((b) => homes.some((h) => h.id === b.h)); if (!home()) S.h = homes[0].id; store()"
+    B.evaluate("S.h = homes.find((h) => h.n === 'Lake').id"); A.evaluate(drop); until(A, '!sending'); sync(B); ok('the deletion of a home goes to the other device', state(A) == state(B) and state(B)[0] == ['Home'] and B.evaluate('!!home()'), state(B))
+    B.evaluate("homes.push({ id: 'b2', n: 'Lake' }); real.push({ ...real[0], id: 'lake1', h: 'b2', q: 60 }); store()"); until(B, '!sending'); sync(A)
+    B.g.online = False; B.evaluate("real.push({ ...real[0], id: 'lake2', h: 'b2', a: '2025-06-01', b: '2025-06-30', q: 61 }); store()"); until(B, '!sending'); A.evaluate(drop); until(A, '!sending'); B.g.online = True; sync(B, A)
+    v = state(A); ok('a home with a change that was not sent stays', state(A) == state(B) and v[0] == ['Home', 'Lake'] and len([x for x in v[1] if x.startswith('Lake')]) == 2, (state(A), state(B)))
+
+    # a new code
+    a = A; A.click('#bData') if not A.is_visible('#dD') else None; A.click('#aNw'); A.wait_for_selector('#dA[open]'); v = A.is_visible('#aOld'); B.g.online = False; edit(B, '2025-02-01', 22); until(B, '!sending')
+    A.screenshot(path=OUTPUT / 'account-new-code.png'); A.click('#aC'); ok('the user can cancel the new code', v and docs['users/user1']['id'] == {'stringValue': A.evaluate('getAccount().link')})
+    A.click('#aNw'); A.wait_for_selector('#dA[open]'); code2 = confirm(); until(A, "!document.querySelector('#dA').open"); sync(A); ok('the device with the new code continues to work', clean_state(A) and code2 != code1, A.evaluate('problem'))
+    B.g.online = True; n = len(B.g.commits); sync(B); B.click('#bData') if not B.is_visible('#dD') else None; v = B.inner_text('#aS'); ok('the other device asks for the new code and sends nothing', v.startswith('A different device made a new recovery code') and len(B.g.commits) == n and B.is_visible('#aU'), v)
+    a = B; B.click('#aU'); B.wait_for_selector('#dA[open]'); write_code(B, code1); ok('the old code is not valid', B.is_visible('#aJe')); write_code(B, code2); until(B, '!sending'); sync(A)
+    ok('with the new code, the device sends its changes', clean_state(B) and state(A) == state(B) and 'Home 2025-02-01 22' in state(A)[1], (state(A), state(B)))
+    C = a = device('C'); C.click('#bData'); sign_in(); write_code(C, code2); until(C, '!sending'); ok('a phone without bills opens all the data', state(C) == state(A) and not C.is_visible('#demo'), state(C))
+    before = state(C); C.click('#aX'); C.click('#aO'); C.wait_for_timeout(200); sign_in(); write_code(C, code2); until(C, '!sending'); sync(A); ok('a sign-out and a new sign-in make no duplicates', state(C) == before == state(A), state(C))
+
+    # the user lost the code
+    D = a = device('D'); D.click('#bData'); sign_in(); D.click('#aLo'); D.click('#aC'); ok('the user can go back to the code', D.is_visible('#aJ')); D.click('#aLo'); D.click('#aEm')
+    ok('the user must confirm the deletion of the account data', 'Confirm' in D.inner_text('#aEm') and 'users/user1' in docs); D.click('#aEm'); D.wait_for_selector('[data-step=code]:visible')
+    v = [p for p, x in docs.items() if 'd' in x]; ok('the account does not contain encrypted data after the deletion', not v, v)
+    sync(A); A.click('#bData') if not A.is_visible('#dD') else None; v = A.inner_text('#aS'); ok('the other devices keep their bills after the deletion', state(A) == before and v.startswith('The account has no data now'), (state(A), v))
+    code3 = confirm(); until(D, '!sending'); sync(A); a = A; A.click('#aU'); A.wait_for_selector('#dA[open]'); write_code(A, code3); until(A, '!sending'); sync(D, A)
+    ok('a different device puts its bills into the new account', state(A)[1] == state(D)[1] == before[1] and clean_state(A), (state(A), state(D)))
+    for d in (A, B, C, D): d.context.close()
 
     # screens of the account
     for lang in ('it-IT', 'en-US'):
@@ -409,7 +474,7 @@ with sync_playwright() as pw:
                 v = a.evaluate("(i) => [document.querySelector(i), ...document.querySelectorAll(i + ' button')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.innerText)", box)
                 ok(f'the account screen "{name}" fits a screen of {w} px, {lang}', not v, v)
         screens('start', '#dD'); sign_in(); screens('code', '#dA'); a.click('#aN'); a.fill('#aI1', 'x'); a.click('#aY'); screens('confirm', '#dA'); a.click('#aC'); confirm(); saved()
-        a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('data', '#dA'); ac.close()
+        a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); ac.close()
 
     # encryption
     r = p.evaluate('''async () => {

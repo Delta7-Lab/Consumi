@@ -12,7 +12,8 @@ const ACC_KEY = 'consumi.account',
 /* Data of the account on this device:
    uid, email, refresh = the access. link = id of the connection, if the user confirmed the code.
    made = true after the first save. ids = id of each home in the database. keys = locked keys of the homes.
-   sent = text of each item that the database has. at = time of the last save. again = the access is not valid. */
+   sent = text of each item that the database has. at = time of the last save. again = the access is not valid.
+   seen = for each home, time of the last change from the database. fresh = true before the first "merge". */
 const getAccount = () => {
     try {
       return JSON.parse(localStorage.getItem(ACC_KEY));
@@ -150,16 +151,30 @@ const commit = async (a, writes) =>
     { writes },
     { Authorization: 'Bearer ' + (await getToken(a)) },
   );
-/* Get the document of the user. If the account has no data, the result is null. */
-async function getUser(a) {
+/* Get a document, or null if it is not there. For a home that is not there, the rules give the status 403. */
+async function getDocument(a, path) {
   try {
-    return await ask(DATABASE + (await documents()) + '/users/' + a.uid, {
+    return await ask(DATABASE + (await documents()) + '/' + path, {
       headers: { Authorization: 'Bearer ' + (await getToken(a)) },
     });
   } catch (e) {
-    if (e.status === 404) return null;
+    if (e.status === 404 || (e.status === 403 && path.startsWith('homes/'))) return null;
     throw e;
   }
+}
+/* If the account has no data, the result is null. */
+const getUser = (a) => getDocument(a, 'users/' + a.uid);
+/* Get the documents of a collection, all of them or only the documents after a time. */
+async function getList(a, parent, collectionId, after) {
+  const field = { fieldPath: 't' },
+    q = { from: [{ collectionId }], orderBy: [{ field }] };
+  if (after) q.where = { fieldFilter: { field, op: 'GREATER_THAN', value: { timestampValue: after } } };
+  const r = await askJson(
+    `${DATABASE}${await documents()}/${parent}:runQuery`,
+    { structuredQuery: q },
+    { Authorization: 'Bearer ' + (await getToken(a)) },
+  );
+  return r.map((x) => x.document).filter(Boolean);
 }
 /* First save. It also contains the id of the connection, locked with the personal key: a second phone uses it to
    examine the code. The save must not replace the data of a different device. */
@@ -219,8 +234,149 @@ const pending = () => {
   return d ? d.changed.length + d.gone.length : 0;
 };
 
+/* Get the changes of the other devices. If two devices change the same bill, the last save is the valid one. */
+const plain = (d) => ({
+    v: +d.fields.v.integerValue,
+    iv: d.fields.iv.stringValue,
+    d: d.fields.d.stringValue,
+  }),
+  lastPart = (name) => name.split('/').pop(),
+  isGone = (d) => !!d.fields.gone;
+async function receive(a, me) {
+  const user = await getUser(a);
+  if (!user) throw Problem('empty');
+  if (user.fields.id.stringValue !== a.link) throw Problem('code');
+  const keys = {},
+    known = Object.keys(a.sent).filter((p) => p.split('/').length === 2);
+  for (const d of await getList(a, 'users/' + a.uid, 'keys')) keys[lastPart(d.name)] = plain(d);
+  const news = await Promise.all(
+    [...new Set([...Object.keys(keys), ...known.map(lastPart)])].map(async (id) => {
+      const d = await getDocument(a, 'homes/' + id);
+      if (!d || isGone(d) || !keys[id]) return { id, gone: !!d && isGone(d), lost: true };
+      const k = await Encryption.homeKey(await Encryption.unlockHome(me, keys[id], id)),
+        read = async (x, place) => JSON.stringify(await Encryption.decrypt(k, plain(x), id, place)),
+        // Read the last 5 minutes again: a save can become visible after a more recent save.
+        seen = a.seen?.[id],
+        bills = await getList(a, 'homes/' + id, 'bills', seen && new Date(seen - 5 * 60e3).toISOString());
+      return {
+        id,
+        text: await read(d, 'home'),
+        bills: await Promise.all(
+          bills.map(async (b) => [lastPart(b.name), isGone(b) ? null : await read(b, lastPart(b.name))]),
+        ),
+        seen: Math.max(seen ?? 0, ...bills.map((b) => Date.parse(b.fields.t.timestampValue))),
+      };
+    }),
+  );
+  return merge(a, keys, news);
+}
+/* Put the changes into the saved data. This function has no "await": thus, no other change can occur in the middle.
+   An item that this device changed and did not send yet stays as it is. The next step sends it. */
+function merge(old, keys, news) {
+  const now = localStorage.getItem(KEY),
+    was = now && JSON.parse(now);
+  // A different tab saved data, and this tab does not have it yet.
+  if (JSON.stringify([was?.homes, was?.bills]) !== JSON.stringify([homes, real])) load();
+  const a = getAccount();
+  if (a?.link !== old.link || linkId !== a.link) throw Problem('stop');
+  const before = JSON.stringify([homes, real]),
+    homeText = (h) => JSON.stringify({ n: h.n, off: h.off ?? [] }),
+    billText = ({ id, h, ...b }) => JSON.stringify(b),
+    alive = news.filter((x) => !x.lost),
+    find = (id) => homes.find((h) => a.ids[h.id] === id);
+  real ??= [];
+  if (a.fresh) {
+    // First connection of this device: find the same homes and the same bills.
+    const name = (n) => (/^(home|casa)$/i.test(n) ? 'home' : n.toLowerCase()),
+      same = (b) => [b.u, b.t, b.a, b.b, b.q, b.c].join();
+    for (const x of alive) {
+      const n = name(JSON.parse(x.text).n),
+        h = find(x.id) ?? homes.find((z) => !Object.hasOwn(a.ids, z.id) && name(z.n) === n);
+      if (!h) continue;
+      a.ids[h.id] = x.id;
+      const there = new Set(x.bills.map(([id]) => id));
+      for (const [id, s] of x.bills) {
+        if (s === null || real.some((b) => b.h === h.id && b.id === id)) continue;
+        const b = real.find((z) => z.h === h.id && !there.has(z.id) && same(z) === same(JSON.parse(s)));
+        if (b) b.id = id;
+      }
+    }
+    if (alive.length)
+      homes = homes.filter(
+        (h) => h.id !== 'casa' || Object.hasOwn(a.ids, h.id) || real.some((b) => b.h === h.id),
+      );
+    delete a.fresh;
+  }
+  /* The new text applies only if this device did not change the item. */
+  const news1 = (p, s, local, apply) => {
+    const base = a.sent[p];
+    if (s === (base ?? null)) return;
+    if (local === base) apply();
+    if (s === null) delete a.sent[p];
+    else a.sent[p] = s;
+  };
+  for (const x of news) {
+    const place = 'homes/' + x.id;
+    let h = find(x.id);
+    if (x.lost) {
+      const mine = h ? real.filter((b) => b.h === h.id) : [],
+        changed =
+          h &&
+          (a.sent[place] !== homeText(h) ||
+            mine.some((b) => a.sent[`${place}/bills/${b.id}`] !== billText(b)));
+      // A different device deleted the home. If this device has changes for it, keep it as a new home.
+      if (h && x.gone && !changed) {
+        homes = homes.filter((z) => z !== h);
+        real = real.filter((b) => b.h !== h.id);
+      }
+      for (const p in a.sent) if (p === place || p.startsWith(place + '/')) delete a.sent[p];
+      if (h) delete a.ids[h.id];
+      delete a.keys[x.id];
+      continue;
+    }
+    a.keys[x.id] = keys[x.id];
+    news1(place, x.text, h && homeText(h), () => {
+      if (!h) {
+        homes.push((h = { id: x.id }));
+        a.ids[h.id] = x.id;
+      }
+      Object.assign(h, JSON.parse(x.text));
+    });
+    for (const [id, s] of x.bills) {
+      const p = `${place}/bills/${id}`,
+        i = h ? real.findIndex((b) => b.h === h.id && b.id === id) : -1,
+        next = s && { id, h: h?.id, ...JSON.parse(s) };
+      // If this version of the app does not know the item, do not touch it.
+      if (h && next && !clean(next)) continue;
+      news1(p, s, i < 0 ? undefined : billText(real[i]), () => {
+        if (!h) return;
+        if (!next) real.splice(i, 1);
+        else if (i < 0) real.push(next);
+        else real[i] = next;
+      });
+    }
+    (a.seen ??= {})[x.id] = x.seen;
+  }
+  if (!homes.length) homes = [{ id: 'casa', n: T('Home') }];
+  const changed = before !== JSON.stringify([homes, real]);
+  if (!home()) S.h = homes[0].id;
+  // First the data, then the list "sent". In the opposite sequence, a failure looks like a deletion.
+  store(true);
+  if (!canSave) throw Problem('key');
+  a.at = Date.now();
+  setAccount(a);
+  if (changed) {
+    S.y = S.k = null;
+    draw();
+    if ($('dH').open && $('hF').hidden) hV();
+    if ($('dD').open) dataV();
+  }
+  return a;
+}
+
 /* The rules of the database examine each item. Small groups stay below their limits. */
 const GROUP = 20;
+let received = 0;
 async function sendAll() {
   let c = connected();
   if (!c) return;
@@ -228,10 +384,18 @@ async function sendAll() {
   const me = await keyBox('readonly', (s) => s.get('me')).catch(() => null);
   if (!me) throw Problem('key');
   const name = await documents();
+  const noKey = (h) => !Object.hasOwn(c.a.ids, h.id) || !Object.hasOwn(c.a.keys, c.a.ids[h.id]);
   if (!c.a.made) c.a = await makeUser(c.a, me, name);
+  else if (c.a.fresh || Date.now() - received > 30e3 || c.saved.homes.some(noKey)) {
+    // Before a new home gets a key, make sure that a different device did not make a new code.
+    await receive(c.a, me);
+    received = Date.now();
+    c = connected();
+    if (!c) return;
+  }
 
   // A new home gets a random id and a random key. The first home has the same id on all devices.
-  const add = c.saved.homes.filter((h) => !Object.hasOwn(c.a.ids, h.id));
+  const add = c.saved.homes.filter(noKey);
   if (add.length) {
     const made = [];
     for (const h of add) {
@@ -319,7 +483,7 @@ async function saveAccount() {
     sendAgain = false;
     problem = null;
     try {
-      await (navigator.locks ? navigator.locks.request(ACC_KEY, sendAll) : sendAll());
+      await alone(sendAll);
     } catch (e) {
       problem = e.kind ?? 'server';
       if (!e.kind) console.warn('The app did not save the data in the account.', e.name);
@@ -330,19 +494,95 @@ async function saveAccount() {
   showAccount();
 }
 
-/* Connect this device after the user confirms the code. */
-async function connect(code) {
+/* Connect this device after the user confirms the code. "user" is the document of an account that has data. */
+async function connect(code, user) {
   const a = getAccount(),
-    link = randomId(),
-    me = await Encryption.keyFromCode(code);
+    link = user ? user.fields.id.stringValue : randomId(),
+    me = await Encryption.keyFromCode(code),
+    // With a new code from a different device, this device keeps the list of the items that it sent.
+    same = user && connected() && Object.keys(a.sent).length;
+  if (user) await checkCode(a, me, user);
   await keyBox('readwrite', (s) => s.put(me, 'me'));
   if (!a || !(await keyBox('readonly', (s) => s.get('me')))) throw Problem('key');
-  setAccount({ ...a, link, made: false, ids: {}, keys: {}, sent: {} });
+  received = 0;
+  setAccount(
+    same
+      ? { ...a, link }
+      : { ...a, link, made: !!user, fresh: !!user, ids: {}, keys: {}, sent: {}, seen: {} },
+  );
   linkId = link;
-  store();
-  if (connected()) return saveAccount();
+  real ??= []; // no example data with an account
+  store(); // this also starts the exchange of data
+  if (connected()) return;
   await disconnect();
   throw Problem('key');
+}
+/* The document of the user contains its id, locked with the personal key. */
+async function checkCode(a, me, user) {
+  try {
+    const x = await Encryption.decrypt(me, plain(user), a.uid, 'account');
+    if (x.id === user.fields.id.stringValue) return;
+  } catch (e) {}
+  throw Problem('wrong');
+}
+/* Only one tab at a time changes the account. */
+const alone = (work) => (navigator.locks ? navigator.locks.request(ACC_KEY, work) : work());
+/* Lock all the keys of the homes with a new code. Then the old code is not valid. */
+const renewCode = (code) =>
+  alone(async () => {
+    const c = connected();
+    if (!c?.a.made) throw Problem('stop');
+    const old = await keyBox('readonly', (s) => s.get('me')),
+      me = await Encryption.keyFromCode(code),
+      user = await getUser(c.a),
+      name = await documents(),
+      link = randomId(),
+      keys = {};
+    if (!user || user.fields.id.stringValue !== c.a.link) throw Problem('code');
+    for (const d of await getList(c.a, 'users/' + c.a.uid, 'keys')) {
+      const id = lastPart(d.name);
+      keys[id] = await Encryption.lockHome(me, await Encryption.unlockHome(old, plain(d), id), id);
+    }
+    const check = lockedFields(await Encryption.encrypt(me, { id: link }, c.a.uid, 'account'));
+    // All the changes occur together, and only if no other device changed the code at the same time.
+    await commit(c.a, [
+      {
+        update: { name: `${name}/users/${c.a.uid}`, fields: { ...check, id: text(link) } },
+        updateTransforms: TIME,
+        currentDocument: { updateTime: user.updateTime },
+      },
+      ...Object.entries(keys).map(([id, k]) => ({
+        update: { name: `${name}/users/${c.a.uid}/keys/${id}`, fields: lockedFields(k) },
+        updateTransforms: TIME,
+      })),
+    ]);
+    await keyBox('readwrite', (s) => s.put(me, 'me'));
+    const a = changeAccount(c.a, (x) => Object.assign(x, { link, keys }));
+    linkId = a.link;
+    store(true);
+  });
+/* Delete the data of the account, for a user who lost the code. The data on this device stays. */
+async function emptyAccount() {
+  const a = getAccount(),
+    name = (await documents()) + '/',
+    remove = async (paths) => {
+      for (let i = 0; i < paths.length; i += GROUP)
+        await commit(
+          a,
+          paths.slice(i, i + GROUP).map((p) => ({ delete: p })),
+        );
+    },
+    user = `${name}users/${a.uid}`,
+    homeIds = (await getList(a, 'users/' + a.uid, 'keys')).map((d) => lastPart(d.name));
+  // Sequence: bills, homes, keys, user. The rules read the home of each bill.
+  for (const id of homeIds) {
+    if (await getDocument(a, 'homes/' + id)) {
+      await remove((await getList(a, 'homes/' + id, 'bills')).map((d) => d.name));
+      await remove([`${name}homes/${id}`]);
+    }
+    await remove([`${user}/keys/${id}`]);
+  }
+  await remove([user]);
 }
 /* Remove the access, the locked keys and the personal key from this device. The bills stay. */
 async function disconnect() {
