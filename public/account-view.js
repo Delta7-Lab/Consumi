@@ -79,31 +79,60 @@ function showAccount() {
 /* One step of the dialog */
 const TITLES = {
   code: () => T('Your recovery code'),
+  check: () => T('Confirm the code'),
   confirm: () => T('Confirm the code'),
+  keep: () => T('The new code is active'),
   open: () => T('Open your bills'),
   lost: () => T('You cannot find the code?'),
   out: () => T('Sign out?'),
 };
 function openStep(step) {
   for (const e of $('dA').querySelectorAll('[data-step]')) e.hidden = e.dataset.step !== step;
+  for (const e of $('dA').querySelectorAll('[data-new]')) e.hidden = (e.dataset.new === 'yes') !== renew;
+  // A password manager keeps the code with the email of the account.
+  for (const e of $('dA').querySelectorAll('[name=username]')) e.value = getAccount()?.email ?? '';
+  hideCode();
   $('aT').textContent = TITLES[step]();
-  const back = { confirm: 'code', lost: 'open' }[step];
-  $('aC').textContent = back ? T('Back') : T('Cancel');
+  const back = { check: 'code', confirm: renew ? 'code' : 'check', lost: 'open' }[step];
+  $('aC').textContent = back ? T('Back') : step === 'keep' ? T('Close') : T('Cancel');
   $('aC').onclick = () => (back ? openStep(back) : $('dA').close());
   if (!$('dA').open) $('dA').showModal();
   $('aT').focus();
   $('dA').scrollTop = 0;
 }
+/* The user can see the characters in the fields for the code. */
+const hideCode = () => {
+  for (const e of $('dA').querySelectorAll('[data-show]')) {
+    $(e.dataset.show).type = 'password';
+    e.textContent = T('Show');
+  }
+};
+for (const e of $('dA').querySelectorAll('[data-show]'))
+  e.onclick = () => {
+    const hidden = $(e.dataset.show).type === 'password';
+    $(e.dataset.show).type = hidden ? 'text' : 'password';
+    e.textContent = hidden ? T('Hide') : T('Show');
+  };
+/* Some browsers let the app offer the code to their password manager. The others examine the form that the user
+   sends. The app does not keep the code. */
+const offerCode = (password) => {
+  try {
+    navigator.credentials
+      .store(new PasswordCredential({ id: getAccount().email, name: 'Track my Bills', password }))
+      .catch(() => {});
+  } catch (e) {}
+};
+const plainCode = (s) => s.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[\s-]/g, '');
 /* The code stays only in memory. If the user closes the dialog, the app makes a new code the next time. */
 $('dA').onclose = () => {
   code = null;
   renew = false;
-  $('aK').textContent = $('aJ').value = $('aI1').value = $('aI2').value = '';
+  hideCode();
+  $('aK').textContent = '';
+  for (const i of ['aS1', 'aS2', 'aJ', 'aJ2', 'aI1', 'aI2']) $(i).value = '';
 };
 async function startCode() {
   $('aV').hidden = true;
-  $('aOld').hidden = !renew;
-  $('aFirst').hidden = renew;
   $('aH').textContent = '';
   $('aM').disabled = true;
   try {
@@ -123,6 +152,8 @@ async function startCode() {
       .split('-')
       .map((g, i) => `<li><small>${i + 1}</small>${g}</li>`)
       .join('');
+    // An old code stays valid until the user confirms the new one. Thus, do not offer the new code before that.
+    $('aS1').value = renew ? '' : code;
     openStep('code');
   } catch (e) {
     tell(e);
@@ -157,7 +188,9 @@ $('dA').querySelector('[data-step=open]').onsubmit = async (e) => {
   try {
     const user = await getUser(getAccount());
     if (!user) throw Problem('empty');
-    await connect($('aJ').value, user);
+    const written = $('aJ').value;
+    await connect(written, user);
+    offerCode(written);
     $('dA').close();
   } catch (x) {
     if (x.kind === 'wrong')
@@ -206,8 +239,25 @@ $('aF').onclick = () =>
     T('Track my Bills: recovery code') + '\r\n\r\n' + code + '\r\n\r\n' + returnTo() + '\r\n',
     'text/plain',
   );
-/* Ask for two random groups, in their sequence. */
-$('aN').onclick = () => {
+$('dA').querySelector('[data-step=code]').onsubmit = (e) => {
+  e.preventDefault();
+  if (renew) return askGroups();
+  offerCode(code);
+  $('aJ2').value = '';
+  $('aJ2e').hidden = true;
+  openStep('check');
+  $('aJ2').focus();
+};
+/* The password manager fills in the code, or the user writes it. */
+$('dA').querySelector('[data-step=check]').onsubmit = (e) => {
+  e.preventDefault();
+  $('aJ2e').hidden = plainCode($('aJ2').value) === plainCode(code);
+  if ($('aJ2e').hidden) return useCode($('aJ2b'));
+  $('aJ2e').textContent = T('This is not the code that the app showed. Go back and compare it.');
+};
+/* For a code on paper, ask for two random groups, in their sequence. */
+$('aPa').onclick = askGroups;
+function askGroups() {
   const first = crypto.getRandomValues(new Uint32Array(2)),
     a = first[0] % 7,
     b = (a + 1 + (first[1] % 6)) % 7;
@@ -219,32 +269,37 @@ $('aN').onclick = () => {
   $('aW').hidden = true;
   openStep('confirm');
   $('aI1').focus();
-};
-$('dA').querySelector('[data-step=confirm]').onsubmit = async (e) => {
+}
+$('dA').querySelector('[data-step=confirm]').onsubmit = (e) => {
   e.preventDefault();
-  const right = groups.every((g, i) => {
-    const s = $('aI' + (i + 1))
-      .value.toUpperCase()
-      .replace(/O/g, '0')
-      .replace(/[IL]/g, '1');
-    return s.replace(/[\s-]/g, '') === code.split('-')[g];
-  });
+  const right = groups.every((g, i) => plainCode($('aI' + (i + 1)).value) === code.split('-')[g]);
   $('aW').hidden = right;
   if (!right) {
     $('aW').textContent = T('These groups are not correct. Compare them with the code that you saved.');
     return;
   }
-  $('aY').disabled = true;
+  useCode($('aY'));
+};
+async function useCode(button) {
+  button.disabled = true;
   try {
     await (renew ? renewCode(code) : connect(code));
-    $('dA').close();
+    if (renew && $('dA').open) {
+      $('aS2').value = code;
+      openStep('keep');
+    } else $('dA').close();
   } catch (x) {
     $('dA').close();
     tell(x);
   }
-  $('aY').disabled = false;
+  button.disabled = false;
   dataV();
   draw();
+}
+$('dA').querySelector('[data-step=keep]').onsubmit = (e) => {
+  e.preventDefault();
+  offerCode($('aS2').value);
+  $('dA').close();
 };
 $('aX').onclick = () => {
   $('aD2').checked = false;

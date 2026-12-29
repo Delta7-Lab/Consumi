@@ -48,10 +48,11 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
   - [x] The access with a real Google account works on the public site (December 29, 2026)
   - [x] The owner added a bill on the phone (December 29, 2026)
   - [x] The owner opened the data on a second device: a phone and a computer (December 29, 2026)
-- [ ] Easier recovery code. The owner found the code difficult to enter (December 29, 2026).
+- [x] Easier recovery code. The owner found the code difficult to enter (December 29, 2026).
   - Let the password manager of the phone or browser save the code and fill it in. The user can still write or paste it.
   - Do not weaken the encryption. The app must not keep the code or send it to the database.
-  - Test this on a real iPhone with Chrome.
+  - The app offers a new code to the password manager only after the new code is active.
+  - [ ] Test this on a real iPhone with Chrome.
 - [ ] Guide on the site, in English and Italian, with simple words. "Your data" and the dialog for the code contain a link to it. Subjects:
   - what an account does, and what occurs without an account
   - what the recovery code is, where to keep it, and what to do if it is lost

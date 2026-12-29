@@ -54,7 +54,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Excel | Download a CSV file |
 | Home screen | The app has an icon and opens without the browser bars. |
 | Update | The app shows a message when a new version is available. The button "Update" loads it. |
-| Account | Optional and not visible yet. Encrypted save, and the same data on two or more devices with a recovery code. |
+| Account | Optional and not visible yet. Encrypted save, and the same data on two or more devices with a recovery code. A password manager can save the code and fill it in. |
 | Deletion | Delete one utility, one home or all the data |
 
 ## Tech stack
@@ -187,6 +187,7 @@ A bill period can have a maximum of approximately 3 years (1101 days).
 - The downloaded backup is **not** encrypted. Keep it in a safe place.
 - If you delete the browser data, you delete the bills. Download a backup regularly.
 - With an account, the device encrypts the bills before it sends them. The database shows only the email, the number of items and the time of each save. `CLAUDE.md` gives the full design.
+- The app does not keep the recovery code. If the user agrees, the password manager of the browser saves it. With the standard settings, Google has the key of its password manager.
 
 This repository is public. Do not add real bills, backups, names, addresses or keys.
 

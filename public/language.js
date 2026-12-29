@@ -298,11 +298,30 @@ const LANG_KEY = 'consumi.lang',
       'Questo codice apre le tue bollette su un altro telefono. Lo crea il tuo telefono: noi non lo conosciamo e non possiamo recuperarlo.',
     Copy: 'Copia',
     'Download as a file': 'Scarica come file',
-    'Keep the code in a place that you can find without this phone: a password manager, or paper at home.':
-      'Conservalo dove lo ritrovi senza questo telefono: un gestore di password, un foglio in casa.',
+    'Tap "Continue". If the browser asks you to save a password, accept. The password is this code.':
+      'Tocca "Continua". Se il browser ti propone di salvare una password, accetta: è questo codice.',
+    'If the browser does not ask, keep the code in a password manager or on paper, not only on this phone.':
+      'Se non te lo propone, conservalo in un gestore di password o su carta, non solo su questo telefono.',
+    'Copy the code or write it on paper. After the confirmation, you can also save it in the password manager.':
+      'Copia il codice o scrivilo su carta. Dopo la conferma potrai salvarlo anche nel gestore di password.',
+    'With the standard settings, Google has the key of its password manager. For more privacy, use a different manager or paper.':
+      'Con le impostazioni normali, Google ha la chiave del suo gestore di password. Per più riservatezza usane un altro, o la carta.',
+    Continue: 'Continua',
+    'Tap the field and select the saved password. You can also paste or write the code. Thus, we are sure that you have it.':
+      'Tocca il campo e scegli la password salvata. Puoi anche incollare o scrivere il codice. Così siamo sicuri che lo hai davvero.',
+    'This is not the code that the app showed. Go back and compare it.':
+      'Non è il codice mostrato dall’app. Torna indietro e confrontalo.',
+    'The code is on paper': 'Ho il codice su carta',
+    Show: 'Mostra',
+    Hide: 'Nascondi',
+    'The new code is active': 'Il nuovo codice è attivo',
+    'The old code is not valid now. Your other devices will ask for the new code.':
+      'Il vecchio codice non vale più. Gli altri tuoi dispositivi ti chiederanno quello nuovo.',
+    'Tap "Finish". If the browser asks you to update the saved password, accept. If it does not ask, change the password in your password manager.':
+      'Tocca "Fine". Se il browser ti propone di aggiornare la password salvata, accetta. Se non lo fa, cambiala tu nel gestore di password.',
+    Finish: 'Fine',
     'If you lose the code and all your devices, you cannot open the bills in the account.':
       'Se perdi il codice e tutti i tuoi dispositivi, le bollette nell’account non si aprono più.',
-    'The code is in a safe place': 'Ho conservato il codice',
     'The code is copied.': 'Codice copiato.',
     'The app cannot copy the code. Write it on paper or download the file.':
       'L’app non riesce a copiare il codice. Scrivilo su carta o scarica il file.',
@@ -343,8 +362,10 @@ const LANG_KEY = 'consumi.lang',
       'Questo codice non è di questo account. Se ne hai creato uno nuovo, scrivi quello.',
     'Empty the account and start again': 'Svuota l’account e ricomincia',
     'Confirm: delete all the data of the account': 'Conferma: cancella tutti i dati dell’account',
-    'Your account already contains encrypted bills. Write the recovery code to open them here.':
-      'Il tuo account contiene già delle bollette cifrate. Scrivi il codice di recupero per aprirle qui.',
+    'Your account already contains encrypted bills. To open them here, you need the recovery code.':
+      'Il tuo account contiene già delle bollette cifrate. Per aprirle qui serve il codice di recupero.',
+    'Tap the field and select the saved password. You can also paste or write the code.':
+      'Tocca il campo e scegli la password salvata. Puoi anche incollare o scrivere il codice.',
     'Recovery code': 'Codice di recupero',
     'Hyphens and spaces are not important.': 'Trattini e spazi non contano.',
     'Open the bills': 'Apri le bollette',
