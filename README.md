@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phases 1 and 3 of 7 are complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. Phase 5 is in progress, and the accounts are not visible to the users yet. `PLAN.md` shows the next phases:
+Phases 1 and 3 of 7 are complete. Phase 2 is in progress. The site is https://track-my-energy-bills.web.app. Phase 5 is almost complete: the accounts are visible to all users, and the test of the deletion is the last step. `PLAN.md` shows the next phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -54,9 +54,10 @@ A build, a server and an installation are not necessary. The app shows example d
 | Excel | Download a CSV file |
 | Home screen | The app has an icon and opens without the browser bars. |
 | Update | The app shows a message when a new version is available. The button "Update" loads it. |
-| Account | Optional and not visible yet. Encrypted save, and the same data on two or more devices with a recovery code. A password manager can save the code and fill it in. |
+| Account | Optional. Encrypted save, and the same data on two or more devices with a recovery code. A password manager can save the code and fill it in. |
 | Guide | A page about the saved data, the recovery code, a second device and the backup |
-| Deletion | Delete one utility, one home or all the data |
+| Privacy | A page about the data, its location, its duration and the rights of the user |
+| Deletion | Delete one utility, one home, all the data on the device, or the account with all its data |
 
 ## Tech stack
 | Area | Technology |
@@ -96,7 +97,8 @@ public/                  the app
   account.js             access with Google and save of the encrypted data
   account-view.js        section "Account" and its dialog
   guide.html             page "Guide"
-  guide.js               language and links of the guide
+  privacy.html           page "Privacy"
+  guide.js               language and links of the two pages
 tests/
   test_app.py            all the tests of the app
   test_check_pr.py       tests of the pull request check

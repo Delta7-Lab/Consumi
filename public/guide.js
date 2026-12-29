@@ -1,16 +1,11 @@
-/* Page "Guide". It uses only language.js. */
+/* Pages "Guide" and "Privacy". They use only language.js. */
 'use strict';
 
 {
   const $ = (i) => document.getElementById(i),
     fromCode = location.search === '?tab', // the dialog for the code opens the guide in a new tab
-    title = () => (document.title = T('Track my Bills: guide'));
-  let account = fromCode;
-  try {
-    account ||= !!(localStorage.getItem('consumi.account') || localStorage.getItem('consumi.preview'));
-  } catch (e) {}
-  // Until the privacy page is ready, the app shows the account only to some persons. Refer to accountVisible().
-  for (const e of document.querySelectorAll('[data-account]')) e.hidden = !account;
+    name = document.title,
+    title = () => (document.title = T(name));
   title();
   $('lang').onclick = (e) => {
     const l = e.target.dataset.l;

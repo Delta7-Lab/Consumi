@@ -6,11 +6,11 @@
 let GOOGLE_ID = '64691027056-jts73fis9f3n4s2rfnsrjntsk8vhprmh.apps.googleusercontent.com';
 const ACC_KEY = 'consumi.account',
   SIGN_KEY = 'consumi.signin',
-  PREVIEW_KEY = 'consumi.preview',
   CODE_ERRORS = /TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN/;
 
 /* Data of the account on this device:
    uid, email, refresh = the access. link = id of the connection, if the user confirmed the code.
+   again = 'deleted' if the account is not there.
    made = true after the first save. ids = id of each home in the database. keys = locked keys of the homes.
    sent = text of each item that the database has. at = time of the last save. again = the access is not valid.
    seen = for each home, time of the last change from the database. fresh = true before the first "merge". */
@@ -77,8 +77,9 @@ const getProject = async () => (project ??= await ask('/__/firebase/init.json'))
 
 /* access */
 const returnTo = () => location.origin + '/';
-function signIn() {
-  const s = { state: randomId(), nonce: randomId(), end: Date.now() + 15 * 60e3 };
+/* remove = true: the user signs in again to delete the account. */
+function signIn(remove = false) {
+  const s = { state: randomId(), nonce: randomId(), end: Date.now() + 15 * 60e3, remove };
   localStorage.setItem(SIGN_KEY, JSON.stringify(s));
   location.assign(
     'https://accounts.google.com/o/oauth2/v2/auth?' +
@@ -90,6 +91,7 @@ function signIn() {
         prompt: 'select_account',
         state: s.state,
         nonce: s.nonce,
+        ...(remove && { login_hint: getAccount().email }),
       }),
   );
 }
@@ -97,7 +99,8 @@ const readToken = (t) => {
   const s = atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'));
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(s, (c) => c.charCodeAt(0))));
 };
-/* Google sends the user back with the reply after "#". Accept only the reply to the request of this browser. */
+/* Google sends the user back with the reply after "#". Accept only the reply to the request of this browser.
+   The result is true if the user signed in to delete the account. */
 async function finishSignIn(reply) {
   const s = JSON.parse(localStorage.getItem(SIGN_KEY) ?? 'null');
   localStorage.removeItem(SIGN_KEY);
@@ -114,12 +117,20 @@ async function finishSignIn(reply) {
     }),
     old = getAccount();
   if (!r.localId || !r.refreshToken) throw Problem('server');
-  if (old?.link && old.uid !== r.localId) throw Problem('different');
-  token = { uid: r.localId, id: r.idToken, end: Date.now() + r.expiresIn * 1000 };
+  if ((old?.link || s.remove) && old?.uid !== r.localId) {
+    // The access made a new account that the user does not want. Do not keep its email.
+    if (r.isNewUser)
+      await askJson('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + apiKey, {
+        idToken: r.idToken,
+      }).catch(() => {});
+    throw Problem('different');
+  }
+  token = { uid: r.localId, id: r.idToken, end: Date.now() + r.expiresIn * 1000, at: Date.now() };
   if (old?.link) changeAccount(old, (a) => Object.assign(a, { refresh: r.refreshToken, again: false }));
   else setAccount({ v: 1, uid: r.localId, email: r.email ?? '', refresh: r.refreshToken });
+  return s.remove;
 }
-/* The access token is valid for one hour. It stays only in memory. */
+/* The access token is valid for one hour. It stays only in memory. at = time of the access, if it occurred in this page. */
 let token = null;
 async function getToken(a) {
   if (token?.uid === a.uid && token.end > Date.now() + 60e3) return token.id;
@@ -134,7 +145,8 @@ async function getToken(a) {
     return token.id;
   } catch (e) {
     if (!CODE_ERRORS.test(e.text)) throw e;
-    changeAccount(a, (x) => (x.again = true));
+    const again = /USER_NOT_FOUND/.test(e.text) ? 'deleted' : true;
+    changeAccount(a, (x) => (x.again = again));
     throw Problem('again');
   }
 }
@@ -175,6 +187,21 @@ async function getList(a, parent, collectionId, after) {
     { Authorization: 'Bearer ' + (await getToken(a)) },
   );
   return r.map((x) => x.document).filter(Boolean);
+}
+/* Ids of all the homes of the user, also the deleted homes, which have no key.
+   Do not add "orderBy" here: with it, the real database needs an index. The emulator does not show this error. */
+async function getHomes(a) {
+  const r = await askJson(
+    `${DATABASE}${await documents()}:runQuery`,
+    {
+      structuredQuery: {
+        from: [{ collectionId: 'homes' }],
+        where: { fieldFilter: { field: { fieldPath: 'members' }, op: 'ARRAY_CONTAINS', value: text(a.uid) } },
+      },
+    },
+    { Authorization: 'Bearer ' + (await getToken(a)) },
+  );
+  return r.filter((x) => x.document).map((x) => lastPart(x.document.name));
 }
 /* First save. It also contains the id of the connection, locked with the personal key: a second phone uses it to
    examine the code. The save must not replace the data of a different device. */
@@ -561,7 +588,7 @@ const renewCode = (code) =>
     linkId = a.link;
     store(true);
   });
-/* Delete the data of the account, for a user who lost the code. The data on this device stays. */
+/* Delete the data of the account, also the marks of the deleted homes and bills. The data on this device stays. */
 async function emptyAccount() {
   const a = getAccount(),
     name = (await documents()) + '/',
@@ -573,7 +600,8 @@ async function emptyAccount() {
         );
     },
     user = `${name}users/${a.uid}`,
-    homeIds = (await getList(a, 'users/' + a.uid, 'keys')).map((d) => lastPart(d.name));
+    keyIds = (await getList(a, 'users/' + a.uid, 'keys')).map((d) => lastPart(d.name)),
+    homeIds = new Set([...keyIds, ...(await getHomes(a))]);
   // Sequence: bills, homes, keys, user. The rules read the home of each bill.
   for (const id of homeIds) {
     if (await getDocument(a, 'homes/' + id)) {
@@ -584,6 +612,26 @@ async function emptyAccount() {
   }
   await remove([user]);
 }
+/* Delete the account: first its data, then the access. Google deletes the access only if the user signed in a short
+   time before. Thus, examine this first: the data must not go away if the access stays. */
+const signedInNow = () => token?.uid === getAccount()?.uid && Date.now() - token.at < 4 * 60e3;
+const deleteAccount = () =>
+  alone(async () => {
+    if (!signedInNow()) throw Problem('old');
+    const { apiKey } = await getProject();
+    received = 0; // if a step fails, examine the account before the next save
+    await emptyAccount();
+    try {
+      await askJson('https://identitytoolkit.googleapis.com/v1/accounts:delete?key=' + apiKey, {
+        idToken: await getToken(getAccount()),
+      });
+    } catch (e) {
+      if (/TOO_OLD/.test(e.text)) throw Problem('old');
+      // The reply to an earlier request was possibly lost. Then the account is not there.
+      if (!/USER_NOT_FOUND/.test(e.text)) throw e;
+    }
+    await disconnect();
+  });
 /* Remove the access, the locked keys and the personal key from this device. The bills stay. */
 async function disconnect() {
   clearTimeout(retry);

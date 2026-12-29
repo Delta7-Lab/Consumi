@@ -979,7 +979,7 @@ legend {
   font-weight: 600;
 }
 
-/* links and the page "Guide" */
+/* links and the pages "Guide" and "Privacy" */
 .lk {
   display: flex;
   align-items: center;
@@ -1033,6 +1033,9 @@ legend {
   color: inherit;
   font-weight: 600;
   text-underline-offset: 4px;
+}
+.guide #lang + section {
+  margin-top: 32px;
 }
 .guide main section {
   margin-bottom: 38px;
