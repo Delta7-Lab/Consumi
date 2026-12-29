@@ -125,6 +125,8 @@ const offerCode = (password) => {
 const plainCode = (s) => s.toUpperCase().replace(/O/g, '0').replace(/[IL]/g, '1').replace(/[\s-]/g, '');
 /* The code stays only in memory. If the user closes the dialog, the app makes a new code the next time. */
 $('dA').onclose = () => {
+  // The browser can send this event late, when the dialog is open again with a new code.
+  if ($('dA').open) return;
   code = null;
   renew = false;
   hideCode();
