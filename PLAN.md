@@ -40,6 +40,14 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 - [x] Recovery code made and confirmed before the save
 - [x] Save of the encrypted bills, protection rules with their tests
 - [ ] A second phone opens the data with the code. The user can make a new code.
+  - Work on the branch `second-phone`. It already contains changes to this plan.
+  - Use the approved texts of the screens "Second phone" and "Lost code": "Open your bills" and "You cannot find the code?".
+  - Examine the code with the locked `id` in `users/{uid}`, then open the keys and the homes. Add the bills that are already on the phone, without duplicates.
+  - Get the changes of the other phone when the app opens. If two phones change the same bill, the last change is the valid one. A document with `gone` deletes the bill on the other phone.
+  - The user can make a new code only on a connected device. The new code locks the keys again, and the old code is not valid.
+  - [ ] With an account and no bills, show an empty home, not the example data. The owner saw the example data after the access (December 29, 2026).
+  - [x] The access with a real Google account works on the public site (December 29, 2026)
+  - [ ] The owner adds a bill on the phone and sees "All data is saved"
 - [ ] Deletion of the account, privacy page. Then show the section "Account" to all users.
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
