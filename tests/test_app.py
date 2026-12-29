@@ -240,7 +240,7 @@ with sync_playwright() as pw:
             for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'guide-{lang}-{w}-{theme}.png', full_page=True)
     q.goto(PAGE); q.click('#bData'); q.click('#dD section a[href="privacy.html"] >> nth=0'); q.wait_for_selector('#rights'); keys[1] += q.evaluate('FIXED.map((f) => f[0])')
     for lang, words in (('it', ('titolare del trattamento', '180 giorni', 'Garante')), ('en', ('data controller', '180 days', 'complaint'))):
-        q.click(f'[data-l={lang}]'); v = q.inner_text('body'); ok(f'the privacy page contains the necessary information, {lang}', all(x in v for x in words) and 'delta7lab@gmail.com' in v and q.title() == 'Track my Bills: privacy' and q.get_attribute('html', 'lang') == lang, v)
+        q.click(f'[data-l={lang}]'); v = q.inner_text('body'); ok(f'the privacy page contains the necessary information, {lang}', all(x in v for x in words) and 'Alessandro - Delta7 LAB' in v and 'delta7lab@gmail.com' in v and q.title() == 'Track my Bills: privacy' and q.get_attribute('html', 'lang') == lang, v)
         for w in (320, 375):
             q.set_viewport_size({'width': w, 'height': 760}); v = q.evaluate("[document.documentElement.scrollWidth, ...[...document.querySelectorAll('.lk, #gB, #lang button')].map((e) => e.offsetHeight >= 44)]"); ok(f'the privacy page fits a screen of {w} px, {lang}', v[0] <= w and all(v[1:]), v)
             for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'privacy-{lang}-{w}-{theme}.png', full_page=True)

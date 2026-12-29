@@ -62,7 +62,7 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 - [x] A document of a deleted home or bill (`gone`) contains no data, but it stays. The deletion of the account must also delete it. This needs a change of the rules.
 - [x] Deletion of the account, privacy page. Then show the section "Account" to all users.
   - The guide also contains the deletion of the account and a link to the privacy page.
-  - [ ] The owner copies the new rules to Firebase before the merge. Without them, the deletion does not work.
+  - [x] The owner copied the new rules to Firebase before the merge (December 29, 2026)
   - [ ] The owner does the test of the deletion on the public site, with a Google account that has no real bills
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.

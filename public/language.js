@@ -521,8 +521,8 @@ const LANG_KEY = 'consumi.lang',
     'You can delete the account and all its data from the app at any time.':
       'Puoi eliminare l’account e tutti i suoi dati dall’app, in qualsiasi momento.',
     'Who is responsible for the data': 'Chi è responsabile dei dati',
-    'Delta7 LAB is the data controller. For all questions about your data, write to this address:':
-      'Il titolare del trattamento è Delta7 LAB. Per qualsiasi domanda sui tuoi dati scrivi a:',
+    'The data controller is Alessandro - Delta7 LAB. For all questions about your data, write to this address:':
+      'Il titolare del trattamento è Alessandro - Delta7 LAB. Per qualsiasi domanda sui tuoi dati scrivi a:',
     'delta7lab@gmail.com': 'delta7lab@gmail.com',
     'If you write to us, we use your message and your address only to reply.':
       'Se ci scrivi, usiamo il messaggio e il tuo indirizzo solo per risponderti.',
