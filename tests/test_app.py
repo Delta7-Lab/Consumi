@@ -260,6 +260,20 @@ with sync_playwright() as pw:
     one = shot(); q.add_style_tag(content='#plot .g span { visibility: hidden }')
     ok('the chart numbers do not go above the button', clip['y'] < v['y'] < clip['y'] + clip['height'] and one == shot(), [clip, v]); q.context.close()
 
+    # the button "Close" is always visible
+    q = b.new_context(viewport={'width': 320, 'height': 480}, locale='it-IT').new_page(); q.goto(PAGE)
+    top = """(i) => { const d = document.querySelector(i); d.querySelector('details')?.setAttribute('open', ''); const was = d.scrollTop; d.scrollTop = 1e5;
+      const c = d.querySelector('.hd button'), r = c.getBoundingClientRect(), n = document.elementFromPoint(r.left + r.width - 5, r.top + r.height / 2);
+      return [d.scrollTop > was, n === c, r.top >= 0 && r.height >= 44, d.scrollWidth <= d.clientWidth] }"""
+    for name, steps, dialog, close in (('bill', ['.add:visible'], '#dF', '#fX'), ('cost', ['#tabs [data-u=other]', '.add:visible'], '#dC', '#cX'), ('data', ['#bData'], '#dD', '#dX'), ('homes', ['#bHome', '#hN'], '#dH', '#hX')):
+        for x in steps: q.click(x)
+        v = q.evaluate(top, dialog); q.screenshot(path=OUTPUT / f'close-{name}.png'); ok(f'the button "Close" stays visible in the dialog "{name}"', all(v), v)
+        if name == 'homes':
+            v = q.evaluate("[...document.querySelectorAll('#hU .se')].map((e, i) => e.querySelector('svg').innerHTML === document.querySelectorAll('#tabs button svg')[i].innerHTML)")
+            ok('each section in the home dialog has its own icon', v == [True] * 4, v)
+        q.click(close); ok(f'the button "Close" closes the dialog "{name}"', not q.is_visible(dialog))
+    q.context.close()
+
     # version and "Update"
     q = b.new_context(viewport={'width': 320, 'height': 760}, locale='it-IT', service_workers='block').new_page()
     q.on('pageerror', lambda e: errors.append(str(e))); q.goto(PAGE); q.wait_for_timeout(200)
