@@ -36,7 +36,7 @@ const hO = (h) => {
   $('hU').innerHTML = Object.keys(U)
     .map(
       (u) =>
-        `<label class="se">${$('tabs').querySelector(`[data-u=${u}] svg`).outerHTML}<span>${T(U[u].n)}<small data-n="${u}"></small></span><input type="checkbox" value="${u}"${!h || shown(h).includes(u) ? ' checked' : ''} /></label>`,
+        `<label class="se">${$('tabs').querySelector(`button[data-u=${u}] svg`).outerHTML}<span>${T(U[u].n)}<small data-n="${u}"></small></span><input type="checkbox" value="${u}"${!h || shown(h).includes(u) ? ' checked' : ''} /></label>`,
     )
     .join('');
   hText();
