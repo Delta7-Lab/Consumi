@@ -76,5 +76,22 @@ with sync_playwright() as pw:
     v = saved(); ok('the rules accept the first save of the app, with 25 homes and many bills', v, [(s, x) for s, _, x in g.commits if s != 200][:1])
     p.evaluate("real[0].q = 1; real.splice(5, 30); homes.splice(1, 3); real = real.filter((b) => b.h === 'h0'); store()")
     v = saved(); ok('the rules accept the changes and the deletions of the app', v, [(s, x) for s, _, x in g.commits if s != 200][:1])
+
+    # a second device, a new code and the deletion of the account data
+    c2 = b.new_context(locale='en-US'); q = c2.new_page(); g2 = Google(c2, q, emulator=PORT); q.goto(f'http://127.0.0.1:{server.server_port}/#account'); q.click('#bData')
+    def open_with(code):
+        q.click('#aG') if q.is_visible('#aG') else q.click('#aU'); q.wait_for_selector('#aJ:visible'); q.fill('#aJ', '-'.join(code)); q.click('#aJb')
+        for _ in range(300):
+            q.wait_for_timeout(100)
+            if q.evaluate('!!getAccount()?.link && !getAccount().fresh && !sending'): break
+        return q.evaluate('[pending(), problem]') == [0, None]
+    count = lambda x: x.evaluate('[homes.length, real.length]')
+    v = open_with(code); ok('the rules let a second device open all the data', v and count(p) == count(q) and count(q)[0] == 22, (count(p), count(q)))
+    q.evaluate("real[0].q = 5; real.pop(); store()"); q.wait_for_function('!sending'); p.evaluate('received = 0; saveAccount()'); v = saved(); ok('the rules let a device get only the new changes', v and count(p) == count(q) and p.evaluate('real.some((b) => b.q === 5)'), (count(p), count(q)))
+    p.click('#aNw'); p.wait_for_selector('#dA[open]'); code = p.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); p.click('#aN')
+    for i in '12': p.fill('#aI' + i, code[int(p.inner_text('#aL' + i).split()[1]) - 1])
+    p.click('#aY'); p.wait_for_selector('#dA', state='hidden'); p.evaluate('received = 0; saveAccount()'); v = saved(); ok('the rules accept a new code', v, p.evaluate('problem'))
+    q.evaluate('received = 0; saveAccount()'); q.wait_for_function("problem === 'code'"); q.wait_for_selector('#aU:visible'); v = open_with(code); ok('the second device continues with the new code', v and count(p) == count(q), q.evaluate('problem'))
+    v = q.evaluate('emptyAccount().then(() => true, (e) => e.status + e.text)'); ok('the rules let the user empty the account', v is True and read('owner', 'users/user1') == 404 and read('user1', 'users/user1') == 404, v)
     b.close()
 print(f'{sum(results)} of {len(results)}'); raise SystemExit(0 if all(results) else 1)

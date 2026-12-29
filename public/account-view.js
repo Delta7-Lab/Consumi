@@ -2,6 +2,7 @@
 'use strict';
 
 let code = null,
+  renew = false, // true = a new code for an account that has data
   groups = [];
 const PROBLEMS = {
   reply: () => T('The access did not work. Sign in again.'),
@@ -39,6 +40,8 @@ function showAccount() {
   if (!a) return;
   $('aE').textContent = a.email;
   $('aM').hidden = !!a.link;
+  $('aU').hidden = !(on && problem === 'code');
+  $('aNw').hidden = !(on && a.made && !a.again && !problem);
   $('aR').hidden = !(on && a.again);
   $('aP').hidden = !n;
   $('aP').textContent = n === 1 ? T('1 change to save') : T('{0} changes to save', n);
@@ -50,35 +53,43 @@ function showAccount() {
         ? T('The access is not valid now. Sign in again to save.')
         : problem === 'key'
           ? T('The personal key is not on this device. Sign out, then sign in again.')
-          : problem === 'other'
-            ? T(
-                'A different device started this account with a different code. Sign out, then sign in again.',
-              )
-            : problem === 'net'
-              ? T('The app saves the changes when the connection is back. You can continue to use the app.')
-              : problem
-                ? T('The account does not reply. The app tries again automatically.')
-                : sending || n
-                  ? T('The app saves the data now.')
-                  : T(
-                      'All data is saved, {0} at {1}',
-                      dt([at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-')),
-                      two(at.getHours()) + ':' + two(at.getMinutes()),
-                    );
+          : problem === 'code'
+            ? T('A different device made a new recovery code. Write the new code to continue.')
+            : problem === 'empty'
+              ? T('The account has no data now. Sign out, then sign in again.')
+              : problem === 'other'
+                ? T(
+                    'A different device started this account with a different code. Sign out, then sign in again.',
+                  )
+                : problem === 'net'
+                  ? T(
+                      'The app saves the changes when the connection is back. You can continue to use the app.',
+                    )
+                  : problem
+                    ? T('The account does not reply. The app tries again automatically.')
+                    : sending || n || !at
+                      ? T('The app saves the data now.')
+                      : T(
+                          'All data is saved, {0} at {1}',
+                          dt([at.getFullYear(), two(at.getMonth() + 1), two(at.getDate())].join('-')),
+                          two(at.getHours()) + ':' + two(at.getMinutes()),
+                        );
 }
 
 /* One step of the dialog */
 const TITLES = {
   code: () => T('Your recovery code'),
   confirm: () => T('Confirm the code'),
-  exists: () => T('This account has data'),
+  open: () => T('Open your bills'),
+  lost: () => T('You cannot find the code?'),
   out: () => T('Sign out?'),
 };
 function openStep(step) {
   for (const e of $('dA').querySelectorAll('[data-step]')) e.hidden = e.dataset.step !== step;
   $('aT').textContent = TITLES[step]();
-  $('aC').textContent = step === 'confirm' ? T('Back') : T('Cancel');
-  $('aC').onclick = () => (step === 'confirm' ? openStep('code') : $('dA').close());
+  const back = { confirm: 'code', lost: 'open' }[step];
+  $('aC').textContent = back ? T('Back') : T('Cancel');
+  $('aC').onclick = () => (back ? openStep(back) : $('dA').close());
   if (!$('dA').open) $('dA').showModal();
   $('aT').focus();
   $('dA').scrollTop = 0;
@@ -86,14 +97,27 @@ function openStep(step) {
 /* The code stays only in memory. If the user closes the dialog, the app makes a new code the next time. */
 $('dA').onclose = () => {
   code = null;
-  $('aK').textContent = $('aI1').value = $('aI2').value = '';
+  renew = false;
+  $('aK').textContent = $('aJ').value = $('aI1').value = $('aI2').value = '';
 };
 async function startCode() {
   $('aV').hidden = true;
+  $('aOld').hidden = !renew;
+  $('aFirst').hidden = renew;
   $('aH').textContent = '';
   $('aM').disabled = true;
   try {
-    if (await getUser(getAccount())) return openStep('exists');
+    const user = !renew && (await getUser(getAccount()));
+    if (user) {
+      const n = (real ?? []).length;
+      $('aJe').hidden = true;
+      $('aJn').hidden = !n || !!getAccount().link;
+      $('aJn').textContent = T(
+        'This phone has {0}. The app adds this data to the account, without duplicates.',
+        nItems(real ?? []),
+      );
+      return openStep('open');
+    }
     code = await Encryption.newCode();
     $('aK').innerHTML = code
       .split('-')
@@ -114,7 +138,60 @@ $('aG').onclick = $('aR').onclick = () => {
     tell(Problem('key'));
   }
 };
-$('aM').onclick = startCode;
+$('aM').onclick = $('aU').onclick = startCode;
+$('aNw').onclick = () => {
+  renew = true;
+  startCode();
+};
+/* A second device writes the code. */
+$('dA').querySelector('[data-step=open]').onsubmit = async (e) => {
+  e.preventDefault();
+  const error = (t) => {
+    $('aJe').textContent = t;
+    $('aJe').hidden = false;
+  };
+  $('aJe').hidden = true;
+  if (!(await Encryption.isCodeValid($('aJ').value)))
+    return error(T('The code is not correct. Compare all the characters.'));
+  $('aJb').disabled = true;
+  try {
+    const user = await getUser(getAccount());
+    if (!user) throw Problem('empty');
+    await connect($('aJ').value, user);
+    $('dA').close();
+  } catch (x) {
+    if (x.kind === 'wrong')
+      error(T('This code is not for this account. If you made a new code, write the new one.'));
+    else error((PROBLEMS[x.kind] ?? PROBLEMS.server)());
+  }
+  $('aJb').disabled = false;
+  dataV();
+  draw();
+};
+$('aLo').onclick = () => {
+  $('aEm').textContent = T('Empty the account and start again');
+  openStep('lost');
+};
+/* The user must tap two times. */
+$('aEm').onclick = async () => {
+  const sure = T('Confirm: delete all the data of the account');
+  if ($('aEm').textContent !== sure) {
+    $('aEm').textContent = sure;
+    return;
+  }
+  $('aEm').disabled = true;
+  try {
+    await emptyAccount();
+    if (getAccount().link) setAccount({ ...getAccount(), link: undefined });
+    $('dA').close();
+    await startCode();
+  } catch (e) {
+    $('dA').close();
+    tell(e);
+  }
+  $('aEm').disabled = false;
+  showAccount();
+};
 $('aCp').onclick = async () => {
   try {
     await navigator.clipboard.writeText(code);
@@ -143,7 +220,7 @@ $('aN').onclick = () => {
   openStep('confirm');
   $('aI1').focus();
 };
-$('dA').querySelector('form').onsubmit = async (e) => {
+$('dA').querySelector('[data-step=confirm]').onsubmit = async (e) => {
   e.preventDefault();
   const right = groups.every((g, i) => {
     const s = $('aI' + (i + 1))
@@ -159,11 +236,11 @@ $('dA').querySelector('form').onsubmit = async (e) => {
   }
   $('aY').disabled = true;
   try {
-    const done = connect(code);
+    await (renew ? renewCode(code) : connect(code));
     $('dA').close();
-    await done;
   } catch (x) {
-    tell(Problem('key'));
+    $('dA').close();
+    tell(x);
   }
   $('aY').disabled = false;
   dataV();
@@ -191,7 +268,7 @@ async function leave() {
   dataV();
   draw();
 }
-$('aO').onclick = $('aZ').onclick = leave;
+$('aO').onclick = leave;
 $('aB2').onclick = () => $('dA').close();
 
 /* App start: read the reply of Google and remove it from the address immediately. */

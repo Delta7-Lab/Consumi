@@ -292,7 +292,6 @@ const LANG_KEY = 'consumi.lang',
     'All data is saved, {0} at {1}': 'Tutto salvato, {0} alle {1}',
     'Your recovery code': 'Il tuo codice di recupero',
     'Confirm the code': 'Conferma il codice',
-    'This account has data': 'L’account contiene già dei dati',
     'Sign out?': 'Vuoi uscire?',
     Back: 'Indietro',
     'This code opens your bills on a different phone. Your phone makes the code. We do not know it, and we cannot get it back.':
@@ -316,10 +315,6 @@ const LANG_KEY = 'consumi.lang',
     'Start the save': 'Attiva il salvataggio',
     'The phone encrypts the data. Then it saves the data in your account.':
       'Il telefono cifra i dati, poi li salva nel tuo account.',
-    'Your account already contains encrypted data from a different device.':
-      'Il tuo account contiene già dati cifrati di un altro dispositivo.',
-    'This version of the app cannot open it here. A later version will open it with the recovery code.':
-      'Questa versione dell’app non può aprirli qui. Una prossima versione li aprirà con il codice di recupero.',
     'The encrypted bills stay in your account. To open them again, you need the access with Google and the recovery code.':
       'Le bollette cifrate restano nel tuo account. Per riaprirle servono l’accesso con Google e il codice di recupero.',
     'Also delete the bills from this device': 'Cancella le bollette anche da questo dispositivo',
@@ -334,6 +329,40 @@ const LANG_KEY = 'consumi.lang',
     'Delete {0} and all homes from this device? The encrypted data stays in your account.':
       'Cancellare {0} e tutte le case da questo dispositivo? I dati cifrati restano nel tuo account.',
     'The data is deleted.': 'Dati cancellati.',
+    'A different device made a new recovery code. Write the new code to continue.':
+      'Un altro dispositivo ha creato un nuovo codice di recupero. Scrivi quello nuovo per continuare.',
+    'The account has no data now. Sign out, then sign in again.':
+      'L’account ora è vuoto. Esci, poi accedi di nuovo.',
+    'Open your bills': 'Apri le tue bollette',
+    'You cannot find the code?': 'Non trovi il codice?',
+    'This phone has {0}. The app adds this data to the account, without duplicates.':
+      'Su questo telefono hai {0}. L’app le aggiunge a quelle dell’account, senza doppioni.',
+    'The code is not correct. Compare all the characters.':
+      'Il codice non è corretto. Ricontrolla tutti i caratteri.',
+    'This code is not for this account. If you made a new code, write the new one.':
+      'Questo codice non è di questo account. Se ne hai creato uno nuovo, scrivi quello.',
+    'Empty the account and start again': 'Svuota l’account e ricomincia',
+    'Confirm: delete all the data of the account': 'Conferma: cancella tutti i dati dell’account',
+    'Your account already contains encrypted bills. Write the recovery code to open them here.':
+      'Il tuo account contiene già delle bollette cifrate. Scrivi il codice di recupero per aprirle qui.',
+    'Recovery code': 'Codice di recupero',
+    'Hyphens and spaces are not important.': 'Trattini e spazi non contano.',
+    'Open the bills': 'Apri le bollette',
+    'I cannot find the code': 'Non trovo il codice',
+    'You have a different connected device': 'Hai un altro dispositivo collegato',
+    'On that device, open "Your data" and tap "New recovery code". Write the new code here. The old code is not valid then.':
+      'Aprilo, vai in "I tuoi dati" e tocca "Nuovo codice di recupero". Usa qui il codice nuovo: il vecchio non vale più.',
+    'You have a backup': 'Hai una copia di sicurezza',
+    'You can start again with an empty account, then restore the backup file.':
+      'Puoi ricominciare con un account vuoto e poi ripristinare il file.',
+    'You have neither of them': 'Non hai né l’uno né l’altra',
+    'Nobody can open the bills in the account. We cannot do it either.':
+      'Le bollette nell’account non si possono aprire. Nemmeno noi possiamo farlo.',
+    'The bills on this device stay.': 'Le bollette su questo dispositivo restano.',
+    'Write the new code': 'Scrivi il nuovo codice',
+    'New recovery code': 'Nuovo codice di recupero',
+    'After you confirm the new code, the old code is not valid. Your other devices will ask for the new code.':
+      'Dopo la conferma il vecchio codice non vale più. Gli altri tuoi dispositivi ti chiederanno quello nuovo.',
   };
 
 let LANG, M;

@@ -233,7 +233,10 @@
             <div id="aBox" role="status"><b id="aE"></b><b id="aP"></b><span id="aS" class="mut"></span></div>
             <div class="bt">
               <button class="pri" id="aM">Make the recovery code</button
-              ><button class="pri" id="aR">Sign in again</button><button class="sec" id="aX">Sign out</button>
+              ><button class="pri" id="aR">Sign in again</button
+              ><button class="pri" id="aU">Write the new code</button
+              ><button class="sec" id="aNw">New recovery code</button
+              ><button class="sec" id="aX">Sign out</button>
             </div>
           </div>
           <p id="aV" class="err" role="alert" hidden></p>
@@ -323,6 +326,10 @@
             home.
           </p>
           <p><b>If you lose the code and all your devices, you cannot open the bills in the account.</b></p>
+          <p id="aOld" class="mut" hidden>
+            After you confirm the new code, the old code is not valid. Your other devices will ask for the new
+            code.
+          </p>
           <button class="pri" id="aN">The code is in a safe place</button>
         </div>
         <form data-step="confirm" novalidate>
@@ -349,14 +356,44 @@
           </div>
           <p id="aW" class="err" role="alert" hidden></p>
           <button class="pri" id="aY">Start the save</button>
-          <p class="mut">The phone encrypts the data. Then it saves the data in your account.</p>
+          <p id="aFirst" class="mut">The phone encrypts the data. Then it saves the data in your account.</p>
         </form>
-        <div data-step="exists">
-          <p>Your account already contains encrypted data from a different device.</p>
-          <p class="mut">
-            This version of the app cannot open it here. A later version will open it with the recovery code.
-          </p>
-          <button class="pri" id="aZ">Sign out</button>
+        <form data-step="open" novalidate>
+          <p>Your account already contains encrypted bills. Write the recovery code to open them here.</p>
+          <label
+            >Recovery code<textarea
+              id="aJ"
+              rows="2"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="60"
+            ></textarea
+            ><small>Hyphens and spaces are not important.</small></label
+          >
+          <p id="aJe" class="err" role="alert" hidden></p>
+          <button class="pri" id="aJb">Open the bills</button>
+          <p id="aJn" class="mut"></p>
+          <button type="button" class="sec" id="aLo">I cannot find the code</button>
+        </form>
+        <div data-step="lost">
+          <section>
+            <h3>You have a different connected device</h3>
+            <p class="mut">
+              On that device, open "Your data" and tap "New recovery code". Write the new code here. The old
+              code is not valid then.
+            </p>
+          </section>
+          <section>
+            <h3>You have a backup</h3>
+            <p class="mut">You can start again with an empty account, then restore the backup file.</p>
+          </section>
+          <section>
+            <h3>You have neither of them</h3>
+            <p class="mut">Nobody can open the bills in the account. We cannot do it either.</p>
+          </section>
+          <button class="dng" id="aEm"></button>
+          <p class="mut">The bills on this device stay.</p>
         </div>
         <div data-step="out">
           <p>

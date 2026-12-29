@@ -951,6 +951,19 @@ legend {
   letter-spacing: 0;
   color: var(--mut);
 }
+#dA textarea {
+  width: 100%;
+  height: 84px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--mut);
+  border-radius: 12px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
+  resize: none;
+}
+#dA textarea,
 #dA input:not([type]) {
   text-transform: uppercase;
 }

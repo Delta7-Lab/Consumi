@@ -76,14 +76,15 @@ const fingerprint = () => {
   for (const c of rows.sort().join('\n')) h = Math.imul(h ^ c.codePointAt(), 16777619);
   return rows.length + ':' + (h >>> 0).toString(36);
 };
-const store = () => {
+/* quiet = true: the data comes from the account, thus do not send it. */
+const store = (quiet) => {
   try {
     localStorage.setItem(
       KEY,
       JSON.stringify({ v: 2, homes, cur: S.h, bk: backedUp, ac: linkId ?? undefined, bills: real }),
     );
     canSave = true;
-    if (linkId) saveAccount();
+    if (linkId && quiet !== true) saveAccount();
     navigator.storage?.persist?.().catch(() => {}); // tell the browser not to delete the data automatically
   } catch (e) {
     canSave = false;
