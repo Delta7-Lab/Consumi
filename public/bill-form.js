@@ -10,16 +10,19 @@ const label = () => {
   $('qh').textContent = T(U[u].h);
   $('fd').hidden = $('xl').hidden = u !== 'luce';
 };
-/* Show only the visible sections of the selected home. Keep the utility of a bill that the user changes. */
+/* The values that the app read from a PDF file, or null. */
+let fromPdf = null;
+/* Show only the visible sections of the selected home. Keep the utility of a bill that the user changes or read from a PDF. */
 const utilities = (u = $('iu').value) => {
   const bill = Object.keys(U).filter((k) => k !== 'other'),
     w = shown(homes.find((h) => h.id === $('ih').value)).filter((k) => k !== 'other'),
-    v = w.length ? w : bill;
+    v = w.length ? w : bill,
+    keep = editing || u === fromPdf?.u;
   $('iu').innerHTML = bill
-    .filter((k) => v.includes(k) || (editing && k === u))
+    .filter((k) => v.includes(k) || (keep && k === u))
     .map((k) => `<option value="${k}">${T(U[k].n)}</option>`)
     .join('');
-  $('iu').value = v.includes(u) || editing ? u : v[0];
+  $('iu').value = v.includes(u) || keep ? u : v[0];
 };
 /* First and last day of the period after the latest item in a list. */
 const nextPeriod = (list) => {
@@ -36,8 +39,10 @@ const sug = () => {
     (real || []).filter((b) => b.u === $('iu').value && b.h === $('ih').value),
   );
 };
-function openF(b, d) {
+/* b = bill to change, d = values of the fields, r = result of a PDF file */
+function openF(b, d, r) {
   editing = b ? b.id : null;
+  fromPdf = r ?? null;
   force = false;
   $('fm').reset();
   $('fT').textContent = b ? T('Change bill') : T('New bill');
@@ -72,6 +77,7 @@ function openF(b, d) {
     $('fd').open = !!(d[5] || d[6] || d[7]);
   }
   label();
+  pdfNotes(r);
   prev();
   if (!$('dF').open) $('dF').showModal();
 }
@@ -139,7 +145,7 @@ for (const i of ['iu', 'ih'])
   $(i).addEventListener('change', () => {
     if (i === 'ih') utilities();
     label();
-    if (!editing) sug();
+    if (!editing && !fromPdf) sug(); // keep the dates of the PDF
     prev();
   });
 $('fm').addEventListener('submit', (e) => {

@@ -1,6 +1,6 @@
 # Track my Bills
 
-Track my Bills is a web app that records electricity, gas and water consumption, and other costs of the home. The user enters the data from the bills by hand. The app compares the months of different years and shows the trend.
+Track my Bills is a web app that records electricity, gas and water consumption, and other costs of the home. The user enters the data from the bills by hand, or the app reads it from a PDF file. The app compares the months of different years and shows the trend.
 
 The app is for bills from Italy. It uses euros, Italian units, the time bands F1, F2 and F3, and the Italian number format (`1.234,5`).
 
@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. The next phase is phase 6. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
+Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. Phase 6 has a first version, which needs a test with real bills. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -44,6 +44,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Homes | One or more homes. Each home has its own bills. |
 | Visible sections | For each home, the user selects the sections that the app shows. The app keeps the data of a hidden section. |
 | Bills | Add, change and delete. The form gives the next period automatically. |
+| Bills from PDF files | The app reads a PDF file on the device and shows the values. The user examines them before the save. First suppliers: Hera, Enel, Eni Plenitude and Elca. |
 | Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
 | Summary | Consumption and cost of the last 12 months, compared with the previous year |
 | Monthly chart | Consumption or cost for each month, with the previous year adjacent |
@@ -63,7 +64,8 @@ A build, a server and an installation are not necessary. The app shows example d
 | Area | Technology |
 |---|---|
 | Page | HTML and CSS, with native `<dialog>` elements and automatic light and dark themes |
-| Code | JavaScript without frameworks, libraries or a build |
+| Code | JavaScript without frameworks or a build |
+| PDF files | PDF.js 6.2.108 from Mozilla (Apache License 2.0), in `public/pdfjs`. The app loads it only when the user selects a file. |
 | Charts | HTML and CSS bars, and an SVG line |
 | Storage | `localStorage` in the browser |
 | Encryption | WebCrypto: AES-GCM (256 bits) and HKDF with SHA-256 |
@@ -74,7 +76,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Format | Prettier 3.10.2 |
 | Automatic checks | GitHub Actions, for each pull request |
 
-The app has no runtime dependencies.
+PDF.js is the only library. It is part of the site, and the app does not load it from other sites.
 
 ## Architecture
 ```text
@@ -87,6 +89,9 @@ public/                  the app
   calculations.js        division of the bills into months
   view.js                summary, charts, table and list
   bill-form.js           bill dialog
+  pdf-reader.js          values of a bill from a PDF file
+  pdf-form.js            dialog for the PDF file
+  pdfjs/                 PDF.js, not changed
   cost-form.js           dialog for an other cost
   backup.js              backup, restore, CSV and deletion
   homes.js               homes dialog
@@ -103,6 +108,7 @@ tests/
   test_app.py            all the tests of the app
   test_check_pr.py       tests of the pull request check
   test_rules.py          tests of the database rules, with the Firestore emulator
+  fake_pdf.py            invented PDF files of bills
   fake_google.py         replies of Google and Firebase for the tests
   encryption-sample.json invented data for the encryption test
 .github/workflows/       automatic checks and publication
@@ -188,6 +194,7 @@ A bill period can have a maximum of approximately 3 years (1101 days).
 ## Privacy and security
 - Without an account, the data stays in the browser, on the device. The app does not send it to a server.
 - The app does not ask for the address, POD, PDR, customer code or bill number.
+- The app reads a PDF file on the device. It does not send the file and does not save it. It keeps only the values that the user saves.
 - The app does not use statistics, fonts or scripts from other sites. The security headers in `firebase.json` block them.
 - The downloaded backup is **not** encrypted. Keep it in a safe place.
 - If you delete the browser data, you delete the bills. Download a backup regularly.

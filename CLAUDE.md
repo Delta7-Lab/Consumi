@@ -1,6 +1,6 @@
 # Track my Bills: guide for work on this project
 
-This web app records electricity, gas and water consumption from bills that the user enters by hand. Two persons work on the project, and each person has a separate chat. The person who manages the project is not a developer. Reply in the language of the person, with simple words and numbered steps.
+This web app records electricity, gas and water consumption from bills that the user enters by hand or reads from a PDF file. Two persons work on the project, and each person has a separate chat. The person who manages the project is not a developer. Reply in the language of the person, with simple words and numbered steps.
 
 ## Language: ASD-STE100 Simplified Technical English
 All text in this repository must be in English and must obey ASD-STE100. This rule applies to the text of the app, documents, comments, test names, commits, Issues and pull requests. File names and names in the code must also be in English.
@@ -39,7 +39,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 - The stored codes `luce`, `gas`, `acqua` and `casa`, and the key `consumi.v1.guasto`. They are in the saved data.
 - The labels in `encryption.js`. They are part of the encrypted format.
 - The file pattern `consumi-copia-*.json`. Backups from the Italian version have this name.
-- Italian names without a translation: RAI, TARI, POD, PDR, Smc.
+- Italian names without a translation: RAI, TARI, POD, PDR, Smc. Also the words of the bills in `pdf-reader.js` and `tests/fake_pdf.py`.
 
 ## Rules that always apply
 1. **The repository is public: all persons can read all of it.** This includes old commits, Issues and pull requests. **Keep private data and keys out.** Do not put real bills, downloaded backups, names or addresses in the repository, commits, pull requests or tests. Use only invented data.
@@ -94,17 +94,16 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `data.js` | state, saved data, example data |
 | `calculations.js` | division of the bills into months, percentages |
 | `view.js` | summary, charts, table, list |
-| `bill-form.js` | bill dialog |
-| `cost-form.js` | dialog for an other cost |
-| `backup.js` | dialog "Your data" |
-| `homes.js` | dialog "Your homes" |
-| `version.js` | version of the app, which the publication writes |
-| `update.js` | message and button "Update" |
+| `bill-form.js`, `cost-form.js` | dialogs for a bill and for an other cost |
+| `pdf-reader.js` | values of a bill from the text of a PDF file: suppliers, labels, time bands |
+| `pdf-form.js` | notice, selection of the file, problems, notes below the values |
+| `pdfjs/` | PDF.js 6.2.108 from Mozilla, not changed. Do not read or format it. |
+| `backup.js`, `homes.js` | dialogs "Your data" and "Your homes" |
+| `version.js`, `update.js` | version of the app, which the publication writes, and button "Update" |
 | `start.js` | app start, always last |
 | `encryption.js` | encryption for the accounts |
 | `account.js` | access with Google, personal key, save of the encrypted data |
-| `guide.html`, `guide.js` | page "Guide", with the translations in `language.js` |
-| `privacy.html` | page "Privacy", which also uses `guide.js` |
+| `guide.html`, `privacy.html`, `guide.js` | pages "Guide" and "Privacy", with the translations in `language.js` |
 | `account-view.js` | section "Account", dialog for the recovery code, the sign-out and the deletion |
 
 The scripts are simple and use the same global variables. Thus, their sequence in `index.html` is important. Add a new file there, before `start.js`.
@@ -178,6 +177,7 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
 - `firebase.json` blocks scripts from other sites. It permits connections only to the three Google addresses of the account.
 - On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
+- An incorrect value from a PDF is worse than a missing one. If the reader finds two different values, it leaves the field empty. Keep this. A PDF also contains the readings of the meter for F1, F2 and F3. The reader accepts the bands only if their total is the consumption.
 - The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 
 ## Calculation rules

@@ -104,6 +104,56 @@ const LANG_KEY = 'consumi.lang',
     'RAI TV license fee or other unrelated items': 'Canone RAI o altre voci estranee',
     'Optional. The app subtracts this amount from the cost.': 'Facoltativo. Viene tolto dalla spesa.',
     'Reading estimated by the supplier': 'Lettura stimata dal fornitore',
+    // bills from PDF files
+    'Read from a PDF': 'Leggi da un PDF',
+    'The app reads the values on this device. Then you examine them. You can also write them below.':
+      'L’app legge i valori su questo dispositivo. Poi li controlli tu. Oppure scrivili qui sotto.',
+    'Examine the values': 'Controlla i valori',
+    'The app read these values from the PDF file. Compare them with the bill. If a value is not correct, change it.':
+      'L’app ha letto questi valori dal PDF. Confrontali con la bolletta. Se un valore è sbagliato, correggilo.',
+    'In the PDF file: "{0}"': 'Nel PDF: «{0}»',
+    'Not found in the PDF file. Write it.': 'Non trovato nel PDF. Scrivilo tu.',
+    'Not found in the PDF file. If the bill has it, write it.': 'Non trovato nel PDF. Se c’è, scrivilo tu.',
+    'The PDF file has different values. Write the correct one.':
+      'Nel PDF ci sono valori diversi. Scrivi quello giusto.',
+    'Select the PDF file': 'Scegli il PDF',
+    'Select a different PDF file': 'Scegli un altro PDF',
+    'Write the values by hand': 'Scrivi i valori a mano',
+    'The bill contains personal data': 'La bolletta contiene dati personali',
+    'For example, your name, your address, and codes such as POD and PDR. We recommend that you hide them before you select the file.':
+      'Per esempio nome, indirizzo e codici come POD e PDR. Ti consigliamo di nasconderli prima di scegliere il file.',
+    'Hide the data with BlackoutPDF': 'Nascondi i dati con BlackoutPDF',
+    'Keep the supplier, the dates, the consumption and the total visible. Keep the text selectable.':
+      'Lascia visibili il fornitore, le date, i consumi e il totale. Mantieni il testo selezionabile.',
+    'The PDF file stays on your device': 'Il PDF resta sul tuo dispositivo',
+    'The app does not send it and does not save it. It keeps only the values that you see before you save the bill.':
+      'L’app non lo invia e non lo salva. Tiene solo i valori che vedi prima di salvare la bolletta.',
+    'You can also continue without BlackoutPDF.': 'Puoi continuare anche senza BlackoutPDF.',
+    'The app reads the file.': 'L’app sta leggendo il file.',
+    'The pages of this PDF file are only images. The app cannot read the values.':
+      'Le pagine di questo PDF sono solo immagini. L’app non può leggere i valori.',
+    'If you used BlackoutPDF, make the file again and keep the text selectable. For a scan, write the values by hand.':
+      'Se hai usato BlackoutPDF, crea di nuovo il file e mantieni il testo selezionabile. Se è una scansione, scrivi i valori a mano.',
+    'Open BlackoutPDF': 'Apri BlackoutPDF',
+    'The app does not know this bill.': 'L’app non riconosce questa bolletta.',
+    'Write the values by hand. Find the period, the consumption and the total on the bill.':
+      'Scrivi i valori a mano. Nella bolletta cerca il periodo, il consumo e il totale.',
+    'Suppliers that the app knows': 'Fornitori che l’app riconosce',
+    'This PDF file contains more than one utility.': 'Questo PDF contiene più di un’utenza.',
+    'Write the values by hand, with one bill for each utility.':
+      'Scrivi i valori a mano, con una bolletta per ogni utenza.',
+    'This PDF file has a password. The app cannot open it.':
+      'Questo PDF ha una password. L’app non può aprirlo.',
+    'Select a file without a password, or write the values by hand.':
+      'Scegli un file senza password o scrivi i valori a mano.',
+    'The app cannot open this file.': 'L’app non riesce ad aprire questo file.',
+    'Make sure that it is a PDF file. You can also write the values by hand.':
+      'Controlla che sia un PDF. Puoi anche scrivere i valori a mano.',
+    'The app cannot load the PDF reader.': 'L’app non riesce a caricare il lettore di PDF.',
+    'Make sure that you have an internet connection. Then select the file again.':
+      'Controlla la connessione a internet, poi scegli di nuovo il file.',
+    'Bills from PDF files': 'Bollette dai PDF',
+    'Show the button "Read from a PDF"': 'Mostra il pulsante "Leggi da un PDF"',
     '1 day': '1 giorno',
     '{0} days': '{0} giorni',
     '{0}, {1} for {2}. Average: {3} per day': '{0}, {1} per {2}. In media {3} al giorno',
@@ -506,7 +556,32 @@ const LANG_KEY = 'consumi.lang',
 
     'Your Google account does not change.': 'Il tuo account Google non cambia.',
 
+    'How to read a bill from a PDF file': 'Come leggere una bolletta da un PDF',
+    'The app can find the values in the PDF file from your supplier. It reads the file on your device. It does not send the file and does not save it.':
+      'L’app può trovare i valori nel PDF del tuo fornitore. Legge il file sul tuo dispositivo: non lo invia e non lo salva.',
+    'Hide your personal data in the file with BlackoutPDF. This step is optional, but we recommend it.':
+      'Nascondi i dati personali nel file con BlackoutPDF. È facoltativo, ma te lo consigliamo.',
+    'In BlackoutPDF, keep the text selectable. Keep the supplier, the dates, the consumption and the total visible.':
+      'In BlackoutPDF mantieni il testo selezionabile. Lascia visibili il fornitore, le date, i consumi e il totale.',
+    'In this app, tap "Add bill", then "Read from a PDF".':
+      'In questa app tocca "Aggiungi bolletta", poi "Leggi da un PDF".',
+    'Select the file.': 'Scegli il file.',
+    'Compare each value with the bill. If a value is not correct, change it.':
+      'Confronta ogni valore con la bolletta. Se un valore è sbagliato, correggilo.',
+    'Tap "Save bill".': 'Tocca "Salva bolletta".',
+    'The app knows some bills from Hera, Enel, Eni Plenitude and Elca. For other suppliers, write the values by hand.':
+      'L’app riconosce alcune bollette di Hera, Enel, Eni Plenitude ed Elca. Per gli altri fornitori scrivi i valori a mano.',
+    'The app cannot read a scan or a photo, because these files contain only images.':
+      'L’app non può leggere una scansione o una foto, perché contengono solo immagini.',
+    'To hide the button "Read from a PDF", open "Your data".':
+      'Per nascondere il pulsante "Leggi da un PDF" apri "I tuoi dati".',
     // privacy page
+    'If you select a PDF file of a bill, the app reads it on your device. It does not send the file to us or to other companies, and it does not save it.':
+      'Se scegli il PDF di una bolletta, l’app lo legge sul tuo dispositivo. Non lo invia a noi né ad altre aziende e non lo salva.',
+    'The PDF file can contain personal data, for example your name and address. The app keeps only the values that you see and save: the utility, the dates, the consumption, the time bands, the amounts and the type of reading.':
+      'Il PDF può contenere dati personali, per esempio nome e indirizzo. L’app tiene solo i valori che vedi e salvi: utenza, date, consumo, fasce, importi e tipo di lettura.',
+    'BlackoutPDF is a different app, with its own privacy page. You can use this app without it.':
+      'BlackoutPDF è un’altra app, con la sua pagina privacy. Puoi usare questa app anche senza.',
     'Track my Bills: privacy': 'Track my Bills: privacy',
     Privacy: 'Privacy',
     'Which data the app uses, where the data is, and how to delete it.':
@@ -527,8 +602,8 @@ const LANG_KEY = 'consumi.lang',
     'If you write to us, we use your message and your address only to reply.':
       'Se ci scrivi, usiamo il messaggio e il tuo indirizzo solo per risponderti.',
     'Data on your device': 'Dati sul tuo dispositivo',
-    'The app saves the bills, the names of the homes and the language in this browser. The app needs this data to operate.':
-      'L’app salva in questo browser le bollette, i nomi delle case e la lingua. Sono dati necessari per funzionare.',
+    'The app saves the bills, the names of the homes, the language and your settings in this browser. The app needs this data to operate.':
+      'L’app salva in questo browser le bollette, i nomi delle case, la lingua e le tue impostazioni. Sono dati necessari per funzionare.',
     'The app uses no cookies. It does not ask for your address, POD, PDR or customer code.':
       'L’app non usa cookie. Non ti chiede indirizzo, POD, PDR o codice cliente.',
     'Data in the account': 'Dati nell’account',
@@ -594,8 +669,8 @@ const LANG_KEY = 'consumi.lang',
       'Puoi anche presentare un reclamo all’autorità italiana per la protezione dei dati.',
     'Garante per la protezione dei dati personali': 'Garante per la protezione dei dati personali',
     'Changes to this page': 'Modifiche a questa pagina',
-    'If this page changes, we will change the date here. Last change: December 29, 2026.':
-      'Se questa pagina cambia, aggiorneremo la data qui. Ultima modifica: 29 dicembre 2026.',
+    'If this page changes, we will change the date here. Last change: December 30, 2026.':
+      'Se questa pagina cambia, aggiorneremo la data qui. Ultima modifica: 30 dicembre 2026.',
   };
 
 let LANG, M;

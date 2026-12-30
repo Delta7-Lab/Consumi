@@ -901,6 +901,49 @@ legend {
   border-color: var(--ink);
 }
 
+/* bills from PDF files */
+.bx {
+  display: grid;
+  gap: 8px;
+  background: var(--soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+.bx small,
+.nt {
+  font-size: 15px;
+  color: var(--mut);
+}
+/* The note goes below all the columns of the grid. */
+.nt {
+  grid-column: 1/-1;
+  margin-top: -7px;
+}
+.ck + .nt {
+  margin-top: -14px;
+}
+#dF small {
+  overflow-wrap: anywhere;
+}
+#fT:focus {
+  outline: none;
+}
+#pN,
+#pE,
+#pB {
+  display: grid;
+  gap: 16px;
+}
+#pB {
+  gap: 10px;
+}
+#pN .note {
+  margin-top: 0;
+}
+#pB .pri {
+  min-height: 52px;
+}
+
 /* account */
 #aOut,
 #aIn,

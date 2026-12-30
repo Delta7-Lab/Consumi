@@ -24,6 +24,7 @@ function dataV() {
         'If you delete the browser data or change your phone, you lose the bills. Download a backup regularly.',
       );
   showAccount();
+  $('pO').checked = pdfOn();
   $('cf').hidden = true;
   $('dels').hidden = false;
   $('dels').innerHTML = r.length
@@ -63,6 +64,7 @@ $('cy').onclick = () => {
       localStorage.removeItem(KEY);
       localStorage.removeItem(KEY + '.guasto');
       localStorage.removeItem(LANG_KEY);
+      localStorage.removeItem(PDF_KEY);
     } catch (e) {}
   } else {
     real = real.filter((b) => b.u !== pend || b.h !== S.h);

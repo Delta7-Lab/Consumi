@@ -68,19 +68,23 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
 ## Phase 6: bills from PDF files
-- [ ] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
-- [ ] The app keeps only the dates, the consumption, the time bands and the amount
-- [ ] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
-- [ ] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
-- [ ] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
-- [ ] The user examines the values before the app saves them
-- [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
-- [ ] If the app does not know the supplier, the user writes the values by hand
-- [ ] Update the guide, the privacy page and its date
+- [x] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
+- [x] The app keeps only the dates, the consumption, the time bands and the amount
+- [x] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
+- [x] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
+- [x] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
+- [x] The user examines the values before the app saves them
+- [x] First version of the reader for Hera, Enel and Eni Plenitude (electricity and gas) and Elca (water), with invented PDF files
+- [ ] Compare the reader with two real bills of each supplier. The owner hides the personal data with BlackoutPDF and shows the files in the chat. Keep them out of the repository.
+- [ ] The owner reads a PDF file on the iPhone, on the public site
+- [x] If the app does not know the supplier, the user writes the values by hand
+- [x] Update the guide, the privacy page and its date
 
-To decide with the owner before the code:
-- The suppliers of the first version, and how the owner shows the real files. Real files must stay out of the repository.
-- How the app reads a PDF file. The app has no libraries, and `firebase.json` blocks scripts from other sites. A library must thus be a file in `public/`.
+Notes:
+- PDF.js from Mozilla reads the text. It is a file in `public/pdfjs`, the same version as in BlackoutPDF. The app loads it only when the user selects a file.
+- Since July 2025, the first page of all the electricity and gas bills has the same labels. Older bills can be different.
+- The app does not read a file with more than one utility. The user writes these values by hand.
+- The button "Read from a PDF" is visible to all users. A setting in "Your data" hides it.
 
 Done when: the app reads the bills of the first suppliers correctly, and does not keep an address or a POD.
 

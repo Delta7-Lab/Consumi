@@ -6,7 +6,7 @@
     <title>Track my Bills</title>
     <meta
       name="claude:search"
-      content="App to record electricity, gas and water bills by hand, for one or more homes. It compares the same months of different years. It shows the trend for the last 12 months, the cost and the average cost. The data stays in the browser of the phone. You can export it or delete it. Tracker for bills, energy and utilities."
+      content="App to record electricity, gas and water bills, by hand or from a PDF file, for one or more homes. It compares the same months of different years. It shows the trend for the last 12 months, the cost and the average cost. The data stays in the browser of the phone. You can export it or delete it. Tracker for bills, energy and utilities."
     />
     <link rel="icon" href="icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icon-180.png" />
@@ -145,17 +145,30 @@
     <dialog id="dF" aria-labelledby="fT">
       <form id="fm" novalidate>
         <div class="hd">
-          <h2 id="fT"></h2>
+          <h2 id="fT" tabindex="-1"></h2>
           <button type="button" id="fX">Close</button>
         </div>
+        <div id="fP" class="bx">
+          <button type="button" class="sec" id="fR">Read from a PDF</button>
+          <small
+            >The app reads the values on this device. Then you examine them. You can also write them
+            below.</small
+          >
+        </div>
+        <p id="fI" hidden>
+          The app read these values from the PDF file. Compare them with the bill. If a value is not correct,
+          change it.
+        </p>
         <label id="hl">Home<select id="ih"></select></label>
         <label>Utility<select id="iu"></select></label>
         <div class="g2">
           <label>First day<input type="date" id="ia" /></label
           ><label>Last day<input type="date" id="ib" /></label>
+          <small id="nA" class="nt" hidden></small>
         </div>
         <label
           ><span id="ql"></span><input id="iq" inputmode="decimal" autocomplete="off" /><small id="qh"></small
+          ><small id="nQ" hidden></small
         ></label>
         <details id="fd">
           <summary>Time bands F1, F2, F3 (optional)</summary>
@@ -163,20 +176,76 @@
             <label>F1<input id="f1" inputmode="decimal" autocomplete="off" /></label
             ><label>F2<input id="f2" inputmode="decimal" autocomplete="off" /></label
             ><label>F3<input id="f3" inputmode="decimal" autocomplete="off" /></label>
+            <small id="nF" class="nt" hidden></small>
           </div>
         </details>
-        <label>Total to pay, in euros<input id="ic" inputmode="decimal" autocomplete="off" /></label>
+        <label
+          >Total to pay, in euros<input id="ic" inputmode="decimal" autocomplete="off" /><small
+            id="nC"
+            hidden
+          ></small
+        ></label>
         <label id="xl"
           >RAI TV license fee or other unrelated items
           <small>Optional. The app subtracts this amount from the cost.</small
-          ><input id="ix" inputmode="decimal" autocomplete="off"
-        /></label>
+          ><input id="ix" inputmode="decimal" autocomplete="off" /><small id="nX" hidden></small
+        ></label>
         <label class="ck"><input type="checkbox" id="ie" />Reading estimated by the supplier</label>
+        <small id="nE" class="nt" hidden></small>
         <p id="pv" class="num" hidden></p>
         <p id="er" role="alert" hidden></p>
         <button class="pri" id="fS" style="min-height: 52px"></button
+        ><button type="button" class="sec" id="fO" hidden>Select a different PDF file</button
         ><button type="button" class="dng" id="fD">Delete bill</button>
       </form>
+    </dialog>
+    <dialog id="dP" aria-labelledby="pQ">
+      <div class="dd">
+        <div class="hd">
+          <h2 id="pQ">Read from a PDF</h2>
+          <button id="pX">Close</button>
+        </div>
+        <div id="pN">
+          <section>
+            <h3>The bill contains personal data</h3>
+            <p>
+              For example, your name, your address, and codes such as POD and PDR. We recommend that you hide
+              them before you select the file.
+            </p>
+            <a class="lk" href="https://blackout-pdf.web.app" target="_blank" rel="noopener"
+              >Hide the data with BlackoutPDF</a
+            >
+            <p class="note">
+              Keep the supplier, the dates, the consumption and the total visible. Keep the text selectable.
+            </p>
+          </section>
+          <section class="bx">
+            <h3>The PDF file stays on your device</h3>
+            <p>
+              The app does not send it and does not save it. It keeps only the values that you see before you
+              save the bill.
+            </p>
+          </section>
+          <p class="note">You can also continue without BlackoutPDF.</p>
+        </div>
+        <p id="pW" role="status">The app reads the file.</p>
+        <div id="pE">
+          <p id="pT" class="err" role="alert"></p>
+          <p id="pU"></p>
+          <a class="lk" id="pL" href="https://blackout-pdf.web.app" target="_blank" rel="noopener"
+            >Open BlackoutPDF</a
+          >
+          <section class="bx" id="pK">
+            <h3>Suppliers that the app knows</h3>
+            <p id="pV"></p>
+          </section>
+        </div>
+        <div id="pB">
+          <button class="pri" id="pS"></button>
+          <button class="sec" id="pH">Write the values by hand</button>
+        </div>
+        <input type="file" id="pF" accept=".pdf,application/pdf" hidden />
+      </div>
     </dialog>
     <dialog id="dC" aria-labelledby="cT">
       <form id="cF" novalidate>
@@ -250,6 +319,10 @@
             <button class="sec" data-l="en" lang="en">English</button
             ><button class="sec" data-l="it" lang="it">Italiano</button>
           </div>
+        </section>
+        <section>
+          <h3>Bills from PDF files</h3>
+          <label class="ck"><input type="checkbox" id="pO" />Show the button "Read from a PDF"</label>
         </section>
         <section>
           <h3>Backup</h3>
@@ -519,6 +592,8 @@
     <script src="calculations.js"></script>
     <script src="view.js"></script>
     <script src="bill-form.js"></script>
+    <script src="pdf-reader.js"></script>
+    <script src="pdf-form.js"></script>
     <script src="cost-form.js"></script>
     <script src="backup.js"></script>
     <script src="homes.js"></script>
