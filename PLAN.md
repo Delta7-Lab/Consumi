@@ -85,6 +85,7 @@ Notes:
 - Since July 2025, the first page of all the electricity and gas bills has the same labels. Older bills can be different.
 - The app does not read a file with more than one utility. The user writes these values by hand.
 - The button "Read from a PDF" is visible to all users. A setting in "Your data" hides it.
+- The owner approved the screens, PDF.js and this button (December 30, 2026).
 
 Done when: the app reads the bills of the first suppliers correctly, and does not keep an address or a POD.
 

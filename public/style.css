@@ -940,6 +940,10 @@ legend {
 #pN .note {
   margin-top: 0;
 }
+/* The note belongs to the link above it. */
+#pN #pM {
+  margin-top: -14px;
+}
 #pB .pri {
   min-height: 52px;
 }

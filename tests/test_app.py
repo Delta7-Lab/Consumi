@@ -553,7 +553,7 @@ with sync_playwright() as pw:
     def notes(): return {i: a.inner_text('#' + i) for i in PDF_NOTES if a.is_visible('#' + i)}
     def open_pdf(content): a.click('.add:visible'); a.click('#fR'); select(content)
     a.click('.add:visible'); a.click('#fR')
-    ok('before the file, a notice recommends BlackoutPDF', a.is_visible('#pN') and a.locator('#pN a').get_attribute('href') == 'https://blackout-pdf.web.app' and 'personal data' in a.inner_text('#pN'))
+    ok('before the file, a notice recommends BlackoutPDF', a.is_visible('#pN') and a.locator('#pN a').get_attribute('href') == 'https://blackout-pdf.web.app' and 'personal data' in a.inner_text('#pN') and 'We made this app.' in a.inner_text('#pN'))
     ok('the notice tells that the file stays on the device', 'stays on your device' in a.inner_text('#pN'))
     a.click('#pH'); ok('the user can write the values by hand', a.is_visible('#iq') and not a.is_visible('#dP')); a.click('#fX')
     SEP, OCT = '2026-09-01', '2026-10-31'

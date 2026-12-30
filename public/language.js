@@ -123,6 +123,7 @@ const LANG_KEY = 'consumi.lang',
     'For example, your name, your address, and codes such as POD and PDR. We recommend that you hide them before you select the file.':
       'Per esempio nome, indirizzo e codici come POD e PDR. Ti consigliamo di nasconderli prima di scegliere il file.',
     'Hide the data with BlackoutPDF': 'Nascondi i dati con BlackoutPDF',
+    'We made this app.': 'Un’app che abbiamo sviluppato noi.',
     'Keep the supplier, the dates, the consumption and the total visible. Keep the text selectable.':
       'Lascia visibili il fornitore, le date, i consumi e il totale. Mantieni il testo selezionabile.',
     'The PDF file stays on your device': 'Il PDF resta sul tuo dispositivo',
