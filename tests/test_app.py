@@ -561,7 +561,9 @@ with sync_playwright() as pw:
         ('Hera, electricity', fake_pdf.HERA_POWER, ['luce', SEP, OCT, '312', '104', '97', '111', '102,30', '18,00', False]),
         ('Enel, gas', fake_pdf.ENEL_GAS, ['gas', SEP, OCT, '84,5', '', '', '', '1096,70', '', True]),
         ('Eni Plenitude, electricity', fake_pdf.ENI_POWER, ['luce', SEP, OCT, '312', '104', '97', '111', '84,30', '', False]),
-        ('Elca, water', fake_pdf.ELCA_WATER, ['acqua', '2026-07-01', OCT, '38,5', '', '', '', '92,40', '', False]),
+        ('Elca, water', fake_pdf.ELCA_WATER, ['acqua', '2026-07-02', '2026-11-01', '18', '', '', '', '64,20', '', True]),
+        ('Enel, electricity since July 2025', fake_pdf.ENEL_POWER_NEW, ['luce', SEP, OCT, '390', '150', '130', '110', '118,60', '', False]),
+        ('Enel, gas details without the consumption', fake_pdf.ENEL_GAS_DETAILS, ['gas', SEP, OCT, '', '', '', '', '46,30', '', False]),
     ):
         open_pdf(file); v = fields() if not a.is_visible('#dP') else a.inner_text('#pE'); ok(f'the app reads the invented bill: {name}', v == expected, v)
         t = a.inner_text('#dF'); ok(f'the app does not show personal data: {name}', not re.search('INVENTATO|PROVA|0000|NVN', t, re.I), t)
@@ -581,7 +583,18 @@ with sync_playwright() as pw:
     a.click('#fS'); ok('the app does not save a bill with missing values', a.is_visible('#er')); a.click('#fX')
     # the text of BlackoutPDF is not visible, but the app can read it
     open_pdf(fake_pdf.pdf([(40, 50, 16, 'Elca'), (40, 100, 10, 'Periodo 01/07/2026 - 31/10/2026'), (40, 120, 10, 'Consumo 38 mc'), (40, 140, 10, 'Totale da pagare 92,40 €')], hidden=True))
-    v = fields(); ok('the app reads text that is not visible', v[:4] == ['acqua', '2026-07-01', OCT, '38'], v); a.click('#fX')
+    v = fields(); ok('the app reads text that is not visible', v[:4] == ['acqua', '2026-07-01', '2026-10-30', '38'], v)
+    ok('the app explains the last day of a bill from Elca', 'first day of the next bill' in notes()['nA'], notes()); a.click('#fX')
+    # one file with two bills
+    n = a.evaluate('real.length'); open_pdf(fake_pdf.HERA_TWO_BILLS); v = fields()
+    ok('a file with two bills: the app shows the first bill', v == ['gas', SEP, OCT, '8,25', '', '', '', '30,10', '', False] and a.inner_text('#fT') == 'Bill 1 of 2' and 'Gas, Electricity' in a.inner_text('#fM') and a.inner_text('#fS') == 'Save and continue', v)
+    a.fill('#iq', '8,3'); ok('after a change, the button still tells that there is one more bill', a.inner_text('#fS') == 'Save and continue')
+    a.click('#fS'); v = fields(); ok('after the save, the app shows the second bill', v == ['luce', SEP, OCT, '170', '60', '50', '60', '95,40', '', False] and a.inner_text('#fT') == 'Bill 2 of 2' and not a.is_visible('#fK'), v)
+    v = notes(); ok('the app calculates the bands from the readings and tells it', 'From the readings' in v['nF'], v); ok('the app tells that the license fee is not in the total', '27,00 €' in a.inner_text('#nO') and 'nX' not in v, v)
+    a.click('#fX'); v = a.evaluate('real'); ok('the app saves only the bill that the user confirmed', len(v) == n + 1 and v[-1]['u'] == 'gas' and v[-1]['q'] == 8.3, v)
+    a.click('.add:visible'); ok('the next bill by hand does not continue the file', a.inner_text('#fS') == 'Save bill' and not a.is_visible('#fM') and not a.is_visible('#nO')); a.click('#fX')
+    open_pdf(fake_pdf.ENI_TWO_BILLS); v = fields(); ok('the app reads the names of the utilities at the top of the pages', v == ['gas', SEP, OCT, '22', '', '', '', '38,20', '', True], v)
+    a.click('#fK'); v = fields(); ok('the user can skip a bill', v == ['luce', SEP, OCT, '340', '170', '90', '80', '85,50', '', False] and a.evaluate('real.length') == n + 1, v); ok('the bill for electricity does not include the license fee', '18,00 €' in a.inner_text('#nO'), a.inner_text('#nO')); a.click('#fX')
     PROBLEMS = {'only-images': (fake_pdf.ONLY_IMAGES, 'only images'), 'supplier': (fake_pdf.OTHER_SUPPLIER, 'does not know'), 'two-utilities': (fake_pdf.TWO_UTILITIES, 'more than one utility'), 'password': (fake_pdf.PASSWORD, 'has a password'), 'damaged': (b'This is not a PDF file.', 'cannot open this file')}
     for k, (file, text) in PROBLEMS.items():
         open_pdf(file); v = a.inner_text('#pE'); ok(f'the app explains the problem: {k}', a.is_visible('#pE') and text in v and a.is_visible('#pL') == (k == 'only-images') and a.is_visible('#pK') == (k == 'supplier'), v)
@@ -589,7 +602,7 @@ with sync_playwright() as pw:
     a.click('.add:visible'); a.click('#fR'); a.evaluate("void (PdfReader.read = () => new Promise((r) => (window.reply = r)))"); a.locator('#pF').set_input_files({'name': 'bill.pdf', 'mimeType': 'application/pdf', 'buffer': b'x'})
     a.click('#pX'); a.evaluate("reply({ status: 'unknown' })"); a.wait_for_timeout(100); ok('if the user closes the dialog, the app ignores the file', not a.is_visible('#dP')); a.click('#fX'); a.reload()
     # a hidden section must not change the utility of the bill
-    a.evaluate("homes[0].off = ['gas']; store(true); draw()"); open_pdf(fake_pdf.ENEL_GAS); v = [a.input_value('#iu')]; a.dispatch_event('#ih', 'change'); v.append(a.input_value('#iu')); ok('a PDF for a hidden section keeps its utility', v == ['gas', 'gas'], v); ok('a change of the home keeps the dates of the PDF', a.input_value('#ia') == SEP and a.input_value('#ib') == OCT)
+    a.evaluate("real = real.filter((b) => b.u !== 'gas'); homes[0].off = ['gas']; store(true); draw()"); open_pdf(fake_pdf.ENEL_GAS); v = [a.input_value('#iu')]; a.dispatch_event('#ih', 'change'); v.append(a.input_value('#iu')); ok('a PDF for a hidden section keeps its utility', v == ['gas', 'gas'], v); ok('a change of the home keeps the dates of the PDF', a.input_value('#ia') == SEP and a.input_value('#ib') == OCT)
     a.click('#fS'); ok('the app shows the section again after the save', a.locator('#tabs [data-u=gas]').is_visible())
     a.click('#bData'); a.uncheck('#pO'); a.click('#dX'); a.reload(); a.click('.add:visible'); ok('the user can hide the PDF button', not a.is_visible('#fP')); a.click('#fX')
     a.click('#bData'); ok('the app keeps the selection', not a.is_checked('#pO')); a.check('#pO'); a.click('#dX'); a.click('.add:visible'); ok('the user can show the PDF button again', a.is_visible('#fP')); pc.close()
@@ -605,6 +618,7 @@ with sync_playwright() as pw:
                 ok(f'the PDF screen "{name}" fits a screen of {w} px, {lang}', not v, v)
             a.click('.add:visible'); picture('new-bill', '#dF'); a.click('#fR'); picture('notice', '#dP')
             for k, (file, text) in PROBLEMS.items(): select(file); picture(k, '#dP')
+            select(fake_pdf.ENI_TWO_BILLS); picture('two-bills', '#dF'); a.click('#fK'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('two-bills-end', '#dF'); a.click('#fX'); a.click('.add:visible'); a.click('#fR')
             select(fake_pdf.HERA_POWER); picture('values', '#dF'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('values-end', '#dF')
         pc.close()
 

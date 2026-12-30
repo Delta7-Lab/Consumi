@@ -39,6 +39,7 @@ const sug = () => {
     (real || []).filter((b) => b.u === $('iu').value && b.h === $('ih').value),
   );
 };
+const saveText = () => (editing ? T('Save changes') : pdfMore() ? T('Save and continue') : T('Save bill'));
 /* b = bill to change, d = values of the fields, r = result of a PDF file */
 function openF(b, d, r) {
   editing = b ? b.id : null;
@@ -46,7 +47,6 @@ function openF(b, d, r) {
   force = false;
   $('fm').reset();
   $('fT').textContent = b ? T('Change bill') : T('New bill');
-  $('fS').textContent = b ? T('Save changes') : T('Save bill');
   $('fD').hidden = !b;
   $('fD').textContent = T('Delete bill');
   $('fd').open = false;
@@ -78,6 +78,7 @@ function openF(b, d, r) {
   }
   label();
   pdfNotes(r);
+  $('fS').textContent = saveText();
   prev();
   if (!$('dF').open) $('dF').showModal();
 }
@@ -138,7 +139,7 @@ const err = (t) => {
 $('fm').addEventListener('input', () => {
   force = false;
   $('er').hidden = true;
-  $('fS').textContent = editing ? T('Save changes') : T('Save bill');
+  $('fS').textContent = saveText();
   prev();
 });
 for (const i of ['iu', 'ih'])
@@ -179,6 +180,7 @@ $('fm').addEventListener('submit', (e) => {
   draw();
   if (canSave) toast(editing ? T('The bill is changed.') : T('The bill is saved.'));
   scrollTo(0, 0);
+  nextPdfBill();
 });
 $('fD').onclick = () => {
   if ($('fD').textContent !== T('Confirm deletion')) {

@@ -75,7 +75,9 @@ Done when: the database shows no readable consumption or amount, and a second ph
 - [x] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
 - [x] The user examines the values before the app saves them
 - [x] First version of the reader for Hera, Enel and Eni Plenitude (electricity and gas) and Elca (water), with invented PDF files
-- [ ] Compare the reader with two real bills of each supplier. The owner hides the personal data with BlackoutPDF and shows the files in the chat. Keep them out of the repository.
+- [x] Compare the reader with seven real bills from the owner: Hera, Enel, Eni Plenitude and Elca (December 30, 2026). The files are not in the repository.
+- [x] If a file contains more than one bill, for example gas and electricity, the user examines and saves them one at a time
+- [ ] Compare the reader with more bills: Enel before July 2025 with the first page, Eni Plenitude before July 2025, Hera since July 2025
 - [ ] The owner reads a PDF file on the iPhone, on the public site
 - [x] If the app does not know the supplier, the user writes the values by hand
 - [x] Update the guide, the privacy page and its date
@@ -83,7 +85,11 @@ Done when: the database shows no readable consumption or amount, and a second ph
 Notes:
 - PDF.js from Mozilla reads the text. It is a file in `public/pdfjs`, the same version as in BlackoutPDF. The app loads it only when the user selects a file.
 - Since July 2025, the first page of all the electricity and gas bills has the same labels. Older bills can be different.
-- The app does not read a file with more than one utility. The user writes these values by hand.
+- The title of each page tells the utility. If a file has two utilities and no titles, the user writes the values by hand.
+- The app uses the total of the utility, without the license fee and other items. It shows the amount that is not included.
+- If the time bands are not on the bill, the app calculates them from the readings of the meter.
+- Elca counts the day of the reading in two bills. Thus, the app removes the last day of the period.
+- The files of Eni Plenitude had no text. BlackoutPDF read the images, and then the app found the values.
 - The button "Read from a PDF" is visible to all users. A setting in "Your data" hides it.
 - The owner approved the screens, PDF.js and this button (December 30, 2026).
 

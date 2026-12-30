@@ -116,6 +116,16 @@ const LANG_KEY = 'consumi.lang',
     'Not found in the PDF file. If the bill has it, write it.': 'Non trovato nel PDF. Se c’è, scrivilo tu.',
     'The PDF file has different values. Write the correct one.':
       'Nel PDF ci sono valori diversi. Scrivi quello giusto.',
+    'In the PDF file: "{0}". The last day is also the first day of the next bill. Thus, the app does not include it.':
+      'Nel PDF: «{0}». L’ultimo giorno è anche il primo della bolletta dopo, quindi l’app non lo conta.',
+    'From the readings in the PDF file: {0}': 'Dalle letture nel PDF: {0}',
+    'This total does not include {0} of other items, for example the license fee.':
+      'Questo totale non comprende {0} di altre voci, per esempio il canone RAI.',
+    'Bill {0} of {1}': 'Bolletta {0} di {1}',
+    'This PDF file contains {0} bills: {1}. Save them one at a time.':
+      'Questo PDF contiene {0} bollette: {1}. Salvale una alla volta.',
+    'Save and continue': 'Salva e continua',
+    'Skip this bill': 'Salta questa bolletta',
     'Select the PDF file': 'Scegli il PDF',
     'Select a different PDF file': 'Scegli un altro PDF',
     'Write the values by hand': 'Scrivi i valori a mano',
@@ -133,8 +143,8 @@ const LANG_KEY = 'consumi.lang',
     'The app reads the file.': 'L’app sta leggendo il file.',
     'The pages of this PDF file are only images. The app cannot read the values.':
       'Le pagine di questo PDF sono solo immagini. L’app non può leggere i valori.',
-    'If you used BlackoutPDF, make the file again and keep the text selectable. For a scan, write the values by hand.':
-      'Se hai usato BlackoutPDF, crea di nuovo il file e mantieni il testo selezionabile. Se è una scansione, scrivi i valori a mano.',
+    'Open the file in BlackoutPDF. Keep the text selectable and make the file again. BlackoutPDF can also read the text of a scan.':
+      'Apri il file in BlackoutPDF, mantieni il testo selezionabile e crea di nuovo il PDF. BlackoutPDF sa leggere anche il testo di una scansione.',
     'Open BlackoutPDF': 'Apri BlackoutPDF',
     'The app does not know this bill.': 'L’app non riconosce questa bolletta.',
     'Write the values by hand. Find the period, the consumption and the total on the bill.':
@@ -572,8 +582,10 @@ const LANG_KEY = 'consumi.lang',
     'Tap "Save bill".': 'Tocca "Salva bolletta".',
     'The app knows some bills from Hera, Enel, Eni Plenitude and Elca. For other suppliers, write the values by hand.':
       'L’app riconosce alcune bollette di Hera, Enel, Eni Plenitude ed Elca. Per gli altri fornitori scrivi i valori a mano.',
-    'The app cannot read a scan or a photo, because these files contain only images.':
-      'L’app non può leggere una scansione o una foto, perché contengono solo immagini.',
+    'If the file contains one bill for electricity and one for gas, the app shows them one at a time.':
+      'Se il file contiene una bolletta della luce e una del gas, l’app te le mostra una alla volta.',
+    'The app cannot read a scan, because it contains only images. BlackoutPDF can change a scan into a file with text. Then examine the values carefully.':
+      'L’app non può leggere una scansione, perché contiene solo immagini. BlackoutPDF può trasformarla in un file con il testo. Poi controlla bene i valori.',
     'To hide the button "Read from a PDF", open "Your data".':
       'Per nascondere il pulsante "Leggi da un PDF" apri "I tuoi dati".',
     // privacy page

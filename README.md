@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. Phase 6 has a first version, which needs a test with real bills. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
+Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. Phase 6 has a first version, which reads seven real bills of the owner correctly or leaves the field empty. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
 
 1. Base app
 2. Public site on Firebase Hosting
@@ -44,7 +44,7 @@ A build, a server and an installation are not necessary. The app shows example d
 | Homes | One or more homes. Each home has its own bills. |
 | Visible sections | For each home, the user selects the sections that the app shows. The app keeps the data of a hidden section. |
 | Bills | Add, change and delete. The form gives the next period automatically. |
-| Bills from PDF files | The app reads a PDF file on the device and shows the values. The user examines them before the save. First suppliers: Hera, Enel, Eni Plenitude and Elca. |
+| Bills from PDF files | The app reads a PDF file on the device and shows the values. The user examines them before the save. A file can contain one bill for each utility. First suppliers: Hera, Enel, Eni Plenitude and Elca. |
 | Overlap warning | The app shows a warning if two bills of the same utility and home have the same days. |
 | Summary | Consumption and cost of the last 12 months, compared with the previous year |
 | Monthly chart | Consumption or cost for each month, with the previous year adjacent |

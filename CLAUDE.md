@@ -177,7 +177,7 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
 - `firebase.json` blocks scripts from other sites. It permits connections only to the three Google addresses of the account.
 - On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
-- An incorrect value from a PDF is worse than a missing one. If the reader finds two different values, it leaves the field empty. Keep this. A PDF also contains the readings of the meter for F1, F2 and F3. The reader accepts the bands only if their total is the consumption.
+- An incorrect value from a PDF is worse than a missing one. If the reader finds two different values, it leaves the field empty. Keep this. A PDF also contains the readings of the meter for F1, F2 and F3. The reader accepts the bands only if their total is the consumption. `fake_pdf.py` contains the layouts of real bills, with invented data.
 - The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 
 ## Calculation rules

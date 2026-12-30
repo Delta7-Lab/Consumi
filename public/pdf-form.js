@@ -27,7 +27,7 @@ const pdfProblem = (status) => {
     empty: [
       T('The pages of this PDF file are only images. The app cannot read the values.'),
       T(
-        'If you used BlackoutPDF, make the file again and keep the text selectable. For a scan, write the values by hand.',
+        'Open the file in BlackoutPDF. Keep the text selectable and make the file again. BlackoutPDF can also read the text of a scan.',
       ),
     ],
     unknown: [
@@ -59,8 +59,14 @@ const pdfProblem = (status) => {
   pdfStep('problem');
 };
 
+/* The bills of the last PDF file. The user examines and saves them one at a time. */
+let pdfBills = [],
+  pdfIndex = 0;
+const pdfMore = () => pdfIndex < pdfBills.length - 1;
+
 /* Below each value, show the text of the PDF that contains it. Without a result, remove the notes. */
 const pdfNotes = (r) => {
+  if (!r) pdfBills = [];
   const note = (id, v, missing) => {
     $(id).hidden = !r || (!v && !missing);
     $(id).textContent = v?.many
@@ -75,12 +81,31 @@ const pdfNotes = (r) => {
   note('nQ', r?.q, missing);
   note('nF', r?.f, optional);
   note('nC', r?.c, missing);
-  note('nX', r?.x, optional);
+  note('nX', r?.x, r?.other == null ? optional : null);
+  if (r?.period?.sameDay)
+    $('nA').textContent = T(
+      'In the PDF file: "{0}". The last day is also the first day of the next bill. Thus, the app does not include it.',
+      r.period.s,
+    );
+  if (r?.f?.readings) $('nF').textContent = T('From the readings in the PDF file: {0}', r.f.s);
+  $('nO').hidden = !r?.other;
+  $('nO').textContent = r?.other
+    ? T('This total does not include {0} of other items, for example the license fee.', eu(r.other))
+    : '';
   note('nE', r?.e);
   $('qh').hidden = !!r;
   $('fI').hidden = $('fO').hidden = !r;
   $('fP').hidden = !!r || !!editing || !pdfOn();
-  if (r) $('fT').textContent = T('Examine the values');
+  $('fK').hidden = !pdfMore();
+  const n = pdfBills.length;
+  $('fM').hidden = n < 2;
+  if (!r) return;
+  $('fT').textContent = n > 1 ? T('Bill {0} of {1}', pdfIndex + 1, n) : T('Examine the values');
+  $('fM').textContent = T(
+    'This PDF file contains {0} bills: {1}. Save them one at a time.',
+    n,
+    pdfBills.map((b) => (b.u ? T(U[b.u].n) : '?')).join(', '),
+  );
 };
 
 const readPdf = async (file) => {
@@ -90,6 +115,15 @@ const readPdf = async (file) => {
   // The browser tells the app late that a dialog closed. Thus, also examine the dialog.
   if (turn !== pdfTurn || !$('dP').open) return;
   if (r.status !== 'ok') return pdfProblem(r.status);
+  pdfBills = r.bills;
+  pdfIndex = 0;
+  showPdfBill();
+  $('dP').close();
+};
+
+/* Put the values of a bill into the bill dialog. */
+const showPdfBill = () => {
+  const r = pdfBills[pdfIndex];
   const s = (v) => (v == null ? '' : String(v).replace('.', ',')),
     euros = (v) => s(v?.toFixed(2)),
     f = r.f?.v ?? [];
@@ -111,10 +145,16 @@ const readPdf = async (file) => {
     ],
     r,
   );
-  $('dP').close();
   $('dF').scrollTop = 0;
   $('fT').focus();
 };
+/* After the save, or if the user does not want this bill. */
+const nextPdfBill = () => {
+  if (!pdfMore()) return;
+  pdfIndex++;
+  showPdfBill();
+};
+$('fK').onclick = nextPdfBill;
 
 $('fR').onclick = () => pdfStep('notice');
 $('pS').onclick = $('fO').onclick = () => $('pF').click();
