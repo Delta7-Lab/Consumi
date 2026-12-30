@@ -28,11 +28,37 @@ Done when: the site opens on the phone and the app restores a backup of the draf
 Done when: a home without gas and water shows only the other sections, and an old backup opens without errors.
 
 ## Phase 4: many bills at one time
+This phase has three parts, each in its own pull request. The owner selected this sequence on December 30, 2026.
+
+Part 1: many PDF files (branch `many-pdf-files`)
+- [ ] The user selects more than one PDF file at one time. The app reads them on the device, one after the other.
+- [ ] The app shows a list with all the bills that it found, before it saves them
+- [ ] The list shows the bills that are already saved, the bills with missing values and the files that the app cannot read
+- [ ] The user can open each bill, correct it or not include it
+- [ ] If one file has a problem, the app continues with the other files
+- [ ] Update the guide
+
+Part 2: missing bills
+- [ ] For each home and utility, the app shows the periods without a bill, between the first and the last bill
+- [ ] A period of one missing day is not a missing bill, as in the comparisons
+- [ ] The app does not show this for the example data and for the hidden sections
+- [ ] The user can open the bill dialog with the dates of the missing period
+
+Part 3: spreadsheet and CSV
 - [ ] The user pastes rows from a spreadsheet into a table
 - [ ] The app opens a CSV file from "Portale Consumi" (ARERA). First examine a real file, and keep it out of the repository.
 - [ ] Before the app saves, it shows all the rows, the errors and the bills that are already there
 
-Done when: the user adds 24 bills in one operation, and the app does not save a bill two times.
+To decide with the owner before the code:
+- Whether the user can save all the complete bills with one button, or must open each bill first.
+- Which bill is "already saved": the same home, utility and dates, or also an overlap of the dates.
+- Where the app shows the missing bills, and if the user can hide a period without a bill, for example an empty home.
+
+Notes:
+- `pdf-form.js` already has a list of bills (`pdfBills`) for one file with two bills. Use it again.
+- The bills of a file can belong to different utilities, but the app cannot know the home. The user selects it.
+
+Done when: the user adds 24 bills in one operation, the app does not save a bill two times, and it shows a missing period.
 
 ## Phase 5: encrypted accounts
 This phase comes before phase 4. It has three pull requests (Issue #26).
@@ -119,6 +145,16 @@ If Claude cannot download the Firestore emulator, open a draft pull request. Git
 - [ ] Backup with password protection
 - [ ] Solar panels: energy produced and sold
 
+These are ideas from the chat of December 30, 2026. The owner did not approve them yet:
+- [ ] Why the cost increased: the part from the consumption and the part from the price
+- [ ] The end date of the offer, read from the PDF file, with a reminder
+- [ ] A warning for an unusual consumption, for example a loss of water
+- [ ] An estimate of the cost at the end of the year
+- [ ] Unrelated items also for gas and water, for example a deposit or an activation
+- [ ] A page for each year that the user can print
+- [ ] Tests with the engine of Safari on GitHub
+- [ ] The app opens without an internet connection
+
 ## Decisions
 - The user selects how to add the bills: by hand, many at one time, from PDF files or from Gmail. The app shows only the selected methods.
 - The section "Other costs" is green and is visible in all homes at the start.
@@ -126,7 +162,7 @@ If Claude cannot download the Firestore emulator, open a draft pull request. Git
 - For other costs, the comparison between years includes only the categories that are in the two years.
 - For other costs, the app shows the overlap warning only if the category is the same.
 - Access is always optional. Access with Google does not decrypt the bills. The recovery code is also necessary.
-- The sequence is: phase 5, phase 6, phase 4, phase 7. The owner already has the PDF files of the bills since 2023, but no file from "Portale Consumi".
+- The sequence is: phase 5, phase 6, phase 4, phase 7. In phase 4, many PDF files and the missing bills come first. The owner already has the PDF files of the bills since 2023, but no file from "Portale Consumi".
 - Phase 5 comes before phase 4. Phase 4 adds a method to enter the bills and does not change the data format.
 - The user signs in with Google again before the deletion of the account. The bills on the device stay, unless the user selects their deletion.
 - The app asks Google only for the email. It does not use the Firebase library.

@@ -17,7 +17,7 @@ The app is for bills from Italy. It uses euros, Italian units, the time bands F1
 - [How to contribute](#how-to-contribute)
 
 ## Status
-Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. Phase 6 has a first version, which reads seven real bills of the owner correctly or leaves the field empty. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
+Phases 1, 3 and 5 of 7 are complete. Phase 2 is in progress. Phase 6 is on the site and needs a test on an iPhone. The next phase is phase 4. The site is https://track-my-energy-bills.web.app. `PLAN.md` shows all the phases:
 
 1. Base app
 2. Public site on Firebase Hosting
