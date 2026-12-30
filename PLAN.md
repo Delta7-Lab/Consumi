@@ -1,5 +1,5 @@
 # Plan and items to remember
-Updated on December 29, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
+Updated on December 30, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
 
 ## Phase 1: base
 - [x] Electricity, gas and water, more than one home, comparisons between years, trend
@@ -63,7 +63,7 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 - [x] Deletion of the account, privacy page. Then show the section "Account" to all users.
   - The guide also contains the deletion of the account and a link to the privacy page.
   - [x] The owner copied the new rules to Firebase before the merge (December 29, 2026)
-  - [ ] The owner does the test of the deletion on the public site, with a Google account that has no real bills
+  - [x] The owner did the test of the deletion on the public site, and it works (December 30, 2026)
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
@@ -76,6 +76,11 @@ Done when: the database shows no readable consumption or amount, and a second ph
 - [ ] The user examines the values before the app saves them
 - [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
 - [ ] If the app does not know the supplier, the user writes the values by hand
+- [ ] Update the guide, the privacy page and its date
+
+To decide with the owner before the code:
+- The suppliers of the first version, and how the owner shows the real files. Real files must stay out of the repository.
+- How the app reads a PDF file. The app has no libraries, and `firebase.json` blocks scripts from other sites. A library must thus be a file in `public/`.
 
 Done when: the app reads the bills of the first suppliers correctly, and does not keep an address or a POD.
 
@@ -95,6 +100,9 @@ Limits:
 - There is no server that reads the mail. Thus, the app finds new bills only while it is open.
 - Google gives "restricted" status to the permission to read the mail. An app without verification has a limit of 100 new users.
 - If the mail data goes through a server, Google also makes a security assessment necessary.
+
+## Tests of the rules
+If Claude cannot download the Firestore emulator, open a draft pull request. GitHub then does the tests of the rules.
 
 ## To evaluate
 - [ ] Backup with password protection
