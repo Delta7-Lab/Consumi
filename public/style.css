@@ -925,7 +925,8 @@ legend {
 #dF small {
   overflow-wrap: anywhere;
 }
-#fT:focus {
+#fT:focus,
+#lQ:focus {
   outline: none;
 }
 #pN,
@@ -946,6 +947,108 @@ legend {
 }
 #pB .pri {
   min-height: 52px;
+}
+
+/* list of the bills from more than one PDF file */
+#lG {
+  display: grid;
+  gap: 28px;
+}
+#lG section {
+  gap: 2px;
+}
+#lG section > p {
+  color: var(--mut);
+  font-size: 15px;
+}
+.bl {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  border-bottom: 1px solid var(--line);
+}
+.bl.no {
+  grid-template-columns: 1fr;
+}
+.bl label {
+  display: flex;
+  align-items: flex-start;
+  padding-top: 13px;
+  cursor: pointer;
+}
+.bl input {
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.bl button {
+  display: grid;
+  grid-template-columns: 1fr 10px;
+  gap: 0 12px;
+  align-items: center;
+  width: 100%;
+  padding: 11px 0;
+  border-radius: 0;
+  text-align: left;
+}
+.bl button > * {
+  grid-column: 1;
+}
+.bl b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.bl b svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: currentColor;
+}
+.bl span {
+  font-size: 16px;
+}
+.bl small {
+  font-size: 15px;
+  color: var(--mut);
+  overflow-wrap: anywhere;
+}
+.bl .err {
+  color: var(--err);
+}
+.bl button > .ar {
+  grid-area: 1 / 2 / span 3;
+  width: 10px;
+  fill: none;
+  stroke: var(--mut);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bad {
+  padding: 11px 0;
+}
+/* The button stays at the bottom when the user scrolls the list. */
+#lF {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -18px calc(-20px - env(safe-area-inset-bottom));
+  padding: 12px 18px calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+#lB,
+#lC {
+  display: grid;
+  gap: 10px;
+}
+#lF .pri {
+  min-height: 52px;
+}
+#dL {
+  scroll-padding: 64px 0 90px;
 }
 
 /* account */

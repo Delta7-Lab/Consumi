@@ -155,11 +155,8 @@
             below.</small
           >
         </div>
-        <p id="fM" class="bx" hidden></p>
-        <p id="fI" hidden>
-          The app read these values from the PDF file. Compare them with the bill. If a value is not correct,
-          change it.
-        </p>
+        <p id="fI" hidden></p>
+        <p id="fM" class="err" hidden></p>
         <label id="hl">Home<select id="ih"></select></label>
         <label>Utility<select id="iu"></select></label>
         <div class="g2">
@@ -197,7 +194,7 @@
         <p id="pv" class="num" hidden></p>
         <p id="er" role="alert" hidden></p>
         <button class="pri" id="fS" style="min-height: 52px"></button
-        ><button type="button" class="sec" id="fK" hidden>Skip this bill</button
+        ><button type="button" class="sec" id="fK" hidden>Do not include</button
         ><button type="button" class="sec" id="fO" hidden>Select a different PDF file</button
         ><button type="button" class="dng" id="fD">Delete bill</button>
       </form>
@@ -231,8 +228,9 @@
             </p>
           </section>
           <p class="note">You can also continue without BlackoutPDF.</p>
+          <p>You can select more than one file.</p>
         </div>
-        <p id="pW" role="status">The app reads the file.</p>
+        <p id="pW" role="status"></p>
         <div id="pE">
           <p id="pT" class="err" role="alert"></p>
           <p id="pU"></p>
@@ -248,7 +246,27 @@
           <button class="pri" id="pS"></button>
           <button class="sec" id="pH">Write the values by hand</button>
         </div>
-        <input type="file" id="pF" accept=".pdf,application/pdf" hidden />
+        <input type="file" id="pF" accept=".pdf,application/pdf" multiple hidden />
+      </div>
+    </dialog>
+    <dialog id="dL" aria-labelledby="lQ">
+      <div class="dd">
+        <div class="hd">
+          <h2 id="lQ" tabindex="-1">Bills found</h2>
+          <button id="lX">Close</button>
+        </div>
+        <p id="lS"></p>
+        <p id="lV" class="bx" role="status" hidden></p>
+        <label id="lA">Home for all the bills<select id="lO"></select></label>
+        <div id="lG"></div>
+        <div id="lF">
+          <div id="lB"><button class="pri" id="lZ"></button></div>
+          <div id="lC" role="alert" hidden>
+            <p id="lW"></p>
+            <button class="pri" id="lK">Go back to the list</button>
+            <button class="dng" id="lY">Close without a save</button>
+          </div>
+        </div>
       </div>
     </dialog>
     <dialog id="dC" aria-labelledby="cT">
@@ -598,6 +616,7 @@
     <script src="bill-form.js"></script>
     <script src="pdf-reader.js"></script>
     <script src="pdf-form.js"></script>
+    <script src="pdf-list.js"></script>
     <script src="cost-form.js"></script>
     <script src="backup.js"></script>
     <script src="homes.js"></script>

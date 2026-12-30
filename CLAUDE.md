@@ -96,7 +96,7 @@ All text in this repository must be in English and must obey ASD-STE100. This ru
 | `view.js` | summary, charts, table, list |
 | `bill-form.js`, `cost-form.js` | dialogs for a bill and for an other cost |
 | `pdf-reader.js` | values of a bill from the text of a PDF file: suppliers, labels, time bands |
-| `pdf-form.js` | notice, selection of the file, problems, notes below the values |
+| `pdf-form.js`, `pdf-list.js` | notice, selection of the files, problems, notes below the values; list "Bills found" |
 | `pdfjs/` | PDF.js 6.2.108 from Mozilla, not changed. Do not read or format it. |
 | `backup.js`, `homes.js` | dialogs "Your data" and "Your homes" |
 | `version.js`, `update.js` | version of the app, which the publication writes, and button "Update" |
@@ -177,7 +177,7 @@ Decision: with the accounts, the database receives **only bills that the device 
 - The browser can delete the data of a site that the user does not open for a long time. Bills arrive every two months. Thus, the app shows the backup reminder.
 - `firebase.json` blocks scripts from other sites. It permits connections only to the three Google addresses of the account.
 - On an iPhone, the app on the Home screen can have different saved data from the browser. Use a backup to move the bills.
-- An incorrect value from a PDF is worse than a missing one. If the reader finds two different values, it leaves the field empty. Keep this. A PDF also contains the readings of the meter for F1, F2 and F3. The reader accepts the bands only if their total is the consumption. `fake_pdf.py` contains the layouts of real bills, with invented data.
+- An incorrect value from a PDF is worse than a missing one. If the reader finds two different values, it leaves the field empty. Keep this. A PDF also contains the readings of the meter for F1, F2 and F3. The reader accepts the bands only if their total is the consumption. The list "Bills found" does not save a bill with an uncertain value. `fake_pdf.py` contains the layouts of real bills, with invented data.
 - The icon files `icon-*.png` come from `icon.svg`. If you change it, make the three images again.
 
 ## Calculation rules
