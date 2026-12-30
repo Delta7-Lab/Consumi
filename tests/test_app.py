@@ -585,16 +585,83 @@ with sync_playwright() as pw:
     open_pdf(fake_pdf.pdf([(40, 50, 16, 'Elca'), (40, 100, 10, 'Periodo 01/07/2026 - 31/10/2026'), (40, 120, 10, 'Consumo 38 mc'), (40, 140, 10, 'Totale da pagare 92,40 €')], hidden=True))
     v = fields(); ok('the app reads text that is not visible', v[:4] == ['acqua', '2026-07-01', '2026-10-30', '38'], v)
     ok('the app explains the last day of a bill from Elca', 'first day of the next bill' in notes()['nA'], notes()); a.click('#fX')
-    # one file with two bills
-    n = a.evaluate('real.length'); open_pdf(fake_pdf.HERA_TWO_BILLS); v = fields()
-    ok('a file with two bills: the app shows the first bill', v == ['gas', SEP, OCT, '8,25', '', '', '', '30,10', '', False] and a.inner_text('#fT') == 'Bill 1 of 2' and 'Gas, Electricity' in a.inner_text('#fM') and a.inner_text('#fS') == 'Save and continue', v)
-    a.fill('#iq', '8,3'); ok('after a change, the button still tells that there is one more bill', a.inner_text('#fS') == 'Save and continue')
-    a.click('#fS'); v = fields(); ok('after the save, the app shows the second bill', v == ['luce', SEP, OCT, '170', '60', '50', '60', '95,40', '', False] and a.inner_text('#fT') == 'Bill 2 of 2' and not a.is_visible('#fK'), v)
-    v = notes(); ok('the app calculates the bands from the readings and tells it', 'From the readings' in v['nF'], v); ok('the app tells that the license fee is not in the total', '27,00 €' in a.inner_text('#nO') and 'nX' not in v, v)
-    a.click('#fX'); v = a.evaluate('real'); ok('the app saves only the bill that the user confirmed', len(v) == n + 1 and v[-1]['u'] == 'gas' and v[-1]['q'] == 8.3, v)
-    a.click('.add:visible'); ok('the next bill by hand does not continue the file', a.inner_text('#fS') == 'Save bill' and not a.is_visible('#fM') and not a.is_visible('#nO')); a.click('#fX')
-    open_pdf(fake_pdf.ENI_TWO_BILLS); v = fields(); ok('the app reads the names of the utilities at the top of the pages', v == ['gas', SEP, OCT, '22', '', '', '', '38,20', '', True], v)
-    a.click('#fK'); v = fields(); ok('the user can skip a bill', v == ['luce', SEP, OCT, '340', '170', '90', '80', '85,50', '', False] and a.evaluate('real.length') == n + 1, v); ok('the bill for electricity does not include the license fee', '18,00 €' in a.inner_text('#nO'), a.inner_text('#nO')); a.click('#fX')
+    # one file with two bills: the list
+    def select_all(*files):
+        """Select more than one file. Each item is the content, or (name, content)."""
+        l = [f if isinstance(f, tuple) else (f'bill-{i + 1}.pdf', f) for i, f in enumerate(files)]
+        a.locator('#pF').set_input_files([{'name': n, 'mimeType': 'application/pdf', 'buffer': f} for n, f in l]); until(a, "!document.querySelector('#dP').open")
+    def open_list(*files): a.click('.add:visible'); a.click('#fR'); select_all(*files)
+    def groups(): return dict(a.evaluate("[...document.querySelectorAll('#lG section')].map((s) => [s.querySelector('h3').innerText, [...s.querySelectorAll('.bl')].map((e) => e.innerText.replace(/\\s*\\n+\\s*/g, ' | ').trim())])"))
+    def row(text): return a.locator('#lG .bl', has_text=text)
+    def simple(first, last, q='10', c='20,00', unit='Smc', *more): return fake_pdf.pdf([(40, 50, 16, 'Enel Energia S.p.A.'), (40, 100, 10, f'Periodo di fatturazione {first} - {last}'), (40, 120, 10, f'Consumo fatturato {q} {unit}'), (40, 140, 10, f'Totale da pagare {c} €'), *more])
+    n = a.evaluate('real.length'); open_pdf(fake_pdf.HERA_TWO_BILLS); v = groups()
+    ok('a file with two bills opens the list. The dates of electricity are already saved', a.is_visible('#dL') and v == {'Ready: 1': ['Gas | 1 Sep 2026 – 31 Oct 2026 | 8,25 Smc, 30,10 €'], 'Already there: 1': ['Electricity | 1 Sep 2026 – 31 Oct 2026 | 170 kWh, 95,40 € | The saved bill has different values: 313 kWh, 102,30 €. | bill.pdf']}, v)
+    ok('the list does not save before the confirmation', a.evaluate('real.length') == n)
+    row('Gas').locator('button').click(); v = fields(); ok('a tap opens the bill of the list', v == ['gas', SEP, OCT, '8,25', '', '', '', '30,10', '', False] and a.inner_text('#fS') == 'Add to the list' and 'bill.pdf' in a.inner_text('#fI') and not a.is_visible('#fO'), v)
+    a.fill('#iq', '8,3'); a.click('#fS'); ok('the user can correct a bill of the list', '8,3 Smc' in row('Gas').inner_text() and a.evaluate('real.length') == n)
+    row('Electricity').locator('button').click(); v = notes(); ok('the app calculates the bands from the readings and tells it', 'From the readings' in v['nF'], v); ok('the app tells that the license fee is not in the total', '27,00 €' in a.inner_text('#nO') and 'nX' not in v, v)
+    a.click('#fS'); ok('the list does not accept a bill that is already saved', 'already there' in a.inner_text('#er') and a.is_visible('#dF')); a.click('#fX'); ok('"Close" goes back to the list', a.is_visible('#dL') and not a.is_visible('#dF'))
+    a.click('#lZ'); v = a.evaluate('real'); ok('the app saves the ready bills and closes the list', len(v) == n + 1 and v[-1]['u'] == 'gas' and v[-1]['q'] == 8.3 and not a.is_visible('#dL') and a.inner_text('#toast') == 'The bill is saved.', v)
+    a.click('.add:visible'); ok('the next bill by hand does not continue the list', a.inner_text('#fS') == 'Save bill' and not a.is_visible('#fK') and not a.is_visible('#nO') and not a.is_visible('#fM')); a.click('#fX')
+    a.evaluate('real = []; store(true); draw()'); open_pdf(fake_pdf.ENI_TWO_BILLS); v = groups()
+    ok('the app reads the names of the utilities at the top of the pages', v == {'Ready: 2': ['Gas | 1 Sep 2026 – 31 Oct 2026 | 22 Smc, 38,20 €', 'Electricity | 1 Sep 2026 – 31 Oct 2026 | 340 kWh, 85,50 €']}, v)
+    row('Electricity').locator('button').click(); v = fields(); ok('the list keeps the bands of a bill', v == ['luce', SEP, OCT, '340', '170', '90', '80', '85,50', '', False] and '18,00 €' in a.inner_text('#nO'), v)
+    a.click('#fK'); ok('the user can leave out a bill', not row('Electricity').locator('input').is_checked() and a.inner_text('#lZ') == 'Save 1 bill')
+    a.click('#lZ'); v = a.evaluate('real'); ok('the app does not save a bill that the user left out', [e['u'] for e in v] == ['gas'] and v[0]['e'] is True, v)
+
+    # more than one file
+    a.evaluate('real = []; store(true); draw()')
+    open_list(('power.pdf', fake_pdf.HERA_POWER), ('again.pdf', fake_pdf.HERA_POWER), ('<b>name</b>.pdf', b'This is not a PDF file.'), ('gas.pdf', fake_pdf.ENEL_GAS), ('no-consumption.pdf', fake_pdf.ENEL_GAS_DETAILS), ('two-totals.pdf', fake_pdf.DIFFERENT_VALUES), ('images.pdf', fake_pdf.ONLY_IMAGES), ('water.pdf', fake_pdf.ELCA_WATER))
+    v = groups(); names = list(v)
+    ok('the list has a group for each result', names == ['Ready: 3', 'To complete: 2', 'Already there: 1', 'Files that the app cannot read: 2'], v)
+    ok('the summary tells the number of files, bills and problems', a.inner_text('#lS') == 'Selected files: 8. Bills found: 6. Files that the app cannot read: 2.', a.inner_text('#lS'))
+    ok('after a damaged file, the app reads the other files', any('64,20 €' in e for e in v['Ready: 3']) and any('1.096,70 €' in e for e in v['Ready: 3']), v)
+    ok('the list shows the license fee that the app subtracts', '18,00 €' in v['Ready: 3'][0], v)
+    ok('the list tells which value is missing', 'The consumption is missing.' in v['To complete: 2'][0] and 'The dates are missing. | The total is missing.' in v['To complete: 2'][1], v)
+    ok('the same bill in two files is ready only one time', 'again.pdf' in v['Already there: 1'][0] and 'also in the file "power.pdf"' in v['Already there: 1'][0], v)
+    ok('the list explains the files that the app cannot read', '<b>name</b>.pdf | The app cannot open this file.' in v[names[3]][0] and 'BlackoutPDF' in v[names[3]][1], v)
+    ok('the app saves nothing before the confirmation', a.evaluate('real.length') == 0 and 'again.pdf' not in a.evaluate('JSON.stringify({ ...localStorage })'))
+    a.locator('#lG input').first.uncheck(); v = groups(); ok('without the first file, the second one is ready', a.inner_text('#lZ') == 'Save 3 bills' and 'Already there: 1' not in v, v)
+    a.locator('#lG input').first.check(); ok('the box keeps the focus', a.evaluate("document.activeElement.matches('#lG input')") and a.inner_text('#lZ') == 'Save 3 bills')
+    row('no-consumption.pdf').locator('button').click(); ok('the dialog tells which value is missing', a.inner_text('#fT') == 'Complete the bill' and a.inner_text('#fM') == 'The consumption is missing.')
+    a.fill('#iq', '16'); a.click('#fS'); ok('the list does not include the same dates two times', 'already there' in a.inner_text('#er'))
+    a.fill('#ia', '2026-07-01'); a.fill('#ib', '2026-08-31'); a.click('#fS'); ok('a complete bill goes to the ready bills', a.inner_text('#lZ') == 'Save 4 bills' and not a.is_visible('#dF'), groups())
+    a.click('#lX'); ok('before the list closes, the app shows a warning', a.is_visible('#lC') and '5 bills are not saved' in a.inner_text('#lW') and a.is_visible('#dL'), a.inner_text('#lW'))
+    a.click('#lK'); a.keyboard.press('Escape'); ok('the key "Escape" also shows the warning', a.is_visible('#lC') and a.is_visible('#dL')); a.click('#lK')
+    a.click('#lZ'); v = a.evaluate("real.map((e) => [e.u, e.a, e.q, e.c, e.x])"); ok('one button saves all the ready bills', sorted(v) == [['acqua', '2026-07-02', 18, 64.2, 0], ['gas', '2026-07-01', 16, 46.3, 0], ['gas', SEP, 84.5, 1096.7, 0], ['luce', SEP, 312, 102.3, 18]], v)
+    ok('after the save, the list keeps the items that are not saved', a.is_visible('#dL') and 'Saved bills: 4.' in a.inner_text('#lV') and list(groups()) == ['To complete: 1', 'Already there: 1', 'Files that the app cannot read: 2'] and not a.is_visible('#lZ'), groups())
+    ok('the device does not keep the names of the files', not re.search('power|again|name|images', a.evaluate('JSON.stringify([{ ...localStorage }, { ...sessionStorage }])')))
+    row('two-totals.pdf').locator('button').click(); a.click('#fK'); ok('a bill that is not complete can be left out', 'Not included: 1' in groups(), groups())
+    a.click('#lX'); ok('without other bills to save, the list closes immediately', not a.is_visible('#dL'))
+    ok('the page shows the saved bills', a.is_visible('#hero') and a.locator('#list button').count() > 0)
+
+    open_list(fake_pdf.ENEL_GAS_DETAILS, fake_pdf.HERA_POWER); v = groups(); ok('a saved bill with a missing value is also already there', list(v) == ['Already there: 2'] and a.locator('#lF').is_hidden(), v); a.click('#lX')
+
+    # the same days in a different period
+    a.evaluate("real = [{ id: 'one', h: 'casa', u: 'gas', a: '2026-06-01', b: '2026-07-31', q: 20, c: 40, x: 0, f: null, e: false }]; store(true); draw()")
+    open_list(simple('01/07/2026', '31/08/2026'), simple('01/08/2026', '30/09/2026'), simple('01/06/2026', '31/07/2026', '20', '40,00')); v = groups()
+    ok('a bill with some days in common is not ready', list(v) == ['Ready: 1', 'Days in common: 1', 'Already there: 1'] and '1 Jun 2026 – 31 Jul 2026' in v['Days in common: 1'][0] and '1 Aug 2026' in v['Ready: 1'][0], v)
+    row('bill-1.pdf').locator('button').click(); a.click('#fS'); ok('the user must confirm the days in common', a.inner_text('#fS') == 'Add anyway' and 'two times' in a.inner_text('#er')); a.click('#fS')
+    v = groups(); ok('after the confirmation, the bill is ready', v.get('Ready: 2') and 'Days in common: 1' not in v, v)
+    a.evaluate("real.push({ id: 'two', h: 'casa', u: 'gas', a: '2026-08-01', b: '2026-09-30', q: 10, c: 20, x: 0, f: null, e: false })"); a.click('#lZ')
+    ok('if the saved data changed, the app shows the list again before the save', a.evaluate('real.length') == 2 and a.is_visible('#dL') and a.inner_text('#lZ') != 'Save 2 bills', groups())
+    a.click('#lX'); a.click('#lY') if a.is_visible('#lY') else None; a.wait_for_timeout(100); ok('the user can close the list without a save', a.evaluate('real.length') == 2 and not a.is_visible('#dL') and a.evaluate('pdfBills.length') == 0)
+
+    # an uncertain license fee must not change the cost without a message
+    open_list(simple('01/01/2026', '28/02/2026', '100', '50,00', 'kWh', (40, 160, 9, 'Canone di abbonamento alla televisione'), (300, 160, 9, '18,00 €'), (40, 300, 9, 'Canone di abbonamento alla televisione'), (300, 300, 9, '9,00 €')), fake_pdf.ELCA_WATER)
+    a.evaluate("pdfBills[0].r.x = { many: true }; pdfBills[0].v[9] = ''; drawList()"); v = groups(); ok('a bill with an uncertain license fee is not ready', 'different values' in v['To complete: 1'][0], v)
+    row('bill-1.pdf').locator('button').click(); a.click('#fS'); ok('after the user examines it, the bill is ready', 'Ready: 2' in groups(), groups()); a.click('#lX'); a.click('#lY')
+
+    # more than one home, and 24 bills in one operation
+    a.evaluate("homes.push({ id: 'sea', n: '<i>Sea</i>' }); real = [{ id: 'one', h: 'casa', u: 'gas', a: '2024-01-01', b: '2024-01-31', q: 20, c: 40, x: 0, f: null, e: false }]; store(true); draw()")
+    import calendar
+    files = [simple(f'01/{m:02}/{y}', f'{calendar.monthrange(y, m)[1]}/{m:02}/{y}', str(10 + m), f'{20 + m},50') for y in (2024, 2025) for m in range(1, 13)]
+    open_list(*files); ok('24 files: one bill is already saved', a.inner_text('#lZ') == 'Save 23 bills' and 'Already there: 1' in groups(), list(groups()))
+    a.select_option('#lO', 'sea'); ok('the home applies to all the bills', a.inner_text('#lZ') == 'Save 24 bills', list(groups()))
+    row('1 Feb 2024').locator('button').click(); a.select_option('#ih', 'casa'); a.click('#fS'); ok('the user can change the home of one bill', 'Home: ' in row('1 Feb 2024').inner_text(), row('1 Feb 2024').inner_text())
+    a.click('#lZ'); v = a.evaluate("['casa', 'sea'].map((h) => real.filter((b) => b.h === h).length)"); ok('the app saves 24 bills in one operation', v == [2, 23] and a.inner_text('#toast') == '24 bills are saved.' and a.inner_text('#hn') == '<i>Sea</i>', v)
+    open_list(*files); a.select_option('#lO', 'sea'); v = list(groups()); a.click('#lX'); ok('the app does not save the same files again', v == ['Ready: 1', 'Already there: 23'], v); a.click('#lY')
+    a.evaluate("homes.pop(); real = [{ id: 'one', h: 'casa', u: 'luce', a: '2026-09-01', b: '2026-10-31', q: 20, c: 40, x: 0, f: null, e: false }]; S.h = 'casa'; store(true); draw()")
     PROBLEMS = {'only-images': (fake_pdf.ONLY_IMAGES, 'only images'), 'supplier': (fake_pdf.OTHER_SUPPLIER, 'does not know'), 'two-utilities': (fake_pdf.TWO_UTILITIES, 'more than one utility'), 'password': (fake_pdf.PASSWORD, 'has a password'), 'damaged': (b'This is not a PDF file.', 'cannot open this file')}
     for k, (file, text) in PROBLEMS.items():
         open_pdf(file); v = a.inner_text('#pE'); ok(f'the app explains the problem: {k}', a.is_visible('#pE') and text in v and a.is_visible('#pL') == (k == 'only-images') and a.is_visible('#pK') == (k == 'supplier'), v)
@@ -618,7 +685,11 @@ with sync_playwright() as pw:
                 ok(f'the PDF screen "{name}" fits a screen of {w} px, {lang}', not v, v)
             a.click('.add:visible'); picture('new-bill', '#dF'); a.click('#fR'); picture('notice', '#dP')
             for k, (file, text) in PROBLEMS.items(): select(file); picture(k, '#dP')
-            select(fake_pdf.ENI_TWO_BILLS); picture('two-bills', '#dF'); a.click('#fK'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('two-bills-end', '#dF'); a.click('#fX'); a.click('.add:visible'); a.click('#fR')
+            a.evaluate("real = [{ id: 'one', h: 'casa', u: 'gas', a: '2026-09-01', b: '2026-10-31', q: 84.5, c: 1096.7, x: 0, f: null, e: false }, { id: 'two', h: 'casa', u: 'acqua', a: '2026-04-01', b: '2026-07-31', q: 20, c: 40, x: 0, f: null, e: false }]")
+            select_all(('power.pdf', fake_pdf.HERA_POWER), ('gas-summer.pdf', simple('01/07/2026', '31/08/2026', '18', '41,70')), ('gas-spring.pdf', simple('01/05/2026', '30/06/2026', '46', '72,05')), ('power-october.pdf', fake_pdf.DIFFERENT_VALUES), ('gas.pdf', fake_pdf.ENEL_GAS), ('water.pdf', fake_pdf.ELCA_WATER), ('scan-january.pdf', fake_pdf.ONLY_IMAGES), ('a-very-long-name-of-a-file-from-a-new-supplier.pdf', fake_pdf.OTHER_SUPPLIER), ('protected.pdf', fake_pdf.PASSWORD))
+            picture('list', '#dL')
+            for k in range(2, 6): a.evaluate(f"document.querySelector('#lG section:nth-child({k})').scrollIntoView()"); picture(f'list-{k}', '#dL')
+            a.click('#lX'); picture('list-close', '#dL'); a.click('#lK'); row('power-october.pdf').locator('button').click(); picture('list-bill', '#dF'); a.click('#fX'); a.click('#lX'); a.click('#lY'); a.evaluate('real = null; draw()'); a.click('.add:visible'); a.click('#fR')
             select(fake_pdf.HERA_POWER); picture('values', '#dF'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('values-end', '#dF')
         pc.close()
 

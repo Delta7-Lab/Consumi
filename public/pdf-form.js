@@ -1,4 +1,4 @@
-/* Dialog to read a bill from a PDF file: notice, file and errors. The user examines the values in the bill dialog. */
+/* Dialog to read bills from PDF files: notice, files and errors. One bill goes to the bill dialog, more bills go to the list in pdf-list.js. */
 'use strict';
 
 /* If the value is "off", the bill dialog does not show the button. */
@@ -11,19 +11,20 @@ const pdfOn = () => {
   }
 };
 
-/* A number for each file. If the user closes the dialog, the app ignores the result. */
+/* A number for each selection. If the user closes the dialog, the app ignores the result. */
 let pdfTurn = 0;
 const pdfStep = (step) => {
   $('pN').hidden = step !== 'notice';
   $('pW').hidden = step !== 'read';
   $('pE').hidden = step !== 'problem';
   $('pB').hidden = step === 'read';
-  $('pS').textContent = step === 'problem' ? T('Select a different PDF file') : T('Select the PDF file');
+  $('pS').textContent = step === 'problem' ? T('Select a different PDF file') : T('Select the PDF files');
   if (!$('dP').open) $('dP').showModal();
   $('dP').scrollTop = 0;
 };
-const pdfProblem = (status) => {
-  const [title, text] = {
+/* Title and instruction for each status of PdfReader.read(). */
+const pdfText = (status) =>
+  ({
     empty: [
       T('The pages of this PDF file are only images. The app cannot read the values.'),
       T(
@@ -50,7 +51,9 @@ const pdfProblem = (status) => {
       T('The app cannot load the PDF reader.'),
       T('Make sure that you have an internet connection. Then select the file again.'),
     ],
-  }[status];
+  })[status];
+const pdfProblem = (status) => {
+  const [title, text] = pdfText(status);
   $('pT').textContent = title;
   $('pU').textContent = text;
   $('pL').hidden = status !== 'empty';
@@ -59,14 +62,8 @@ const pdfProblem = (status) => {
   pdfStep('problem');
 };
 
-/* The bills of the last PDF file. The user examines and saves them one at a time. */
-let pdfBills = [],
-  pdfIndex = 0;
-const pdfMore = () => pdfIndex < pdfBills.length - 1;
-
 /* Below each value, show the text of the PDF that contains it. Without a result, remove the notes. */
 const pdfNotes = (r) => {
-  if (!r) pdfBills = [];
   const note = (id, v, missing) => {
     $(id).hidden = !r || (!v && !missing);
     $(id).textContent = v?.many
@@ -96,72 +93,85 @@ const pdfNotes = (r) => {
   $('qh').hidden = !!r;
   $('fI').hidden = $('fO').hidden = !r;
   $('fP').hidden = !!r || !!editing || !pdfOn();
-  $('fK').hidden = !pdfMore();
-  const n = pdfBills.length;
-  $('fM').hidden = n < 2;
+  $('fK').hidden = !fromList;
+  const gaps = fromList ? missingValues(fromList) : [];
+  $('fM').hidden = !gaps.length;
+  $('fM').textContent = gaps.join(' ');
   if (!r) return;
-  $('fT').textContent = n > 1 ? T('Bill {0} of {1}', pdfIndex + 1, n) : T('Examine the values');
-  $('fM').textContent = T(
-    'This PDF file contains {0} bills: {1}. Save them one at a time.',
-    n,
-    pdfBills.map((b) => (b.u ? T(U[b.u].n) : '?')).join(', '),
-  );
+  $('fT').textContent = gaps.length ? T('Complete the bill') : T('Examine the values');
+  $('fI').textContent = fromList
+    ? T(
+        'The app read these values from the file "{0}". Compare them with the bill. If a value is missing or not correct, write it.',
+        fromList.file,
+      )
+    : T(
+        'The app read these values from the PDF file. Compare them with the bill. If a value is not correct, change it.',
+      );
+  $('fO').hidden = !!fromList;
 };
 
-const readPdf = async (file) => {
-  const turn = ++pdfTurn;
-  pdfStep('read');
-  const r = await PdfReader.read(file);
-  // The browser tells the app late that a dialog closed. Thus, also examine the dialog.
-  if (turn !== pdfTurn || !$('dP').open) return;
-  if (r.status !== 'ok') return pdfProblem(r.status);
-  pdfBills = r.bills;
-  pdfIndex = 0;
-  showPdfBill();
-  $('dP').close();
-};
-
-/* Put the values of a bill into the bill dialog. */
-const showPdfBill = () => {
-  const r = pdfBills[pdfIndex];
+/* The values of a result, as text for the fields of the bill dialog. The sequence is the same as in FI. */
+const pdfValues = (r, h) => {
   const s = (v) => (v == null ? '' : String(v).replace('.', ',')),
     euros = (v) => s(v?.toFixed(2)),
     f = r.f?.v ?? [];
-  // the sequence is the same as in FI
-  openF(
-    null,
-    [
-      $('ih').value,
-      r.u ?? $('iu').value,
-      r.period?.v?.[0] ?? '',
-      r.period?.v?.[1] ?? '',
-      s(r.q?.v),
-      s(f[0]),
-      s(f[1]),
-      s(f[2]),
-      euros(r.c?.v),
-      euros(r.x?.v),
-      !!r.e,
-    ],
-    r,
-  );
+  return [
+    h,
+    r.u ?? '',
+    r.period?.v?.[0] ?? '',
+    r.period?.v?.[1] ?? '',
+    s(r.q?.v),
+    s(f[0]),
+    s(f[1]),
+    s(f[2]),
+    euros(r.c?.v),
+    euros(r.x?.v),
+    !!r.e,
+  ];
+};
+/* Open the bill dialog with the values of a PDF file. */
+const showPdfBill = (r, v, item) => {
+  openF(null, v[1] ? v : v.with(1, $('iu').value || S.u), r, item);
   $('dF').scrollTop = 0;
   $('fT').focus();
 };
-/* After the save, or if the user does not want this bill. */
-const nextPdfBill = () => {
-  if (!pdfMore()) return;
-  pdfIndex++;
-  showPdfBill();
+
+/* Read the files one after the other. If one file has a problem, continue with the next one. */
+const readPdfs = async (files) => {
+  const turn = ++pdfTurn,
+    found = [],
+    problems = [];
+  pdfStep('read');
+  for (const [i, file] of files.entries()) {
+    $('pW').textContent =
+      files.length > 1
+        ? T('The app reads file {0} of {1}.', i + 1, files.length)
+        : T('The app reads the file.');
+    const r = await PdfReader.read(file);
+    // The browser tells the app late that a dialog closed. Thus, also examine the dialog.
+    if (turn !== pdfTurn || !$('dP').open) return;
+    // Without PDF.js, the app cannot read the other files.
+    if (r.status === 'load') return pdfProblem(r.status);
+    if (r.status === 'ok') found.push(...r.bills.map((b) => ({ r: b, file: file.name })));
+    else problems.push({ file: file.name, status: r.status });
+  }
+  if (files.length === 1 && problems.length) return pdfProblem(problems[0].status);
+  if (files.length === 1 && found.length === 1) {
+    showPdfBill(found[0].r, pdfValues(found[0].r, $('ih').value));
+    $('dP').close();
+  } else {
+    $('dF').close();
+    $('dP').close();
+    openList(found, problems, files.length, $('ih').value);
+  }
 };
-$('fK').onclick = nextPdfBill;
 
 $('fR').onclick = () => pdfStep('notice');
 $('pS').onclick = $('fO').onclick = () => $('pF').click();
 $('pF').onchange = () => {
-  const file = $('pF').files[0];
+  const files = [...$('pF').files];
   $('pF').value = '';
-  if (file) readPdf(file);
+  if (files.length) readPdfs(files);
 };
 $('pX').onclick = $('pH').onclick = () => $('dP').close();
 $('dP').addEventListener('close', () => pdfTurn++);

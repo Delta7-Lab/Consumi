@@ -31,12 +31,13 @@ Done when: a home without gas and water shows only the other sections, and an ol
 This phase has three parts, each in its own pull request. The owner selected this sequence on December 30, 2026.
 
 Part 1: many PDF files (branch `many-pdf-files`)
-- [ ] The user selects more than one PDF file at one time. The app reads them on the device, one after the other.
-- [ ] The app shows a list with all the bills that it found, before it saves them
-- [ ] The list shows the bills that are already saved, the bills with missing values and the files that the app cannot read
-- [ ] The user can open each bill, correct it or not include it
-- [ ] If one file has a problem, the app continues with the other files
-- [ ] Update the guide
+- [x] The user selects more than one PDF file at one time. The app reads them on the device, one after the other.
+- [x] The app shows a list with all the bills that it found, before it saves them
+- [x] The list shows the bills that are already saved, the bills with missing values and the files that the app cannot read
+- [x] The user can open each bill, correct it or not include it
+- [x] If one file has a problem, the app continues with the other files
+- [x] Update the guide
+- [ ] The owner selects many PDF files on the iPhone, on the public site
 
 Part 2: missing bills
 - [ ] For each home and utility, the app shows the periods without a bill, between the first and the last bill
@@ -49,14 +50,19 @@ Part 3: spreadsheet and CSV
 - [ ] The app opens a CSV file from "Portale Consumi" (ARERA). First examine a real file, and keep it out of the repository.
 - [ ] Before the app saves, it shows all the rows, the errors and the bills that are already there
 
-To decide with the owner before the code:
-- Whether the user can save all the complete bills with one button, or must open each bill first.
-- Which bill is "already saved": the same home, utility and dates, or also an overlap of the dates.
-- Where the app shows the missing bills, and if the user can hide a period without a bill, for example an empty home.
+Decisions of the owner (December 30, 2026, Issue #34):
+- One button saves all the ready bills. A bill with a missing or uncertain value stays in the list until the user completes it.
+- A bill is already saved if the home, the utility and the dates are the same. The app does not save it again.
+- If only some days are the same, the user must open the bill and confirm it.
+- The user selects one home for all the files, and can change it for each bill.
+- The app shows the missing bills above the list of the bills of each utility. The button "Add" opens the bill dialog with the dates.
+- The user can hide a period without a bill. The hidden notice is in the encrypted data of the home and in the backup.
+- The owner approved the screens of the two parts.
 
 Notes:
-- `pdf-form.js` already has a list of bills (`pdfBills`) for one file with two bills. Use it again.
-- The bills of a file can belong to different utilities, but the app cannot know the home. The user selects it.
+- One file with one bill opens the bill dialog directly. In all other cases, `pdf-list.js` shows the list.
+- For part 2, `homeText()` and `saved` in `account.js` contain the encrypted data of a home. The database rules do not change.
+- For part 2, the notice shows the period and two buttons: "Add" and "Hide the notice".
 
 Done when: the user adds 24 bills in one operation, the app does not save a bill two times, and it shows a missing period.
 

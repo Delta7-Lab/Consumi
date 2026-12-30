@@ -121,12 +121,60 @@ const LANG_KEY = 'consumi.lang',
     'From the readings in the PDF file: {0}': 'Dalle letture nel PDF: {0}',
     'This total does not include {0} of other items, for example the license fee.':
       'Questo totale non comprende {0} di altre voci, per esempio il canone RAI.',
-    'Bill {0} of {1}': 'Bolletta {0} di {1}',
-    'This PDF file contains {0} bills: {1}. Save them one at a time.':
-      'Questo PDF contiene {0} bollette: {1}. Salvale una alla volta.',
-    'Save and continue': 'Salva e continua',
-    'Skip this bill': 'Salta questa bolletta',
-    'Select the PDF file': 'Scegli il PDF',
+    'Complete the bill': 'Completa la bolletta',
+    'The app read these values from the file "{0}". Compare them with the bill. If a value is missing or not correct, write it.':
+      'L’app ha letto questi valori dal file «{0}». Confrontali con la bolletta. Se un valore manca o è sbagliato, scrivilo tu.',
+    'Add to the list': 'Aggiungi all’elenco',
+    'Add anyway': 'Aggiungi lo stesso',
+    'Do not include': 'Non includere',
+    'Select the PDF files': 'Scegli i PDF',
+    'You can select more than one file.': 'Puoi scegliere più file insieme.',
+    'The app reads file {0} of {1}.': 'L’app sta leggendo il file {0} di {1}.',
+    // list of the bills from more than one PDF file
+    'Bills found': 'Bollette trovate',
+    Bill: 'Bolletta',
+    'Selected files: {0}. Bills found: {1}.': 'File scelti: {0}. Bollette trovate: {1}.',
+    'Selected files: {0}. Bills found: {1}. Files that the app cannot read: {2}.':
+      'File scelti: {0}. Bollette trovate: {1}. File non letti: {2}.',
+    'Saved bills: {0}. The items below are not saved.':
+      'Bollette salvate: {0}. Qui sotto c’è quello che non è stato salvato.',
+    'Home for all the bills': 'Casa per tutte le bollette',
+    'Ready: {0}': 'Pronte da salvare: {0}',
+    'Clear the box of a bill that you do not want. Tap a bill to examine or correct it.':
+      'Togli la spunta a quelle che non vuoi. Tocca una bolletta per controllarla o correggerla.',
+    'To complete: {0}': 'Da completare: {0}',
+    'Tap the bill and write the missing value.': 'Tocca la bolletta e scrivi il valore che manca.',
+    'Days in common: {0}': 'Date in comune: {0}',
+    'A different bill already contains some of these days. Examine the bill before you add it.':
+      'Una parte dei giorni è già in un’altra bolletta. Controllala prima di aggiungerla.',
+    'Already there: {0}': 'Già presenti: {0}',
+    'The app does not save these bills again.': 'L’app non le salva di nuovo.',
+    'Not included: {0}': 'Non incluse: {0}',
+    'To include a bill again, tap it.': 'Per includere di nuovo una bolletta, toccala.',
+    'Files that the app cannot read: {0}': 'File non letti: {0}',
+    'You can write the values of these bills by hand.': 'Puoi scrivere a mano i valori di queste bollette.',
+    'The utility is missing.': 'Manca l’utenza.',
+    'The dates are missing.': 'Mancano le date.',
+    'The consumption is missing.': 'Manca il consumo.',
+    'The total is missing.': 'Manca il totale.',
+    'The PDF file has different values.': 'Nel PDF ci sono valori diversi.',
+    'License fee or other unrelated items: {0}': 'Canone o altre voci estranee: {0}',
+    'Home: {0}': 'Casa: {0}',
+    'The same bill is also in the file "{0}".': 'La stessa bolletta è anche nel file «{0}».',
+    'The saved bill has different values: {0}, {1}.': 'Quella salvata ha valori diversi: {0}, {1}.',
+    'Days in common with the bill {0} – {1}': 'Giorni in comune con la bolletta {0} – {1}',
+    'Include the bill: {0}, {1}': 'Includi la bolletta: {0}, {1}',
+    'A bill with the same home, utility and dates is already there. The app does not add it again.':
+      'C’è già una bolletta con la stessa casa, utenza e date. L’app non la aggiunge di nuovo.',
+    'Save 1 bill': 'Salva 1 bolletta',
+    'Save {0} bills': 'Salva {0} bollette',
+    '{0} bills are saved.': '{0} bollette salvate.',
+    '1 bill is not saved. If you close the list, you must read the file again.':
+      '1 bolletta non è salvata. Se chiudi l’elenco, devi rileggere il file.',
+    '{0} bills are not saved. If you close the list, you must read the files again.':
+      '{0} bollette non sono salvate. Se chiudi l’elenco, devi rileggere i file.',
+    'Go back to the list': 'Torna all’elenco',
+    'Close without a save': 'Chiudi senza salvare',
     'Select a different PDF file': 'Scegli un altro PDF',
     'Write the values by hand': 'Scrivi i valori a mano',
     'The bill contains personal data': 'La bolletta contiene dati personali',
@@ -576,14 +624,22 @@ const LANG_KEY = 'consumi.lang',
       'In BlackoutPDF mantieni il testo selezionabile. Lascia visibili il fornitore, le date, i consumi e il totale.',
     'In this app, tap "Add bill", then "Read from a PDF".':
       'In questa app tocca "Aggiungi bolletta", poi "Leggi da un PDF".',
-    'Select the file.': 'Scegli il file.',
+    'Select one or more files.': 'Scegli uno o più file.',
     'Compare each value with the bill. If a value is not correct, change it.':
       'Confronta ogni valore con la bolletta. Se un valore è sbagliato, correggilo.',
     'Tap "Save bill".': 'Tocca "Salva bolletta".',
     'The app knows some bills from Hera, Enel, Eni Plenitude and Elca. For other suppliers, write the values by hand.':
       'L’app riconosce alcune bollette di Hera, Enel, Eni Plenitude ed Elca. Per gli altri fornitori scrivi i valori a mano.',
-    'If the file contains one bill for electricity and one for gas, the app shows them one at a time.':
-      'Se il file contiene una bolletta della luce e una del gas, l’app te le mostra una alla volta.',
+    'If the app finds more than one bill, it shows a list before it saves them. In the list, you can:':
+      'Se l’app trova più di una bolletta, ti mostra un elenco prima di salvarle. Nell’elenco puoi:',
+    'save all the ready bills with one button': 'salvare con un solo tasto tutte le bollette pronte',
+    'open a bill to examine it, correct it or write a missing value':
+      'aprire una bolletta per controllarla, correggerla o scrivere un valore che manca',
+    'clear the box of a bill that you do not want': 'togliere la spunta a una bolletta che non vuoi',
+    'see the bills that are already there and the files that the app cannot read':
+      'vedere le bollette già presenti e i file che l’app non riesce a leggere',
+    'If a bill has the same home, utility and dates as a saved bill, the app does not save it again.':
+      'Se una bolletta ha la stessa casa, utenza e date di una già salvata, l’app non la salva di nuovo.',
     'The app cannot read a scan, because it contains only images. BlackoutPDF can change a scan into a file with text. Then examine the values carefully.':
       'L’app non può leggere una scansione, perché contiene solo immagini. BlackoutPDF può trasformarla in un file con il testo. Poi controlla bene i valori.',
     'To hide the button "Read from a PDF", open "Your data".':

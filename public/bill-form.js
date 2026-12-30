@@ -11,7 +11,9 @@ const label = () => {
   $('fd').hidden = $('xl').hidden = u !== 'luce';
 };
 /* The values that the app read from a PDF file, or null. */
-let fromPdf = null;
+let fromPdf = null,
+  /* The item of the list "Bills found" that is open in this dialog, or null. */
+  fromList = null;
 /* Show only the visible sections of the selected home. Keep the utility of a bill that the user changes or read from a PDF. */
 const utilities = (u = $('iu').value) => {
   const bill = Object.keys(U).filter((k) => k !== 'other'),
@@ -39,11 +41,12 @@ const sug = () => {
     (real || []).filter((b) => b.u === $('iu').value && b.h === $('ih').value),
   );
 };
-const saveText = () => (editing ? T('Save changes') : pdfMore() ? T('Save and continue') : T('Save bill'));
-/* b = bill to change, d = values of the fields, r = result of a PDF file */
-function openF(b, d, r) {
+const saveText = () => (editing ? T('Save changes') : fromList ? T('Add to the list') : T('Save bill'));
+/* b = bill to change, d = values of the fields, r = result of a PDF file, item = item of the list "Bills found" */
+function openF(b, d, r, item) {
   editing = b ? b.id : null;
   fromPdf = r ?? null;
+  fromList = item ?? null;
   force = false;
   $('fm').reset();
   $('fT').textContent = b ? T('Change bill') : T('New bill');
@@ -82,15 +85,14 @@ function openF(b, d, r) {
   prev();
   if (!$('dF').open) $('dF').showModal();
 }
-function read() {
-  const u = $('iu').value,
-    a = $('ia').value,
-    b = $('ib').value,
-    c = parse($('ic').value),
+/* Examine the values and make a bill. v = values in the sequence of FI. */
+function read(v = FI.map((i) => g($(i)))) {
+  const [h, u, a, b, iq, f1, f2, f3, ic, ix, e] = v,
+    c = parse(ic),
     L = u === 'luce',
-    x = L ? (parse($('ix').value) ?? 0) : 0;
-  let q = parse($('iq').value),
-    f = L ? [1, 2, 3].map((i) => parse($('f' + i).value)) : [null, null, null];
+    x = L ? (parse(ix) ?? 0) : 0;
+  let q = parse(iq),
+    f = L ? [f1, f2, f3].map(parse) : [null, null, null];
   const any = f.some((v) => v !== null);
   let er = '';
   if (!okDate(a) || !okDate(b)) er = T('Enter the first day and the last day of the period.');
@@ -112,7 +114,7 @@ function read() {
     else if (!er && (c === null || isNaN(c))) er = T('Enter the total of the bill, for example 84,30.');
     else if (!er && !(x >= 0)) er = T('The license fee must be a number, 0 or more.');
   }
-  return { er, b: { h: $('ih').value, u, a, b, q, c, x, f: any ? f : null, e: $('ie').checked } };
+  return { er, b: { h, u, a, b, q, c, x, f: any ? f : null, e } };
 }
 function prev() {
   const { er, b } = read();
@@ -136,6 +138,18 @@ const err = (t) => {
   $('er').hidden = false;
   $('er').scrollIntoView({ block: 'nearest' });
 };
+/* Two bills have some days in common. The user must tap the button again. */
+const askOverlap = (z, button) => {
+  force = true;
+  $('fS').textContent = button;
+  err(
+    T(
+      'There is a bill from {0} to {1}. If you save, the app counts the same days two times.',
+      dt(z.a),
+      dt(z.b),
+    ),
+  );
+};
 $('fm').addEventListener('input', () => {
   force = false;
   $('er').hidden = true;
@@ -153,20 +167,11 @@ $('fm').addEventListener('submit', (e) => {
   e.preventDefault();
   const { er, b } = read();
   if (er) return err(er);
+  if (fromList) return keepInList(b);
   const ov = (real || []).find(
     (z) => z.id !== editing && z.u === b.u && z.h === b.h && z.a <= b.b && z.b >= b.a,
   );
-  if (ov && !force) {
-    force = true;
-    $('fS').textContent = T('Save anyway');
-    return err(
-      T(
-        'There is a bill from {0} to {1}. If you save, the app counts the same days two times.',
-        dt(ov.a),
-        dt(ov.b),
-      ),
-    );
-  }
+  if (ov && !force) return askOverlap(ov, T('Save anyway'));
   real ??= [];
   if (editing) real = real.map((z) => (z.id === editing ? { ...b, id: editing } : z));
   else real.push({ ...b, id: nid() });
@@ -180,7 +185,6 @@ $('fm').addEventListener('submit', (e) => {
   draw();
   if (canSave) toast(editing ? T('The bill is changed.') : T('The bill is saved.'));
   scrollTo(0, 0);
-  nextPdfBill();
 });
 $('fD').onclick = () => {
   if ($('fD').textContent !== T('Confirm deletion')) {
