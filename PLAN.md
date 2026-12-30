@@ -1,5 +1,5 @@
 # Plan and items to remember
-Updated on December 29, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
+Updated on December 30, 2026. Do not add personal data. Do one phase at a time, each in its own chat and pull request.
 
 ## Phase 1: base
 - [x] Electricity, gas and water, more than one home, comparisons between years, trend
@@ -63,19 +63,35 @@ This phase comes before phase 4. It has three pull requests (Issue #26).
 - [x] Deletion of the account, privacy page. Then show the section "Account" to all users.
   - The guide also contains the deletion of the account and a link to the privacy page.
   - [x] The owner copied the new rules to Firebase before the merge (December 29, 2026)
-  - [ ] The owner does the test of the deletion on the public site, with a Google account that has no real bills
+  - [x] The owner did the test of the deletion on the public site, and it works (December 30, 2026)
 
 Done when: the database shows no readable consumption or amount, and a second phone opens all the data with the code.
 
 ## Phase 6: bills from PDF files
-- [ ] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
-- [ ] The app keeps only the dates, the consumption, the time bands and the amount
-- [ ] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
-- [ ] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
-- [ ] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
-- [ ] The user examines the values before the app saves them
-- [ ] Start with the suppliers of the two persons who work on the project. In the tests, use only invented PDF files.
-- [ ] If the app does not know the supplier, the user writes the values by hand
+- [x] The user selects a PDF file and the app reads it on the device. The file does not go to a server.
+- [x] The app keeps only the dates, the consumption, the time bands and the amount
+- [x] Before the user selects a file, a notice tells that a bill contains personal data (name, address, codes). It recommends that the user hide this data first, and gives a link to BlackoutPDF: https://blackout-pdf.web.app
+- [x] The notice also tells that the file stays on the device. The user can continue without BlackoutPDF.
+- [x] Test a file from BlackoutPDF with copyable text and without it. Without the text, the pages are only images. Then the app tells the user to make the file again with the text.
+- [x] The user examines the values before the app saves them
+- [x] First version of the reader for Hera, Enel and Eni Plenitude (electricity and gas) and Elca (water), with invented PDF files
+- [x] Compare the reader with seven real bills from the owner: Hera, Enel, Eni Plenitude and Elca (December 30, 2026). The files are not in the repository.
+- [x] If a file contains more than one bill, for example gas and electricity, the user examines and saves them one at a time
+- [ ] Compare the reader with more bills: Enel before July 2025 with the first page, Eni Plenitude before July 2025, Hera since July 2025
+- [ ] The owner reads a PDF file on the iPhone, on the public site
+- [x] If the app does not know the supplier, the user writes the values by hand
+- [x] Update the guide, the privacy page and its date
+
+Notes:
+- PDF.js from Mozilla reads the text. It is a file in `public/pdfjs`, the same version as in BlackoutPDF. The app loads it only when the user selects a file.
+- Since July 2025, the first page of all the electricity and gas bills has the same labels. Older bills can be different.
+- The title of each page tells the utility. If a file has two utilities and no titles, the user writes the values by hand.
+- The app uses the total of the utility, without the license fee and other items. It shows the amount that is not included.
+- If the time bands are not on the bill, the app calculates them from the readings of the meter.
+- Elca counts the day of the reading in two bills. Thus, the app removes the last day of the period.
+- The files of Eni Plenitude had no text. BlackoutPDF read the images, and then the app found the values.
+- The button "Read from a PDF" is visible to all users. A setting in "Your data" hides it.
+- The owner approved the screens, PDF.js and this button (December 30, 2026).
 
 Done when: the app reads the bills of the first suppliers correctly, and does not keep an address or a POD.
 
@@ -95,6 +111,9 @@ Limits:
 - There is no server that reads the mail. Thus, the app finds new bills only while it is open.
 - Google gives "restricted" status to the permission to read the mail. An app without verification has a limit of 100 new users.
 - If the mail data goes through a server, Google also makes a security assessment necessary.
+
+## Tests of the rules
+If Claude cannot download the Firestore emulator, open a draft pull request. GitHub then does the tests of the rules.
 
 ## To evaluate
 - [ ] Backup with password protection

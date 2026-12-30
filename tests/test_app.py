@@ -1,7 +1,8 @@
 """Tests of the app with invented data. To start them: python3 tests/test_app.py"""
-import functools, http.server, json, pathlib, re, shutil, threading
+import functools, hashlib, http.server, json, pathlib, re, shutil, threading
 from playwright.sync_api import sync_playwright
 from fake_google import GOOGLE_ID, Google, token as google_token
+import fake_pdf
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = json.load(open(ROOT / 'firebase.json'))['hosting']['headers'][0]['headers']
@@ -234,7 +235,7 @@ with sync_playwright() as pw:
     v = q.inner_text('body'); ok('the guide shows the account and its deletion to all users', 'Come eliminare l’account' in v and 'Schermata Home' in v, v)
     q.click('[data-l=en]'); v = [q.title(), q.inner_text('h1')]; q.click('#gB'); q.wait_for_selector('#bData'); ok('the guide changes the language of the app', v == ['Track my Bills: guide', 'Guide'] and q.inner_text('#bData') == 'Your data', v)
     for lang in ('it', 'en'):
-        q.goto(PAGE + 'guide.html'); q.click(f'[data-l={lang}]'); v = q.evaluate("[...document.querySelectorAll('nav a')].filter((a) => !a.offsetWidth || !document.getElementById(a.hash.slice(1))?.offsetWidth).map((a) => a.hash)"); ok(f'each link of the guide shows its subject, {lang}', not v and q.locator('nav a').count() == 10, v)
+        q.goto(PAGE + 'guide.html'); q.click(f'[data-l={lang}]'); v = q.evaluate("[...document.querySelectorAll('nav a')].filter((a) => !a.offsetWidth || !document.getElementById(a.hash.slice(1))?.offsetWidth).map((a) => a.hash)"); ok(f'each link of the guide shows its subject, {lang}', not v and q.locator('nav a').count() == 11, v)
         for w in (320, 375):
             q.set_viewport_size({'width': w, 'height': 760}); v = q.evaluate("[document.documentElement.scrollWidth, ...[...document.querySelectorAll('nav a, #gB, #lang button')].map((e) => e.offsetHeight >= 44)]"); ok(f'the guide fits a screen of {w} px, {lang}', v[0] <= w and all(v[1:]), v)
             for theme in ('light', 'dark'): q.emulate_media(color_scheme=theme); q.screenshot(path=OUTPUT / f'guide-{lang}-{w}-{theme}.png', full_page=True)
@@ -538,6 +539,88 @@ with sync_playwright() as pw:
         a.mouse.move(0, 0); screens('saved', '#dD'); a.click('#aNw'); a.wait_for_selector('#dA[open]'); screens('new-code', '#dA'); c = a.locator('#aK li').evaluate_all('l => l.map((e) => e.lastChild.data)'); a.click('#aN')
         for i in '12': a.fill('#aI' + i, c[int(a.inner_text('#aL' + i).split()[1]) - 1])
         a.click('#aY'); a.wait_for_selector('#aFi:visible'); screens('new-code-active', '#dA'); a.click('#aFi'); saved(); a.click('#aX'); screens('sign-out', '#dA'); a.click('#aO'); a.wait_for_timeout(200); sign_in(); screens('open-empty', '#dA'); a.fill('#aJ', '7K3M-Q9TX-2WBE-H5RJ-8NVC-4PZD-6YGB'); a.click('[data-show=aJ]'); a.click('#aJb'); a.wait_for_selector('#aJe:visible'); screens('open', '#dA'); a.click('#aLo'); screens('lost', '#dA'); a.click('#aC'); a.click('#aC'); a.click('#aDl'); screens('delete', '#dA'); a.click('#aDg'); a.wait_for_selector('#aDy:visible'); screens('delete-confirm', '#dA'); a.click('#aDy'); a.wait_for_selector('#aDf:visible'); a.mouse.move(0, 0); screens('deleted', '#dA'); ac.close()
+
+    # bills from PDF files, with invented files
+    pc = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); a = pc.new_page(); asked = []
+    a.on('pageerror', lambda e: errors.append(str(e))); a.on('request', lambda r: (asked.append(r), None if r.url.startswith((PAGE, 'data:', 'blob:')) else external.append(r.url)))
+    a.goto(PAGE); ok('the app does not load the PDF reader at the start', not any('pdfjs' in r.url for r in asked))
+    v = [hashlib.sha256((ROOT / 'public/pdfjs' / f).read_bytes()).hexdigest()[:16] for f in ('pdf.min.js', 'pdf.worker.min.js')]; ok('the files of PDF.js are the files of version 6.2.108', v == ['9fab0c910bf14848', 'bc0d1b88ea0b6619'], v)
+    PDF_NOTES = ['nA', 'nQ', 'nF', 'nC', 'nX', 'nE']
+    def select(content):
+        a.locator('#pF').set_input_files({'name': 'bill.pdf', 'mimeType': 'application/pdf', 'buffer': content})
+        until(a, "document.querySelector('#pW').hidden || !document.querySelector('#dP').open")
+    def fields(): return [a.input_value('#' + i) for i in ('iu', 'ia', 'ib', 'iq', 'f1', 'f2', 'f3', 'ic', 'ix')] + [a.is_checked('#ie')]
+    def notes(): return {i: a.inner_text('#' + i) for i in PDF_NOTES if a.is_visible('#' + i)}
+    def open_pdf(content): a.click('.add:visible'); a.click('#fR'); select(content)
+    a.click('.add:visible'); a.click('#fR')
+    ok('before the file, a notice recommends BlackoutPDF', a.is_visible('#pN') and a.locator('#pN a').get_attribute('href') == 'https://blackout-pdf.web.app' and 'personal data' in a.inner_text('#pN') and 'We made this app.' in a.inner_text('#pN'))
+    ok('the notice tells that the file stays on the device', 'stays on your device' in a.inner_text('#pN'))
+    a.click('#pH'); ok('the user can write the values by hand', a.is_visible('#iq') and not a.is_visible('#dP')); a.click('#fX')
+    SEP, OCT = '2026-09-01', '2026-10-31'
+    for name, file, expected in (
+        ('Hera, electricity', fake_pdf.HERA_POWER, ['luce', SEP, OCT, '312', '104', '97', '111', '102,30', '18,00', False]),
+        ('Enel, gas', fake_pdf.ENEL_GAS, ['gas', SEP, OCT, '84,5', '', '', '', '1096,70', '', True]),
+        ('Eni Plenitude, electricity', fake_pdf.ENI_POWER, ['luce', SEP, OCT, '312', '104', '97', '111', '84,30', '', False]),
+        ('Elca, water', fake_pdf.ELCA_WATER, ['acqua', '2026-07-02', '2026-11-01', '18', '', '', '', '64,20', '', True]),
+        ('Enel, electricity since July 2025', fake_pdf.ENEL_POWER_NEW, ['luce', SEP, OCT, '390', '150', '130', '110', '118,60', '', False]),
+        ('Enel, gas details without the consumption', fake_pdf.ENEL_GAS_DETAILS, ['gas', SEP, OCT, '', '', '', '', '46,30', '', False]),
+    ):
+        open_pdf(file); v = fields() if not a.is_visible('#dP') else a.inner_text('#pE'); ok(f'the app reads the invented bill: {name}', v == expected, v)
+        t = a.inner_text('#dF'); ok(f'the app does not show personal data: {name}', not re.search('INVENTATO|PROVA|0000|NVN', t, re.I), t)
+        a.click('#fX') if a.is_visible('#fX') else a.click('#pX')
+    open_pdf(fake_pdf.HERA_POWER); v = notes()
+    ok('the app shows where it found each value', v.get('nQ') == 'In the PDF file: "Consumo totale fatturato 312 kWh"' and '01/09/2026 - 31/10/2026' in v['nA'] and '102,30 €' in v['nC'] and 'F1 104, F2 97, F3 111' in v['nF'] and '18,00 €' in v['nX'], v)
+    ok('the app does not save before the confirmation', a.evaluate('localStorage.getItem(KEY)') is None and a.inner_text('#fT') == 'Examine the values')
+    a.fill('#iq', '313'); a.fill('#f3', '112'); a.click('#fS'); v = a.evaluate('real')
+    ok('the app saves only the values that the user sees', len(v) == 1 and {k: x for k, x in v[0].items() if k != 'id'} == {'h': 'casa', 'u': 'luce', 'a': SEP, 'b': OCT, 'q': 313, 'c': 102.3, 'x': 18, 'f': [104, 97, 112], 'e': False}, v)
+    v = a.evaluate('JSON.stringify([{ ...localStorage }, { ...sessionStorage }])'); ok('the device keeps no other text of the PDF', not re.search('Hera|INVENTATO|IT001E|canone', v, re.I), v)
+    ok('the app sends nothing when it reads a PDF', all(r.method == 'GET' and r.url.startswith((PAGE, 'data:', 'blob:')) for r in asked), [r.url for r in asked])
+    open_pdf(fake_pdf.HERA_POWER); a.click('#fS'); ok('the app shows a warning for a PDF that is already saved', a.inner_text('#fS') == 'Save anyway'); a.click('#fX')
+    a.click('.add:visible'); ok('a bill by hand has no notes of the PDF', notes() == {} and a.is_visible('#fP') and a.is_visible('#qh') and a.inner_text('#fT') == 'New bill', notes()); a.click('#fX')
+    a.click('#list button'); ok('a saved bill does not show the PDF button', not a.is_visible('#fP')); a.click('#fX')
+    open_pdf(fake_pdf.DIFFERENT_VALUES); v = fields(), notes()
+    ok('if two totals are different, the user writes the total', v[0][7] == '' and 'different values' in v[1]['nC'], v); ok('if a value is not in the PDF, the field is empty', v[0][1:3] == ['', ''] and 'Not found' in v[1]['nA'], v)
+    a.click('#fS'); ok('the app does not save a bill with missing values', a.is_visible('#er')); a.click('#fX')
+    # the text of BlackoutPDF is not visible, but the app can read it
+    open_pdf(fake_pdf.pdf([(40, 50, 16, 'Elca'), (40, 100, 10, 'Periodo 01/07/2026 - 31/10/2026'), (40, 120, 10, 'Consumo 38 mc'), (40, 140, 10, 'Totale da pagare 92,40 €')], hidden=True))
+    v = fields(); ok('the app reads text that is not visible', v[:4] == ['acqua', '2026-07-01', '2026-10-30', '38'], v)
+    ok('the app explains the last day of a bill from Elca', 'first day of the next bill' in notes()['nA'], notes()); a.click('#fX')
+    # one file with two bills
+    n = a.evaluate('real.length'); open_pdf(fake_pdf.HERA_TWO_BILLS); v = fields()
+    ok('a file with two bills: the app shows the first bill', v == ['gas', SEP, OCT, '8,25', '', '', '', '30,10', '', False] and a.inner_text('#fT') == 'Bill 1 of 2' and 'Gas, Electricity' in a.inner_text('#fM') and a.inner_text('#fS') == 'Save and continue', v)
+    a.fill('#iq', '8,3'); ok('after a change, the button still tells that there is one more bill', a.inner_text('#fS') == 'Save and continue')
+    a.click('#fS'); v = fields(); ok('after the save, the app shows the second bill', v == ['luce', SEP, OCT, '170', '60', '50', '60', '95,40', '', False] and a.inner_text('#fT') == 'Bill 2 of 2' and not a.is_visible('#fK'), v)
+    v = notes(); ok('the app calculates the bands from the readings and tells it', 'From the readings' in v['nF'], v); ok('the app tells that the license fee is not in the total', '27,00 €' in a.inner_text('#nO') and 'nX' not in v, v)
+    a.click('#fX'); v = a.evaluate('real'); ok('the app saves only the bill that the user confirmed', len(v) == n + 1 and v[-1]['u'] == 'gas' and v[-1]['q'] == 8.3, v)
+    a.click('.add:visible'); ok('the next bill by hand does not continue the file', a.inner_text('#fS') == 'Save bill' and not a.is_visible('#fM') and not a.is_visible('#nO')); a.click('#fX')
+    open_pdf(fake_pdf.ENI_TWO_BILLS); v = fields(); ok('the app reads the names of the utilities at the top of the pages', v == ['gas', SEP, OCT, '22', '', '', '', '38,20', '', True], v)
+    a.click('#fK'); v = fields(); ok('the user can skip a bill', v == ['luce', SEP, OCT, '340', '170', '90', '80', '85,50', '', False] and a.evaluate('real.length') == n + 1, v); ok('the bill for electricity does not include the license fee', '18,00 €' in a.inner_text('#nO'), a.inner_text('#nO')); a.click('#fX')
+    PROBLEMS = {'only-images': (fake_pdf.ONLY_IMAGES, 'only images'), 'supplier': (fake_pdf.OTHER_SUPPLIER, 'does not know'), 'two-utilities': (fake_pdf.TWO_UTILITIES, 'more than one utility'), 'password': (fake_pdf.PASSWORD, 'has a password'), 'damaged': (b'This is not a PDF file.', 'cannot open this file')}
+    for k, (file, text) in PROBLEMS.items():
+        open_pdf(file); v = a.inner_text('#pE'); ok(f'the app explains the problem: {k}', a.is_visible('#pE') and text in v and a.is_visible('#pL') == (k == 'only-images') and a.is_visible('#pK') == (k == 'supplier'), v)
+        a.click('#pH'); a.click('#fX')
+    a.click('.add:visible'); a.click('#fR'); a.evaluate("void (PdfReader.read = () => new Promise((r) => (window.reply = r)))"); a.locator('#pF').set_input_files({'name': 'bill.pdf', 'mimeType': 'application/pdf', 'buffer': b'x'})
+    a.click('#pX'); a.evaluate("reply({ status: 'unknown' })"); a.wait_for_timeout(100); ok('if the user closes the dialog, the app ignores the file', not a.is_visible('#dP')); a.click('#fX'); a.reload()
+    # a hidden section must not change the utility of the bill
+    a.evaluate("real = real.filter((b) => b.u !== 'gas'); homes[0].off = ['gas']; store(true); draw()"); open_pdf(fake_pdf.ENEL_GAS); v = [a.input_value('#iu')]; a.dispatch_event('#ih', 'change'); v.append(a.input_value('#iu')); ok('a PDF for a hidden section keeps its utility', v == ['gas', 'gas'], v); ok('a change of the home keeps the dates of the PDF', a.input_value('#ia') == SEP and a.input_value('#ib') == OCT)
+    a.click('#fS'); ok('the app shows the section again after the save', a.locator('#tabs [data-u=gas]').is_visible())
+    a.click('#bData'); a.uncheck('#pO'); a.click('#dX'); a.reload(); a.click('.add:visible'); ok('the user can hide the PDF button', not a.is_visible('#fP')); a.click('#fX')
+    a.click('#bData'); ok('the app keeps the selection', not a.is_checked('#pO')); a.check('#pO'); a.click('#dX'); a.click('.add:visible'); ok('the user can show the PDF button again', a.is_visible('#fP')); pc.close()
+    pc = b.new_context(viewport={'width': 375, 'height': 760}, locale='en-US'); a = pc.new_page(); a.goto(PAGE); pc.route('**/pdfjs/**', lambda r: r.abort()); open_pdf(fake_pdf.HERA_POWER)
+    ok('without a connection, the app explains the problem', 'cannot load the PDF reader' in a.inner_text('#pE')); pc.close()
+    for lang in ('it-IT', 'en-US'):
+        pc = b.new_context(locale=lang); a = pc.new_page(); a.on('pageerror', lambda e: errors.append(str(e)))
+        for w in (320, 375):
+            a.set_viewport_size({'width': w, 'height': 760}); a.goto(PAGE)
+            def picture(name, box):
+                for theme in ('light', 'dark'): a.emulate_media(color_scheme=theme); a.screenshot(path=OUTPUT / f'pdf-{name}-{lang[:2]}-{w}-{theme}.png')
+                v = a.evaluate("(i) => [document.querySelector(i), ...document.querySelectorAll(i + ' button')].filter((e) => e.scrollWidth > e.clientWidth || (e.tagName === 'BUTTON' && e.offsetHeight && e.offsetHeight < 44)).map((e) => e.id)", box)
+                ok(f'the PDF screen "{name}" fits a screen of {w} px, {lang}', not v, v)
+            a.click('.add:visible'); picture('new-bill', '#dF'); a.click('#fR'); picture('notice', '#dP')
+            for k, (file, text) in PROBLEMS.items(): select(file); picture(k, '#dP')
+            select(fake_pdf.ENI_TWO_BILLS); picture('two-bills', '#dF'); a.click('#fK'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('two-bills-end', '#dF'); a.click('#fX'); a.click('.add:visible'); a.click('#fR')
+            select(fake_pdf.HERA_POWER); picture('values', '#dF'); a.evaluate("document.querySelector('#dF').scrollTop = 1e4"); picture('values-end', '#dF')
+        pc.close()
 
     # encryption
     r = p.evaluate('''async () => {
